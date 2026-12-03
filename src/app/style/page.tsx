@@ -1,0 +1,133 @@
+import { notFound } from "next/navigation";
+import { Button, type ButtonVariant } from "@/components/ui/Button";
+import { PriceTag } from "@/components/ui/PriceTag";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { SearchBar } from "@/components/ui/SearchBar";
+import { TabBar } from "@/components/layout/TabBar";
+import { PostCard, type PostCardData } from "@/components/feed/PostCard";
+import { RequestCard } from "@/components/messages/RequestCard";
+import { TierBadge } from "@/components/trust/TierBadge";
+import { FeedSwitcher, ReportSheetDemo } from "./InteractiveDemos";
+
+// The only design reference (§8, §9). Dev only.
+const COLORS = [
+  ["paper", "bg-paper"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
+  ["accent", "bg-accent"], ["accent-soft", "bg-accent-soft"], ["indigo", "bg-indigo"],
+] as const;
+const VARIANTS: ButtonVariant[] = ["primary", "accent", "outline", "ghost", "disabled"];
+const VOICE = [
+  ["Welcome back! 👋", "Good morning. 3 new requests, 2 need a reply."],
+  ["Nothing here yet! ✨", "No printing sellers yet. We're inviting 20 this week."],
+  ["Post created successfully!", "Posted. 2 more today."],
+  ["Error: request failed", "Couldn't send that. Check your connection and try again."],
+  ["Are you sure?", "Block Nana? You won't see each other's posts or messages."],
+] as const;
+const SAMPLE_POSTS: PostCardData[] = [
+  { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false },
+  { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
+];
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function MiniHome() {
+  return (
+    <div className="mx-auto max-w-sm overflow-hidden rounded border border-ink/10">
+      <div className="space-y-4 p-4">
+        <p className="font-display text-[28px] font-extrabold">Kampus<span className="text-accent">.</span></p>
+        <FeedSwitcher />
+        <SearchBar />
+        <SectionHeader title="New on campus" sub="posted in the last 3 days" />
+        {SAMPLE_POSTS.map((p) => <PostCard key={p.id} post={p} />)}
+      </div>
+      <TabBar active="home" />
+    </div>
+  );
+}
+
+export default function StylePage() {
+  if (process.env.NODE_ENV === "production") notFound();
+  return (
+    <main className="mx-auto max-w-3xl space-y-12 px-4 py-10">
+      <h1 className="font-display text-4xl font-extrabold">Kampus<span className="text-accent">.</span> style</h1>
+
+      <Block title="Colours">
+        <div className="grid grid-cols-3 gap-3">
+          {COLORS.map(([name, bg]) => (
+            <div key={name} className="space-y-1">
+              <div className={`h-14 rounded border border-ink/10 ${bg}`} />
+              <p className="font-mono text-xs">{name}</p>
+            </div>
+          ))}
+        </div>
+      </Block>
+
+      <Block title="Type">
+        <p className="font-display text-3xl font-extrabold">Bricolage Grotesque — display, 20px and up</p>
+        <p>Gabarito — body, buttons, labels, inputs, chips.</p>
+        <p className="font-mono text-sm">Space Mono — GH₵ 45 · 14:32 · 482913</p>
+      </Block>
+
+      <Block title="Buttons">
+        {(["sm", "md", "lg"] as const).map((size) => (
+          <div key={size} className="flex flex-wrap gap-2">
+            {VARIANTS.map((v) => <Button key={v} variant={v} size={size}>{v}</Button>)}
+          </div>
+        ))}
+      </Block>
+
+      <Block title="Price tags">
+        <div className="flex flex-wrap items-center gap-3">
+          <PriceTag price={15} size="sm" /><PriceTag price={120} /><PriceTag price={2500} size="lg" />
+        </div>
+      </Block>
+
+      <Block title="Chips and badges">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-sm bg-accent px-3 py-1 text-sm text-paper">Thrift</span>
+          <span className="rounded-sm border border-ink/10 px-3 py-1 text-sm">Food</span>
+          <TierBadge tier={0} /><TierBadge tier={1} /><TierBadge tier={2} handovers={12} />
+          <a href="#" className="text-sm text-indigo underline">Indigo is for links</a>
+        </div>
+      </Block>
+
+      <Block title="Controls">
+        <FeedSwitcher />
+        <SearchBar />
+        <SectionHeader title="New on campus" sub="posted in the last 3 days" />
+      </Block>
+
+      <Block title="Cards">
+        <PostCard post={SAMPLE_POSTS[0]} />
+        <RequestCard request={{ name: "Kojo Asante", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />
+      </Block>
+
+      <Block title="Safety">
+        <ReportSheetDemo />
+      </Block>
+
+      <Block title="Voice">
+        <table className="w-full text-left text-sm">
+          <thead><tr className="border-b border-ink/10"><th className="py-2">Not this</th><th>This</th></tr></thead>
+          <tbody>
+            {VOICE.map(([bad, good]) => (
+              <tr key={good} className="border-b border-dashed border-ink/10">
+                <td className="py-2 pr-4 text-ink-soft line-through">{bad}</td><td>{good}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Block>
+
+      <Block title="Reference screen">
+        <MiniHome />
+      </Block>
+    </main>
+  );
+}

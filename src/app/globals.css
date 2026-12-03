@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Kampus tokens — spec §8. Do not add colours, radii or fonts here without asking. */
+@theme {
+  --font-display: var(--font-bricolage), ui-serif, Georgia, serif;
+  --font-sans:    var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    var(--font-space-mono), ui-monospace, monospace;
+
+  --color-paper:       #F6F1E7;
+  --color-ink:         #1C1917;
+  --color-ink-soft:    #57534E;
+  --color-accent:      #E85D3F;
+  --color-accent-soft: #F2C6B5;
+  --color-indigo:      #312E81;
+
+  --radius-sm:   8px;
+  --radius:      12px;
+  --radius-pill: 999px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

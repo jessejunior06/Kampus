@@ -1,0 +1,46 @@
+import "server-only";
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+import { serverEnv } from "@/lib/env";
+
+// SECURITY: rate limits (§10). §10 says signup/login are "per IP", but §0
+// forbids IP-based rate limiting, so those are keyed by device fingerprint
+// and email hash instead. Never key on an IP address.
+const LIMITS = {
+  signup: { tokens: 5, window: "1 h" },
+  login: { tokens: 10, window: "1 h" },
+  appeal: { tokens: 3, window: "1 d" },
+} as const;
+
+export type LimitName = keyof typeof LIMITS;
+const limiters = new Map<LimitName, Ratelimit>();
+
+function getLimiter(name: LimitName): Ratelimit | null {
+  const url = serverEnv.upstashUrl();
+  const token = serverEnv.upstashToken();
+  if (!url || !token) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Upstash Redis is not configured");
+    }
+    console.warn(`rate limit "${name}" skipped: Upstash not configured (dev only)`);
+    return null;
+  }
+  const existing = limiters.get(name);
+  if (existing) return existing;
+  const { tokens, window } = LIMITS[name];
+  const limiter = new Ratelimit({
+    redis: new Redis({ url, token }),
+    limiter: Ratelimit.slidingWindow(tokens, window),
+    prefix: `kampus:${name}`,
+  });
+  limiters.set(name, limiter);
+  return limiter;
+}
+
+/** Returns true if the action is allowed for every key given. */
+export async function allow(name: LimitName, keys: string[]): Promise<boolean> {
+  const limiter = getLimiter(name);
+  if (!limiter) return true;
+  const results = await Promise.all(keys.map((k) => limiter.limit(k)));
+  return results.every((r) => r.success);
+}

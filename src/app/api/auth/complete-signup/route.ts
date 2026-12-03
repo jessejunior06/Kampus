@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { isSameOrigin } from "@/lib/security/origin";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createUserClient } from "@/lib/supabase/server";
+import { hashFingerprint } from "@/lib/signup/guards";
+import { registerDevice } from "@/lib/signup/register-device";
+
+const UNIQUE_VIOLATION = "23505";
+
+const Body = z.object({
+  displayName: z.string().trim().min(2).max(40),
+  campusId: z.uuid(),
+  visitorId: z.string().min(1).max(128),
+});
+
+/** After the email OTP is verified: create the Tier 0 profile and run §4 checks. */
+export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  // SECURITY: auth required — resolve the user before anything else (§10)
+  const supabase = await createUserClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Check your name and campus." }, { status: 400 });
+  }
+  const { displayName, campusId, visitorId } = parsed.data;
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("profiles")
+    .insert({ id: user.id, display_name: displayName, campus_id: campusId });
+  if (error) {
+    if (error.code === UNIQUE_VIOLATION) {
+      return NextResponse.json(
+        { error: "That name is already taken on your campus, or your profile already exists." },
+        { status: 409 },
+      );
+    }
+    console.error("profile insert failed", { userId: user.id, error });
+    return NextResponse.json({ error: "Couldn't create your profile. Try again." }, { status: 500 });
+  }
+
+  const { suspended } = await registerDevice(admin, user.id, hashFingerprint(visitorId));
+  return NextResponse.json({ status: suspended ? "suspended" : "active" });
+}

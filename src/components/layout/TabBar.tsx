@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { Home, MessageCircle, Plus, Search, User, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export type Tab = "home" | "explore" | "chats" | "profile";
+
+const TABS: Array<{ id: Tab; href: string; label: string; Icon: LucideIcon }> = [
+  { id: "home", href: "/", label: "Home", Icon: Home },
+  { id: "explore", href: "/explore", label: "Explore", Icon: Search },
+  { id: "chats", href: "/chats", label: "Chats", Icon: MessageCircle },
+  { id: "profile", href: "/profile", label: "Profile", Icon: User },
+];
+
+function TabLink({ tab, active }: { tab: (typeof TABS)[number]; active: boolean }) {
+  const { href, label, Icon } = tab;
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn("flex flex-1 flex-col items-center gap-1 py-2 text-xs", active ? "text-ink" : "text-ink-soft")}
+    >
+      <Icon aria-hidden strokeWidth={active ? 2.4 : 1.8} className="h-5 w-5" />
+      {label}
+    </Link>
+  );
+}
+
+/** Bottom tab bar with the raised Sell FAB — the one place a shadow is allowed (§8). */
+export function TabBar({ active }: { active: Tab }) {
+  return (
+    <nav aria-label="Main" className="relative flex items-end border-t border-ink/10 bg-paper px-2">
+      <TabLink tab={TABS[0]} active={active === "home"} />
+      <TabLink tab={TABS[1]} active={active === "explore"} />
+      <div className="relative flex flex-1 justify-center">
+        <Link
+          href="/create"
+          aria-label="Sell"
+          className="absolute -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-paper shadow-[0_8px_20px_-6px_rgb(232_93_63_/_0.5)]"
+        >
+          <Plus aria-hidden strokeWidth={2.4} className="h-6 w-6" />
+        </Link>
+        <span className="pb-2 pt-9 text-xs text-ink-soft">Sell</span>
+      </div>
+      <TabLink tab={TABS[2]} active={active === "chats"} />
+      <TabLink tab={TABS[3]} active={active === "profile"} />
+    </nav>
+  );
+}
