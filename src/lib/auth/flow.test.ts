@@ -1,0 +1,79 @@
+import { describe, expect, test } from "vitest";
+import {
+  hardenCookieOptions,
+  isPublicPath,
+  isValidCode,
+  nextPathAfterSignIn,
+  normaliseCode,
+  safeNext,
+} from "./flow";
+
+describe("normaliseCode / isValidCode", () => {
+  test("strips spaces and dashes a user may paste", () => {
+    expect(normaliseCode(" 123 456 ")).toBe("123456");
+    expect(normaliseCode("123-456")).toBe("123456");
+  });
+
+  test("accepts 6 to 8 digits only", () => {
+    expect(isValidCode("123456")).toBe(true);
+    expect(isValidCode("12345678")).toBe(true);
+    expect(isValidCode("12345")).toBe(false);
+    expect(isValidCode("123456789")).toBe(false);
+    expect(isValidCode("12a456")).toBe(false);
+  });
+});
+
+describe("nextPathAfterSignIn", () => {
+  test("sends a user with no profile to onboarding", () => {
+    expect(nextPathAfterSignIn(null)).toBe("/onboarding");
+  });
+
+  test("sends a user with a profile home", () => {
+    expect(nextPathAfterSignIn({ status: "active" })).toBe("/");
+  });
+});
+
+describe("safeNext", () => {
+  test("keeps a same-site relative path", () => {
+    expect(safeNext("/chats/abc")).toBe("/chats/abc");
+  });
+
+  test("rejects open redirects and junk", () => {
+    expect(safeNext("//evil.com")).toBe("/");
+    expect(safeNext("https://evil.com")).toBe("/");
+    expect(safeNext("/\\evil.com")).toBe("/");
+    expect(safeNext(undefined)).toBe("/");
+    expect(safeNext("/login")).toBe("/");
+  });
+});
+
+describe("isPublicPath", () => {
+  test("login, style and API routes need no session", () => {
+    expect(isPublicPath("/login")).toBe(true);
+    expect(isPublicPath("/style")).toBe(true);
+    expect(isPublicPath("/api/auth/otp")).toBe(true);
+  });
+
+  test("app screens need a session", () => {
+    expect(isPublicPath("/")).toBe(false);
+    expect(isPublicPath("/chats")).toBe(false);
+    expect(isPublicPath("/onboarding")).toBe(false);
+    expect(isPublicPath("/loginx")).toBe(false);
+  });
+});
+
+describe("hardenCookieOptions", () => {
+  test("forces httpOnly and SameSite=Lax, Secure in production", () => {
+    expect(hardenCookieOptions({ path: "/", maxAge: 10, httpOnly: false }, true)).toEqual({
+      path: "/",
+      maxAge: 10,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: true,
+    });
+  });
+
+  test("allows http on localhost in development", () => {
+    expect(hardenCookieOptions({}, false)).toMatchObject({ httpOnly: true, secure: false, path: "/" });
+  });
+});
