@@ -6,6 +6,7 @@
 export function isSameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return false;
-  const expected = process.env.APP_ORIGIN ?? new URL(req.url).origin;
+  // `||` not `??`: a blank `APP_ORIGIN=` line in .env means unset.
+  const expected = process.env.APP_ORIGIN || new URL(req.url).origin;
   return origin === expected;
 }
