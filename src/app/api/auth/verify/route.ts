@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isValidCode, nextPathAfterSignIn, normaliseCode } from "@/lib/auth/flow";
 import { isSameOrigin } from "@/lib/security/origin";
 import { allow } from "@/lib/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 import { checkEmail, hashFingerprint } from "@/lib/signup/guards";
 
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: BAD_CODE }, { status: 400 });
   }
 
-  const { data: profile } = await supabase
+  // Admin read keyed on the just-verified user id: RLS hides 'deleted' rows.
+  const { data: profile } = await createAdminClient()
     .from("profiles")
     .select("status")
     .eq("id", data.user.id)

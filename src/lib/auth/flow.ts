@@ -24,9 +24,13 @@ export function isValidCode(code: string): boolean {
   return CODE_PATTERN.test(code);
 }
 
-/** Where a freshly signed-in user goes: onboarding until a profile exists. */
+/**
+ * Where a signed-in user belongs: onboarding until a profile exists, the
+ * hold screen if the account isn't active, otherwise home.
+ */
 export function nextPathAfterSignIn(profile: { status: string } | null): string {
-  return profile ? "/" : "/onboarding";
+  if (!profile) return "/onboarding";
+  return profile.status === "active" ? "/" : "/suspended";
 }
 
 /** Only same-site relative paths; anything else goes home (no open redirects). */

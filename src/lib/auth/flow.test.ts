@@ -31,6 +31,16 @@ describe("nextPathAfterSignIn", () => {
   test("sends a user with a profile home", () => {
     expect(nextPathAfterSignIn({ status: "active" })).toBe("/");
   });
+
+  test("sends suspended and banned users to the hold screen", () => {
+    expect(nextPathAfterSignIn({ status: "suspended" })).toBe("/suspended");
+    expect(nextPathAfterSignIn({ status: "banned" })).toBe("/suspended");
+  });
+
+  test("sends a deleted account to the hold screen, not onboarding", () => {
+    // The row still exists during the 30-day grace, so onboarding can't recreate it.
+    expect(nextPathAfterSignIn({ status: "deleted" })).toBe("/suspended");
+  });
 });
 
 describe("safeNext", () => {

@@ -1,0 +1,36 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { nextPathAfterSignIn } from "@/lib/auth/flow";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createUserClient } from "@/lib/supabase/server";
+
+export type OwnProfile = { status: string; display_name: string };
+export type Account = { user: User | null; profile: OwnProfile | null };
+
+/** The signed-in user and their own profile row, whatever its status. */
+export async function getAccount(): Promise<Account> {
+  const supabase = await createUserClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { user: null, profile: null };
+  // SECURITY: admin read keyed on the verified auth user id only. RLS hides
+  // 'deleted' profiles from their owner, but routing needs to see them.
+  const { data: profile } = await createAdminClient()
+    .from("profiles")
+    .select("status, display_name")
+    .eq("id", user.id)
+    .maybeSingle<OwnProfile>();
+  return { user, profile: profile ?? null };
+}
+
+/**
+ * For pages that belong to one account state (`/`, `/onboarding`,
+ * `/suspended`): sends everyone else where they belong.
+ */
+export async function requireAccountPath(path: string): Promise<{ user: User; profile: OwnProfile | null }> {
+  const { user, profile } = await getAccount();
+  if (!user) redirect("/login");
+  const belongs = nextPathAfterSignIn(profile);
+  if (belongs !== path) redirect(belongs);
+  return { user, profile };
+}

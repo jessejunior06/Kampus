@@ -4,24 +4,12 @@ import { useRouter } from "next/navigation";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { INPUT_CLASS as INPUT } from "@/components/ui/Field";
 import { getVisitorId } from "@/lib/fingerprint";
+import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 
 const MODES = ["Sign in", "Create account"] as const;
 type Mode = (typeof MODES)[number];
-
-const NETWORK_ERROR = "Couldn't send that. Check your connection and try again.";
-const INPUT =
-  "h-11 w-full rounded-sm border border-ink/10 bg-paper px-3 text-[15px] outline-none focus:border-ink/40";
-
-async function postJson(url: string, body: unknown): Promise<{ ok: boolean; data: Record<string, string> }> {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, data };
-}
 
 type Props = { siteKey: string; next: string };
 

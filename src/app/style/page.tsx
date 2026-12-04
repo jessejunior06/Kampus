@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
+import { Field, INPUT_CLASS } from "@/components/ui/Field";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -103,6 +104,21 @@ export default function StylePage() {
         <SectionHeader title="New on campus" sub="posted in the last 3 days" />
       </Block>
 
+      <Block title="Form fields">
+        <div className="max-w-sm space-y-4">
+          <Field label="Display name" hint="Use the name on your student ID.">
+            <input defaultValue="Esi Mensah" className={INPUT_CLASS} />
+          </Field>
+          <Field label="Campus">
+            <select defaultValue="knust" className={INPUT_CLASS}>
+              <option value="knust">KNUST</option>
+            </select>
+          </Field>
+          <Field label="Date of birth" hint="Kampus is for students 18 and over. We check it and don't store it.">
+            <input type="date" defaultValue="2004-05-12" className={`${INPUT_CLASS} font-mono`} />
+          </Field>
+        </div>
+      </Block>
       <Block title="Cards">
         <PostCard post={SAMPLE_POSTS[0]} />
         <RequestCard request={{ name: "Kojo Asante", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />

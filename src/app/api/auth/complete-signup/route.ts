@@ -3,7 +3,8 @@ import { z } from "zod";
 import { isSameOrigin } from "@/lib/security/origin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
-import { hashFingerprint } from "@/lib/signup/guards";
+import { checkAge } from "@/lib/signup/age";
+import { checkEmail, hashFingerprint } from "@/lib/signup/guards";
 import { registerDevice } from "@/lib/signup/register-device";
 
 const UNIQUE_VIOLATION = "23505";
@@ -12,6 +13,7 @@ const Body = z.object({
   displayName: z.string().trim().min(2).max(40),
   campusId: z.uuid(),
   visitorId: z.string().min(1).max(128),
+  dateOfBirth: z.string().max(10),
 });
 
 /** After the email OTP is verified: create the Tier 0 profile and run §4 checks. */
@@ -26,7 +28,16 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Check your name and campus." }, { status: 400 });
   }
-  const { displayName, campusId, visitorId } = parsed.data;
+  const { displayName, campusId, visitorId, dateOfBirth } = parsed.data;
+
+  // SECURITY: 18+ (§12). Checked here and never stored or logged.
+  const age = checkAge(dateOfBirth);
+  if (!age.ok) return NextResponse.json({ error: age.error }, { status: 400 });
+
+  // SECURITY: disposable-email blocklist (§4), again. Supabase can't switch off
+  // password signup, so an account may exist that never passed /api/auth/otp.
+  const email = checkEmail(user.email ?? "");
+  if (!email.ok) return NextResponse.json({ error: email.error }, { status: 400 });
 
   const admin = createAdminClient();
   const { error } = await admin
