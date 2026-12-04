@@ -10,6 +10,7 @@ const LIMITS = {
   signup: { tokens: 5, window: "1 h" },
   login: { tokens: 10, window: "1 h" },
   appeal: { tokens: 3, window: "1 d" },
+  post: { tokens: 3, window: "1 d" },
   // Not in §10: caps guesses at the emailed code per address (brute-force guard).
   verify: { tokens: 10, window: "1 h" },
 } as const;

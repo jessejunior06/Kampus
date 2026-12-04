@@ -13,4 +13,7 @@ export const serverEnv = {
   turnstileSecret: () => required("TURNSTILE_SECRET_KEY"),
   upstashUrl: () => process.env.UPSTASH_REDIS_REST_URL,
   upstashToken: () => process.env.UPSTASH_REDIS_REST_TOKEN,
+  // Optional: without them every photo is held for review (fail closed, §10).
+  sightengineUser: () => process.env.SIGHTENGINE_API_USER || undefined,
+  sightengineSecret: () => process.env.SIGHTENGINE_API_SECRET || undefined,
 };

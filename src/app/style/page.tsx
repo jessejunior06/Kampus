@@ -8,7 +8,7 @@ import { TabBar } from "@/components/layout/TabBar";
 import { PostCard, type PostCardData } from "@/components/feed/PostCard";
 import { RequestCard } from "@/components/messages/RequestCard";
 import { TierBadge } from "@/components/trust/TierBadge";
-import { FeedSwitcher, ReportSheetDemo } from "./InteractiveDemos";
+import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
 // The only design reference (§8, §9). Dev only.
 const COLORS = [
@@ -106,6 +106,10 @@ export default function StylePage() {
 
       <Block title="Form fields">
         <div className="max-w-sm space-y-4">
+          <div className="space-y-1.5">
+            <span className="text-sm font-medium">Photos</span>
+            <ImagePickerDemo />
+          </div>
           <Field label="Display name" hint="Use the name on your student ID.">
             <input defaultValue="Esi Mensah" className={INPUT_CLASS} />
           </Field>

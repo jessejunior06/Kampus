@@ -5,7 +5,7 @@ import { nextPathAfterSignIn } from "@/lib/auth/flow";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 
-export type OwnProfile = { status: string; display_name: string };
+export type OwnProfile = { status: string; display_name: string; tier: number; campus_id: string | null };
 export type Account = { user: User | null; profile: OwnProfile | null };
 
 /** The signed-in user and their own profile row, whatever its status. */
@@ -17,10 +17,16 @@ export async function getAccount(): Promise<Account> {
   // 'deleted' profiles from their owner, but routing needs to see them.
   const { data: profile } = await createAdminClient()
     .from("profiles")
-    .select("status, display_name")
+    .select("status, display_name, tier, campus_id")
     .eq("id", user.id)
     .maybeSingle<OwnProfile>();
   return { user, profile: profile ?? null };
+}
+
+/** For app screens that need an active account (sends others where they belong). */
+export async function requireActiveAccount(): Promise<{ user: User; profile: OwnProfile }> {
+  const { user, profile } = await requireAccountPath("/");
+  return { user, profile: profile as OwnProfile };
 }
 
 /**

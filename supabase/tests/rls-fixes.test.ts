@@ -199,3 +199,16 @@ describe("hole 5: logged-out visitors cannot call RPCs", () => {
     await expect(asUser(db, u, "select * from check_fingerprint('abc')")).resolves.toHaveLength(1);
   });
 });
+
+describe("storage buckets (migration 5)", () => {
+  test("post-media is public and pending-review is private, JPEG only", async () => {
+    const db = await createDb();
+    const { rows } = await db.query<{ id: string; public: boolean; allowed_mime_types: string[] }>(
+      "select id, public, allowed_mime_types from storage.buckets order by id",
+    );
+    expect(rows).toEqual([
+      { id: "pending-review", public: false, allowed_mime_types: ["image/jpeg"] },
+      { id: "post-media", public: true, allowed_mime_types: ["image/jpeg"] },
+    ]);
+  });
+});
