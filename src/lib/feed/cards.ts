@@ -19,6 +19,7 @@ export type FeedRow = {
   created_at: string;
   media: unknown;
   campus: { name: string } | null;
+  author_id: string;
   author: { display_name: string } | null;
 };
 
@@ -39,14 +40,24 @@ function isPublicPhoto(item: unknown): item is { bucket: string; path: string } 
   return bucket === PUBLIC_BUCKET && typeof path === "string" && path.length > 0;
 }
 
+function publicUrl(supabaseUrl: string, path: string): string {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  return `${supabaseUrl}/storage/v1/object/public/${PUBLIC_BUCKET}/${encoded}`;
+}
+
 /** Public URL of the cover photo (the first one), or undefined. */
 export function coverUrl(supabaseUrl: string, media: unknown): string | undefined {
   if (!Array.isArray(media) || !isPublicPhoto(media[0])) return undefined;
-  const path = media[0].path.split("/").map(encodeURIComponent).join("/");
-  return `${supabaseUrl}/storage/v1/object/public/${PUBLIC_BUCKET}/${path}`;
+  return publicUrl(supabaseUrl, media[0].path);
 }
 
-function toPrice(value: FeedRow["price_ghs"]): number | null {
+/** Every public photo's URL, in order. Private-bucket entries are skipped. */
+export function photoUrls(supabaseUrl: string, media: unknown): string[] {
+  if (!Array.isArray(media)) return [];
+  return media.filter(isPublicPhoto).map((item) => publicUrl(supabaseUrl, item.path));
+}
+
+export function toPrice(value: FeedRow["price_ghs"]): number | null {
   if (value === null) return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
@@ -58,11 +69,12 @@ type ToCardsInput = {
   liked: ReadonlySet<string>;
   saved: ReadonlySet<string>;
   supabaseUrl: string;
+  viewerId: string;
   now: Date;
 };
 
 /** Builds cards in feed order. Ids whose row RLS no longer returns are dropped. */
-export function toCards({ order, rows, liked, saved, supabaseUrl, now }: ToCardsInput): PostCardData[] {
+export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now }: ToCardsInput): PostCardData[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
   return order.flatMap(({ id, like_count }) => {
     const row = byId.get(id);
@@ -79,6 +91,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, now }: ToCards
       likes: Number(like_count),
       liked: liked.has(id),
       saved: saved.has(id),
+      mine: row.author_id === viewerId,
     }];
   });
 }

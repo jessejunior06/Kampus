@@ -14,6 +14,9 @@ const PRICE_MAX = 1_000_000;
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Route params and ids from the client are checked before they reach a query. */
+export const isUuid = (value: unknown): value is string => typeof value === "string" && UUID_PATTERN.test(value);
+
 export type PostFields = {
   title: string;
   body: string | null;

@@ -9,7 +9,7 @@ export type FeedPage = { cards: PostCardData[]; nextOffset: number | null };
 
 // Embeds name the FK column: posts reach profiles several ways (likes, saves, comments).
 const CARD_COLUMNS =
-  "id, title, price_ghs, category, created_at, media, campus:campuses!campus_id(name), author:profiles!author_id(display_name)";
+  "id, title, price_ghs, category, created_at, media, author_id, campus:campuses!campus_id(name), author:profiles!author_id(display_name)";
 
 const postIds = (rows: Array<{ post_id: string }> | null) => new Set((rows ?? []).map((r) => r.post_id));
 
@@ -38,6 +38,7 @@ export async function loadFeed(supabase: SupabaseClient, userId: string, { mode,
     liked: postIds(likes.data),
     saved: postIds(saves.data),
     supabaseUrl: serverEnv.supabaseUrl(),
+    viewerId: userId,
     now: new Date(),
   });
   return { cards, nextOffset: order.length === PAGE_SIZE ? offset + PAGE_SIZE : null };

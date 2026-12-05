@@ -11,6 +11,8 @@ const LIMITS = {
   login: { tokens: 10, window: "1 h" },
   appeal: { tokens: 3, window: "1 d" },
   post: { tokens: 3, window: "1 d" },
+  // Approved 2026-12-05 (not in §10); also enforced by the comments_guard trigger.
+  comment: { tokens: 30, window: "1 h" },
   // Not in §10: caps guesses at the emailed code per address (brute-force guard).
   verify: { tokens: 10, window: "1 h" },
 } as const;

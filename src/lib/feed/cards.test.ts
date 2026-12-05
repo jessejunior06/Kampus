@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { coverUrl, timeAgo, toCards, type FeedRow } from "./cards";
+import { coverUrl, photoUrls, timeAgo, toCards, type FeedRow } from "./cards";
 
 const NOW = new Date("2026-12-05T12:00:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
@@ -43,6 +43,19 @@ describe("coverUrl", () => {
     expect(coverUrl(base, [{ path: 3 }])).toBeUndefined();
   });
 
+  test("photoUrls returns every public photo, in order", () => {
+    const media = [
+      { bucket: "post-media", path: "u/p/0.jpg" },
+      { bucket: "pending-review", path: "u/p/1.jpg" },
+      { bucket: "post-media", path: "u/p/2.jpg" },
+    ];
+    expect(photoUrls(base, media)).toEqual([
+      "https://abc.supabase.co/storage/v1/object/public/post-media/u/p/0.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/post-media/u/p/2.jpg",
+    ]);
+    expect(photoUrls(base, "nonsense")).toEqual([]);
+  });
+
   test("encodes path segments", () => {
     expect(coverUrl(base, [{ bucket: "post-media", path: "u/p/a b.jpg" }])).toMatch(/a%20b\.jpg$/);
   });
@@ -57,8 +70,22 @@ describe("toCards", () => {
     created_at: ago(2 * HOUR),
     media: [],
     campus: { name: "KNUST" },
+    author_id: "seller",
     author: { display_name: "Ama" },
     ...extra,
+  });
+
+  test("marks the viewer's own posts", () => {
+    const cards = toCards({
+      order: [{ id: "a", like_count: 0 }, { id: "b", like_count: 0 }],
+      rows: [row("a", { author_id: "me" }), row("b")],
+      liked: new Set(),
+      saved: new Set(),
+      supabaseUrl: "https://abc.supabase.co",
+      viewerId: "me",
+      now: NOW,
+    });
+    expect(cards.map((c) => c.mine)).toEqual([true, false]);
   });
 
   test("keeps the order the feed function chose, not the order rows came back", () => {
@@ -68,6 +95,7 @@ describe("toCards", () => {
       liked: new Set(["b"]),
       saved: new Set(["a"]),
       supabaseUrl: "https://abc.supabase.co",
+      viewerId: "viewer",
       now: NOW,
     });
     expect(cards.map((c) => c.id)).toEqual(["b", "a"]);
@@ -82,6 +110,7 @@ describe("toCards", () => {
       liked: new Set(),
       saved: new Set(),
       supabaseUrl: "https://abc.supabase.co",
+      viewerId: "viewer",
       now: NOW,
     });
     expect(cards).toHaveLength(1);

@@ -45,7 +45,7 @@ function MiniHome() {
         <FeedSwitcher />
         <SearchBar />
         <SectionHeader title="New on campus" sub="posted in the last 3 days" />
-        {SAMPLE_POSTS.map((p) => <PostCard key={p.id} post={p} />)}
+        {SAMPLE_POSTS.map((p) => <PostCard key={p.id} post={p} live={false} />)}
       </div>
       <TabBar active="home" />
     </div>
@@ -124,7 +124,7 @@ export default function StylePage() {
         </div>
       </Block>
       <Block title="Cards">
-        <PostCard post={SAMPLE_POSTS[0]} />
+        <PostCard post={SAMPLE_POSTS[0]} live={false} />
         <RequestCard request={{ name: "Kojo Asante", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />
       </Block>
 

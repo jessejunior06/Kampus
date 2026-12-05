@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Avatar } from "@/components/feed/PostCard";
+import { Comments } from "@/components/posts/Comments";
+import { PostActions } from "@/components/posts/PostActions";
+import { PriceTag } from "@/components/ui/PriceTag";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { requireActiveAccount } from "@/lib/auth/account";
+import { loadPostDetail } from "@/lib/posts/detail";
+import { isUuid } from "@/lib/posts/input";
+import { createUserClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Post · Kampus" };
+export const dynamic = "force-dynamic";
+
+function Photos({ urls, title }: { urls: string[]; title: string }) {
+  if (urls.length === 0) return <div className="aspect-square rounded bg-ink/[0.05]" />;
+  return (
+    <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto">
+      {urls.map((url, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10
+        <img key={url} src={url} alt={urls.length > 1 ? `${title}, photo ${i + 1} of ${urls.length}` : title}
+          className="aspect-square w-full shrink-0 snap-center rounded border border-ink/10 object-cover" />
+      ))}
+    </div>
+  );
+}
+
+/** A single post: all photos, description, like/save/message, comments. */
+export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
+  const { user } = await requireActiveAccount();
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  // SECURITY: user client only — RLS decides whether this viewer may see the post (§6)
+  const detail = await loadPostDetail(await createUserClient(), user.id, id);
+  if (!detail) notFound();
+  const { post, comments } = detail;
+
+  return (
+    <main className="mx-auto max-w-md space-y-5 px-4 pb-16 pt-4">
+      <Link href="/" aria-label="Back to the feed" className="-ml-2 inline-flex rounded-pill p-2 hover:bg-ink/[0.06]">
+        <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
+      </Link>
+      <header className="flex items-center gap-3">
+        <Avatar name={post.sellerName} />
+        <div className="min-w-0">
+          <p className="truncate font-medium">{post.sellerName}</p>
+          <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
+        </div>
+        <span className="ml-auto font-mono text-xs text-ink-soft">{post.postedAgo}</span>
+      </header>
+      <Photos urls={post.photos} title={post.title} />
+      <div className="space-y-3">
+        <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight">{post.title}</h1>
+        {post.priceGhs === null ? <p className="text-sm text-ink-soft">Ask for price</p> : <PriceTag price={post.priceGhs} />}
+        {post.body && <p className="whitespace-pre-line break-words text-ink">{post.body}</p>}
+      </div>
+      <PostActions postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} mine={post.mine} />
+      <SectionHeader title="Comments" sub={comments.length === 1 ? "1 comment" : `${comments.length} comments`} />
+      <Comments postId={post.id} initial={comments} />
+    </main>
+  );
+}
