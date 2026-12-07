@@ -136,7 +136,8 @@ describe("accepting", () => {
   test("can't accept after a block", async () => {
     const [{ id }] = await request(buyer, seller);
     await db.query("insert into blocks (blocker_id, blocked_id) values ($1, $2)", [buyer, seller]);
-    await expect(accept(seller, id)).rejects.toThrow(/not available/);
+    // Migration 9: the block declines the pending request straight away.
+    await expect(accept(seller, id)).rejects.toThrow(/already handled/);
   });
 
   test("can't accept from a suspended sender", async () => {

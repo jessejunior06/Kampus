@@ -163,7 +163,9 @@ describe("hole 4: reports auto-hide content", () => {
     const seller = await createUser(db, { tier: 1 });
     const post = await createPost(db, seller);
     const r = await createUser(db);
-    for (let i = 0; i < 3; i++) await report(r, post);
+    await report(r, post);
+    // Migration 9: a second report on the same post from the same person is refused.
+    await expect(report(r, post)).rejects.toThrow(/duplicate key/);
     expect(await postStatus(post)).toEqual({ status: "published", report_count: 1 });
   });
 

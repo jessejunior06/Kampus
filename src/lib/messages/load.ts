@@ -102,6 +102,8 @@ async function findChat(supabase: SupabaseClient, postId: string, otherId: strin
 
 export type ChatHeader = {
   id: string;
+  /** Null if the other person's account is gone. */
+  otherId: string | null;
   otherName: string;
   post: { id: string; title: string; priceGhs: number | null } | null;
 };
@@ -117,9 +119,9 @@ export async function loadConversation(
   if (!conv) return null;
 
   const [other, messages] = await Promise.all([
-    supabase.from("conversation_members").select("profile:profiles!user_id(display_name)")
+    supabase.from("conversation_members").select("user_id, profile:profiles!user_id(display_name)")
       .eq("conversation_id", conversationId).neq("user_id", userId)
-      .maybeSingle<{ profile: { display_name: string } | null }>(),
+      .maybeSingle<{ user_id: string; profile: { display_name: string } | null }>(),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", conversationId)
       .order("created_at", { ascending: false }).limit(MESSAGE_LIMIT).returns<MessageRow[]>(),
   ]);
@@ -129,6 +131,7 @@ export async function loadConversation(
   return {
     header: {
       id: conv.id,
+      otherId: other.data?.user_id ?? null,
       otherName: other.data?.profile?.display_name ?? "Kampus student",
       post: conv.post ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs) } : null,
     },

@@ -15,6 +15,7 @@ export type PostDetail = {
   category: string;
   campus: string;
   sellerName: string;
+  authorId: string;
   photos: string[];
   postedAgo: string;
   likes: number;
@@ -61,6 +62,7 @@ export async function loadPostDetail(
       category: row.category,
       campus: row.campus?.name ?? "Any campus",
       sellerName: row.author?.display_name ?? "Kampus seller",
+      authorId: row.author_id,
       photos: photoUrls(serverEnv.supabaseUrl(), row.media),
       postedAgo: timeAgo(row.created_at, now),
       likes: likes.count ?? 0,

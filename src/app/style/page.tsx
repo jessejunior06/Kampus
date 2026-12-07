@@ -8,7 +8,10 @@ import { TabBar } from "@/components/layout/TabBar";
 import { PostCard, type PostCardData } from "@/components/feed/PostCard";
 import { RequestCard } from "@/components/messages/RequestCard";
 import { TierBadge } from "@/components/trust/TierBadge";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
+
+const SAMPLE_ID = "00000000-0000-4000-8000-000000000000";
 
 // The only design reference (§8, §9). Dev only.
 const COLORS = [
@@ -129,7 +132,13 @@ export default function StylePage() {
       </Block>
 
       <Block title="Safety">
-        <ReportSheetDemo />
+        <div className="flex flex-wrap items-center gap-4">
+          <ReportSheetDemo />
+          {/* Live menu on a sample id: the API refuses it, which shows the error states. */}
+          <SafetyMenu report={{ targetType: "post", targetId: SAMPLE_ID }}
+            block={{ userId: SAMPLE_ID, name: "Nana", after: "/style" }} />
+          <span className="text-sm text-ink-soft">⋯ menu on a post or chat: Report, Block</span>
+        </div>
       </Block>
 
       <Block title="Voice">

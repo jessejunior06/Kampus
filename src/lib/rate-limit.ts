@@ -16,6 +16,8 @@ const LIMITS = {
   // §10; also enforced by the mr_guard and messages_guard triggers (migration 8).
   request: { tokens: 20, window: "1 d" },
   message: { tokens: 100, window: "1 h" },
+  // §10; also enforced by the reports_guard trigger (migration 9).
+  report: { tokens: 10, window: "1 d" },
   // Not in §10: caps guesses at the emailed code per address (brute-force guard).
   verify: { tokens: 10, window: "1 h" },
 } as const;

@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { ReportButton } from "@/components/safety/ReportFlow";
 import { Button } from "@/components/ui/Button";
 import { INPUT_CLASS } from "@/components/ui/Field";
 import { COMMENT_GENERIC_ERROR, COMMENT_MAX, type CommentView } from "@/lib/posts/engagement";
@@ -24,6 +25,7 @@ function CommentItem({ comment, onDelete }: { comment: CommentView; onDelete: (i
         <span className="font-mono text-xs text-ink-soft">{comment.postedAgo}</span>
       </p>
       <p className="whitespace-pre-line break-words">{comment.body}</p>
+      {!comment.mine && <ReportButton targetType="comment" targetId={comment.id} />}
       {comment.mine && (confirming ? (
         <p className="flex gap-3 text-sm">
           <span className="text-ink-soft">Delete this comment?</span>

@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/feed/PostCard";
 import { Comments } from "@/components/posts/Comments";
 import { PostActions } from "@/components/posts/PostActions";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
@@ -50,6 +51,10 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
         </div>
         <span className="ml-auto font-mono text-xs text-ink-soft">{post.postedAgo}</span>
+        {!post.mine && (
+          <SafetyMenu report={{ targetType: "post", targetId: post.id }}
+            block={{ userId: post.authorId, name: post.sellerName, after: "/" }} />
+        )}
       </header>
       <Photos urls={post.photos} title={post.title} />
       <div className="space-y-3">

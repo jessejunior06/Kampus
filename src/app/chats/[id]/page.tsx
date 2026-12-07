@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/feed/PostCard";
 import { ChatThread } from "@/components/messages/ChatThread";
+import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadConversation, loadCooldown, markRead } from "@/lib/messages/load";
 import { isUuid } from "@/lib/posts/input";
@@ -36,6 +37,12 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
           </Link>
           <Avatar name={header.otherName} />
           <h1 className="truncate font-medium">{header.otherName}</h1>
+          {header.otherId && (
+            <span className="ml-auto">
+              <SafetyMenu report={{ targetType: "user", targetId: header.otherId }}
+                block={{ userId: header.otherId, name: header.otherName, after: "/chats" }} />
+            </span>
+          )}
         </div>
         {header.post && (
           <Link href={`/posts/${header.post.id}`}
