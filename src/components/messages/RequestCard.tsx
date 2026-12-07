@@ -8,8 +8,15 @@ export type RequestCardData = {
   preview?: string;
 };
 
-/** Message request (§8): "About:" chip, dark Accept, outline Decline. */
-export function RequestCard({ request }: { request: RequestCardData }) {
+type Props = {
+  request: RequestCardData;
+  onAccept?: () => void;
+  onDecline?: () => void;
+  busy?: boolean;
+};
+
+/** Message request (§8): "About:" chip, dark Accept, outline Decline. No handlers = static (/style). */
+export function RequestCard({ request, onAccept, onDecline, busy = false }: Props) {
   return (
     <div className="space-y-3 rounded border border-ink/10 p-4">
       <div className="flex items-center gap-3">
@@ -24,8 +31,8 @@ export function RequestCard({ request }: { request: RequestCardData }) {
       <span className="inline-flex rounded-sm border border-accent/50 px-2 py-0.5 text-xs">About: {request.about}</span>
       {request.preview && <p className="text-sm text-ink-soft">{request.preview}</p>}
       <div className="flex gap-2">
-        <Button size="sm">Accept</Button>
-        <Button size="sm" variant="outline">Decline</Button>
+        <Button size="sm" onClick={onAccept} disabled={busy}>Accept</Button>
+        <Button size="sm" variant="outline" onClick={onDecline} disabled={busy}>Decline</Button>
       </div>
     </div>
   );

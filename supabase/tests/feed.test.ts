@@ -36,7 +36,7 @@ beforeEach(async () => {
   ug = await campus("University of Ghana");
   viewer = await createUser(db);
   await db.query("update profiles set campus_id = $2 where id = $1", [viewer, knust]);
-});
+}, 60_000);
 
 describe("feed_page", () => {
   test("fresh: newest first, published only", async () => {

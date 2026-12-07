@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Avatar } from "@/components/feed/PostCard";
+import { ChatThread } from "@/components/messages/ChatThread";
+import { requireActiveAccount } from "@/lib/auth/account";
+import { loadConversation, loadCooldown, markRead } from "@/lib/messages/load";
+import { isUuid } from "@/lib/posts/input";
+import { createUserClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Chat · Kampus" };
+export const dynamic = "force-dynamic";
+
+const SAFETY_BANNER = "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app.";
+
+/** §9 /chats/[id] — one conversation. */
+export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
+  const { user } = await requireActiveAccount();
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  // SECURITY: user client only — RLS returns nothing unless the viewer is a member (§6, migration 8)
+  const supabase = await createUserClient();
+  const [chat, cooldown] = await Promise.all([loadConversation(supabase, user.id, id), loadCooldown(supabase, user.id)]);
+  if (!chat) notFound();
+  await markRead(supabase, id);
+  const { header, messages } = chat;
+  const price = header.post?.priceGhs;
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4">
+      <header className="sticky top-0 z-10 space-y-2 border-b border-ink/10 bg-paper pb-3 pt-4">
+        <div className="flex items-center gap-2">
+          <Link href="/chats" aria-label="Back to chats" className="-ml-2 rounded-pill p-2 hover:bg-ink/[0.06]">
+            <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
+          </Link>
+          <Avatar name={header.otherName} />
+          <h1 className="truncate font-medium">{header.otherName}</h1>
+        </div>
+        {header.post && (
+          <Link href={`/posts/${header.post.id}`}
+            className="inline-flex max-w-full rounded-sm border border-accent/50 px-2 py-0.5 text-xs">
+            <span className="truncate">About: {header.post.title}</span>
+            {price != null && <span className="ml-1 shrink-0 font-mono">· GH₵ {price.toLocaleString()}</span>}
+          </Link>
+        )}
+        <p className="text-xs text-ink-soft">{SAFETY_BANNER}</p>
+      </header>
+      <ChatThread conversationId={header.id} initial={messages} cooldown={cooldown} />
+    </div>
+  );
+}

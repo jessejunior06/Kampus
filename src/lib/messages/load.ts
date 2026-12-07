@@ -1,0 +1,155 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { serverEnv } from "@/lib/env";
+import { coverUrl, toPrice } from "@/lib/feed/cards";
+import { cooldownMessage, memberSince } from "./input";
+import {
+  toChatView, toMessageView, toRequestView,
+  type ChatRow, type ChatView, type MessageRow, type MessageView, type RequestRow, type RequestView,
+} from "./views";
+
+// Every loader takes the signed-in user's client: RLS decides what they see (§6, migration 8).
+
+const REQUEST_COLUMNS =
+  "id, context_label, from:profiles!from_user_id(display_name, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
+const MESSAGE_COLUMNS = "id, body, sender_id, created_at";
+/** Most recent messages shown when a chat opens. Older ones aren't loaded. */
+const MESSAGE_LIMIT = 100;
+const REQUEST_LIMIT = 50;
+
+function check(error: { message: string } | null, what: string) {
+  if (error) throw new Error(`${what} failed: ${error.message}`);
+}
+
+/** The §9 "You can send messages in Xh" line, or null once the cooldown is over. */
+export async function loadCooldown(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("profiles").select("can_send_messages_after").eq("id", userId)
+    .maybeSingle<{ can_send_messages_after: string }>();
+  check(error, "cooldown");
+  return data ? cooldownMessage(new Date(data.can_send_messages_after), new Date()) : null;
+}
+
+/** Pending requests sent to this user, and their conversations. */
+export async function loadInbox(
+  supabase: SupabaseClient, userId: string,
+): Promise<{ requests: RequestView[]; chats: ChatView[] }> {
+  const [requests, chats] = await Promise.all([
+    supabase.from("message_requests").select(REQUEST_COLUMNS)
+      .eq("to_user_id", userId).eq("status", "pending")
+      .order("created_at", { ascending: false }).limit(REQUEST_LIMIT).returns<RequestRow[]>(),
+    supabase.rpc("chat_list"),
+  ]);
+  check(requests.error ?? chats.error, "inbox");
+  const now = new Date();
+  return {
+    requests: (requests.data ?? []).map(toRequestView),
+    chats: ((chats.data ?? []) as ChatRow[]).map((row) => toChatView(row, userId, now)),
+  };
+}
+
+type TargetRow = {
+  id: string; title: string; price_ghs: number | string | null; media: unknown; author_id: string;
+  author: { display_name: string; created_at: string; campus: { name: string } | null } | null;
+};
+
+export type RequestTarget = {
+  post: { id: string; title: string; priceGhs: number | null; imageUrl?: string };
+  seller: { name: string; campus: string; memberSince: string };
+  mine: boolean;
+  /** What already happened between this buyer and seller about this post. */
+  existing: { status: string; conversationId: string | null } | null;
+};
+
+/** Everything /chats/new needs. Null when the post isn't visible to this user. */
+export async function loadRequestTarget(
+  supabase: SupabaseClient, userId: string, postId: string,
+): Promise<RequestTarget | null> {
+  const { data: post, error } = await supabase.from("posts")
+    .select("id, title, price_ghs, media, author_id, author:profiles!author_id(display_name, created_at, campus:campuses!campus_id(name))")
+    .eq("id", postId).eq("status", "published").maybeSingle<TargetRow>();
+  check(error, "request target");
+  if (!post) return null;
+
+  const { data: request, error: reqError } = await supabase.from("message_requests").select("status")
+    .eq("from_user_id", userId).eq("post_id", postId).maybeSingle<{ status: string }>();
+  check(reqError, "request lookup");
+
+  return {
+    post: {
+      id: post.id, title: post.title, priceGhs: toPrice(post.price_ghs),
+      imageUrl: coverUrl(serverEnv.supabaseUrl(), post.media),
+    },
+    seller: {
+      name: post.author?.display_name ?? "Kampus seller",
+      campus: post.author?.campus?.name ?? "Any campus",
+      memberSince: post.author ? memberSince(post.author.created_at) : "",
+    },
+    mine: post.author_id === userId,
+    existing: request
+      ? { status: request.status, conversationId: request.status === "accepted" ? await findChat(supabase, postId, post.author_id) : null }
+      : null,
+  };
+}
+
+/** The conversation about this post that the other person is also in. */
+async function findChat(supabase: SupabaseClient, postId: string, otherId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("conversations").select("id, conversation_members!inner(user_id)")
+    .eq("post_id", postId).eq("conversation_members.user_id", otherId)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle<{ id: string }>();
+  check(error, "chat lookup");
+  return data?.id ?? null;
+}
+
+export type ChatHeader = {
+  id: string;
+  otherName: string;
+  post: { id: string; title: string; priceGhs: number | null } | null;
+};
+
+/** One conversation and its latest messages. Null when this user isn't a member. */
+export async function loadConversation(
+  supabase: SupabaseClient, userId: string, conversationId: string,
+): Promise<{ header: ChatHeader; messages: MessageView[] } | null> {
+  const { data: conv, error } = await supabase.from("conversations")
+    .select("id, post:posts!post_id(id, title, price_ghs)").eq("id", conversationId)
+    .maybeSingle<{ id: string; post: { id: string; title: string; price_ghs: number | string | null } | null }>();
+  check(error, "conversation");
+  if (!conv) return null;
+
+  const [other, messages] = await Promise.all([
+    supabase.from("conversation_members").select("profile:profiles!user_id(display_name)")
+      .eq("conversation_id", conversationId).neq("user_id", userId)
+      .maybeSingle<{ profile: { display_name: string } | null }>(),
+    supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", conversationId)
+      .order("created_at", { ascending: false }).limit(MESSAGE_LIMIT).returns<MessageRow[]>(),
+  ]);
+  check(other.error ?? messages.error, "conversation");
+
+  const now = new Date();
+  return {
+    header: {
+      id: conv.id,
+      otherName: other.data?.profile?.display_name ?? "Kampus student",
+      post: conv.post ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs) } : null,
+    },
+    messages: [...(messages.data ?? [])].reverse().map((row) => toMessageView(row, userId, now)),
+  };
+}
+
+/** Messages newer than `after` (oldest first), for the 5-second poll. Empty for non-members (RLS). */
+export async function loadMessagesSince(
+  supabase: SupabaseClient, userId: string, conversationId: string, after: string,
+): Promise<MessageView[]> {
+  const { data, error } = await supabase.from("messages").select(MESSAGE_COLUMNS)
+    .eq("conversation_id", conversationId).gt("created_at", after)
+    .order("created_at", { ascending: true }).limit(MESSAGE_LIMIT).returns<MessageRow[]>();
+  check(error, "new messages");
+  const now = new Date();
+  return (data ?? []).map((row) => toMessageView(row, userId, now));
+}
+
+/** Stamps the caller's last_read_at (migration 8 RPC; only ever their own membership). */
+export async function markRead(supabase: SupabaseClient, conversationId: string): Promise<void> {
+  const { error } = await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
+  check(error, "mark read");
+}

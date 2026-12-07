@@ -11,19 +11,27 @@ export const fail = (error: string, status: number) => NextResponse.json({ error
 const GENERIC_ERROR = "Couldn't save that. Check your connection and try again.";
 const UNIQUE_VIOLATION = "23505";
 
-type Guarded = { ok: true; userId: string; displayName: string; id: string } | { ok: false; res: NextResponse };
+type Session = { ok: true; userId: string; displayName: string } | { ok: false; res: NextResponse };
+type Guarded = (Session & { ok: true; id: string }) | { ok: false; res: NextResponse };
 
-/** Checks shared by every like/save/comment write. */
-export async function guardActiveUser(req: Request, ctx: IdContext): Promise<Guarded> {
+/** Same-origin, signed in, account active. For routes without an id in the path. */
+export async function guardSession(req: Request): Promise<Session> {
   // SECURITY: CSRF — state-changing routes require a same-origin request (§10)
-  if (!isSameOrigin(req)) return { ok: false, res: fail("Forbidden.", 403) };
+  if (req.method !== "GET" && !isSameOrigin(req)) return { ok: false, res: fail("Forbidden.", 403) };
   // SECURITY: auth required — resolve the user before anything else (§10)
   const { user, profile } = await getAccount();
   if (!user) return { ok: false, res: fail("Sign in first.", 401) };
   if (profile?.status !== "active") return { ok: false, res: fail("Your account can't do that right now.", 403) };
+  return { ok: true, userId: user.id, displayName: profile.display_name };
+}
+
+/** Checks shared by every write on a resource id: the session checks plus a valid id. */
+export async function guardActiveUser(req: Request, ctx: IdContext): Promise<Guarded> {
+  const session = await guardSession(req);
+  if (!session.ok) return session;
   const { id } = await ctx.params;
   if (!isUuid(id)) return { ok: false, res: fail("Not found.", 404) };
-  return { ok: true, userId: user.id, displayName: profile.display_name, id };
+  return { ...session, id };
 }
 
 /**

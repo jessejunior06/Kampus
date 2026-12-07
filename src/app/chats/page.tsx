@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { TabBar } from "@/components/layout/TabBar";
+import { Inbox } from "@/components/messages/Inbox";
+import { requireActiveAccount } from "@/lib/auth/account";
+import { loadInbox } from "@/lib/messages/load";
+import { createUserClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Chats · Kampus" };
+export const dynamic = "force-dynamic";
+
+/** §9 /chats — Requests | Chats. */
+export default async function ChatsPage() {
+  const { user } = await requireActiveAccount();
+  // SECURITY: user client only — RLS limits this to the viewer's own requests and conversations (§6)
+  const { requests, chats } = await loadInbox(await createUserClient(), user.id);
+
+  return (
+    <div className="min-h-dvh pb-24">
+      <main className="mx-auto max-w-md space-y-5 px-4 pt-6">
+        <h1 className="font-display text-[28px] font-extrabold tracking-tight">Chats</h1>
+        <Inbox requests={requests} chats={chats} />
+      </main>
+      <div className="fixed inset-x-0 bottom-0">
+        <div className="mx-auto max-w-md">
+          <TabBar active="chats" />
+        </div>
+      </div>
+    </div>
+  );
+}
