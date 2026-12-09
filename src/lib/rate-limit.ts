@@ -20,6 +20,8 @@ const LIMITS = {
   report: { tokens: 10, window: "1 d" },
   // Not in §10: caps guesses at the emailed code per address (brute-force guard).
   verify: { tokens: 10, window: "1 h" },
+  // Not in §10: caps guesses at an admin's authenticator code per user (brute-force guard).
+  mfa: { tokens: 10, window: "1 h" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

@@ -11,6 +11,8 @@ import { TierBadge } from "@/components/trust/TierBadge";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { ExploreCard } from "@/components/explore/ExploreCard";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
+import { ActionPanel } from "@/components/admin/ActionPanel";
+import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
 const SAMPLE_ID = "00000000-0000-4000-8000-000000000000";
@@ -153,6 +155,12 @@ export default function StylePage() {
         </div>
       </Block>
 
+      <Block title="Admin">
+        {/* Live panel on a sample id: the API refuses it (non-admin or no report), which shows the error state. */}
+        <div className="max-w-xl rounded border border-ink/10 p-4">
+          <ActionPanel reportId={SAMPLE_ID} actions={actionsFor("post")} personName="Nana" />
+        </div>
+      </Block>
 
       <Block title="Voice">
         <table className="w-full text-left text-sm">
