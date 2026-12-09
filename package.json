@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:otp": "node scripts/dev-otp.mjs"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^5.3.0",
