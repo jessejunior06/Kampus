@@ -16,7 +16,7 @@ type Props = {
 export function ImagePicker({ photos, max, busy = false, onPick, onRemove }: Props) {
   const canAdd = photos.length < max && !busy;
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className={max === 1 ? "grid grid-cols-1" : "grid grid-cols-4 gap-2"}>
       {photos.map((photo, i) => (
         <div key={photo.id} className="relative aspect-square overflow-hidden rounded-sm border border-ink/10">
           <Image src={photo.url} alt={`Photo ${i + 1}`} fill unoptimized className="object-cover" />
