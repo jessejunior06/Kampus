@@ -9,6 +9,8 @@ import { PostCard, type PostCardData } from "@/components/feed/PostCard";
 import { RequestCard } from "@/components/messages/RequestCard";
 import { TierBadge } from "@/components/trust/TierBadge";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
+import { ExploreCard } from "@/components/explore/ExploreCard";
+import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
 const SAMPLE_ID = "00000000-0000-4000-8000-000000000000";
@@ -131,6 +133,16 @@ export default function StylePage() {
         <RequestCard request={{ name: "Kojo Asante", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />
       </Block>
 
+      <Block title="Explore">
+        <div className="space-y-4">
+          <ExploreFilters query={{ q: "", category: "Hair", campus: null, offset: 0 }}
+            campuses={[{ id: SAMPLE_ID, name: "KNUST" }]} />
+          <ul className="grid max-w-md grid-cols-2 gap-3">
+            {SAMPLE_POSTS.slice(0, 2).map((p) => <li key={p.id}><ExploreCard post={p} /></li>)}
+          </ul>
+        </div>
+      </Block>
+
       <Block title="Safety">
         <div className="flex flex-wrap items-center gap-4">
           <ReportSheetDemo />
@@ -140,6 +152,7 @@ export default function StylePage() {
           <span className="text-sm text-ink-soft">⋯ menu on a post or chat: Report, Block</span>
         </div>
       </Block>
+
 
       <Block title="Voice">
         <table className="w-full text-left text-sm">

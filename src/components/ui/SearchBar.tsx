@@ -1,9 +1,16 @@
 import { ScanLine, Search } from "lucide-react";
 
+type Props = {
+  defaultValue?: string;
+  /** Other /explore filters to keep when searching, e.g. { category: "Tech" }. */
+  keep?: Record<string, string | null>;
+};
+
 /** Search input with a dark Scan pill inside (§8). Submits to /explore?q=. */
-export function SearchBar({ defaultValue }: { defaultValue?: string }) {
+export function SearchBar({ defaultValue, keep = {} }: Props) {
   return (
     <form action="/explore" role="search" className="relative">
+      {Object.entries(keep).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
       <Search aria-hidden strokeWidth={1.8} className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
       <input
         name="q"

@@ -21,8 +21,16 @@ export async function loadFeed(supabase: SupabaseClient, userId: string, { mode,
   const { data, error } = await supabase.rpc("feed_page", { p_mode: mode, p_offset: offset, p_limit: PAGE_SIZE });
   if (error) throw new Error(`feed_page failed: ${error.message}`);
   const order = (data ?? []) as FeedOrder[];
-  if (order.length === 0) return { cards: [], nextOffset: null };
+  const cards = await loadCards(supabase, userId, order);
+  return { cards, nextOffset: order.length === PAGE_SIZE ? offset + PAGE_SIZE : null };
+}
 
+/**
+ * Cards for posts already ranked by an RPC (feed_page, explore_page), in that
+ * order. Same RLS rule: `supabase` must be the signed-in user's client.
+ */
+export async function loadCards(supabase: SupabaseClient, userId: string, order: FeedOrder[]): Promise<PostCardData[]> {
+  if (order.length === 0) return [];
   const ids = order.map((o) => o.id);
   const [posts, likes, saves] = await Promise.all([
     supabase.from("posts").select(CARD_COLUMNS).in("id", ids).returns<FeedRow[]>(),
@@ -32,7 +40,7 @@ export async function loadFeed(supabase: SupabaseClient, userId: string, { mode,
   const failed = posts.error ?? likes.error ?? saves.error;
   if (failed) throw new Error(`feed cards failed: ${failed.message}`);
 
-  const cards = toCards({
+  return toCards({
     order,
     rows: posts.data ?? [],
     liked: postIds(likes.data),
@@ -41,7 +49,6 @@ export async function loadFeed(supabase: SupabaseClient, userId: string, { mode,
     viewerId: userId,
     now: new Date(),
   });
-  return { cards, nextOffset: order.length === PAGE_SIZE ? offset + PAGE_SIZE : null };
 }
 
 /** §9 info line: the seller has an open, unexpired handover to confirm. */

@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { ExploreFilters } from "@/components/explore/ExploreFilters";
+import { ExploreResults } from "@/components/explore/ExploreResults";
+import { TabBar } from "@/components/layout/TabBar";
+import { SearchBar } from "@/components/ui/SearchBar";
+import { requireActiveAccount } from "@/lib/auth/account";
+import { loadCampuses, loadExplore } from "@/lib/explore/load";
+import { parseExploreQuery } from "@/lib/explore/query";
+import { createUserClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Explore · Kampus" };
+export const dynamic = "force-dynamic";
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+function toParams(raw: Record<string, string | string[] | undefined>): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) params.set(key, first);
+  }
+  return params;
+}
+
+/** §9 /explore — search, category chips, campus filter, results grid. */
+export default async function ExplorePage({ searchParams }: Props) {
+  const { user } = await requireActiveAccount();
+  // The page always starts at the first page; "Show more" fetches the rest.
+  const query = { ...parseExploreQuery(toParams(await searchParams)), offset: 0 };
+  // SECURITY: user client only — RLS decides which posts this viewer may see (§6)
+  const supabase = await createUserClient();
+  const [initial, campuses] = await Promise.all([loadExplore(supabase, user.id, query), loadCampuses(supabase)]);
+
+  return (
+    <div className="min-h-dvh pb-24">
+      <main className="mx-auto max-w-md px-4 md:max-w-3xl">
+        <div className="sticky top-0 z-10 space-y-3 bg-paper pb-3 pt-6">
+          <h1 className="font-display text-[28px] font-extrabold tracking-tight">Explore</h1>
+          <SearchBar key={query.q} defaultValue={query.q} keep={{ category: query.category, campus: query.campus }} />
+          <ExploreFilters query={query} campuses={campuses} />
+        </div>
+        <ExploreResults key={JSON.stringify(query)} initial={initial} query={query} />
+      </main>
+      <div className="fixed inset-x-0 bottom-0">
+        <div className="mx-auto max-w-md">
+          <TabBar active="explore" />
+        </div>
+      </div>
+    </div>
+  );
+}
