@@ -829,7 +829,7 @@ Every item is a hard requirement. Add a comment `// SECURITY: <rule>` in code wh
 - [ ] **CSRF:** SameSite cookies + Next.js Server Actions (built-in protection); state-changing API routes require Origin header match
 - [ ] **SQL injection:** parameterized queries only (Supabase client does this); never concatenate SQL
 - [ ] **XSS:** no `dangerouslySetInnerHTML` on user content; React escapes by default; strict CSP header
-- [ ] **CSP:** `default-src 'self'; img-src 'self' data: https://*.supabase.co; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;`
+- [ ] **CSP:** (`blob:` in img-src approved 2026-12-07, for /create photo previews) `default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;`
 - [ ] **IDOR:** every read and write checks ownership server-side in addition to RLS
 - [ ] **SSRF:** never fetch user-supplied URLs server-side; link previews use a fixed vendor or none
 - [ ] **Link blocking in messages:** block `wa.me`, `t.me`, `bit.ly`, `http://`, `https://`, phone patterns (`+233...`, `0XXXXXXXXX`) in messages during first 24h after signup
