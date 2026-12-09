@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Section = "reports" | "audit" | null;
+type Section = "reports" | "tier1" | "audit" | null;
 
 const LINKS = [
   { key: "reports", href: "/admin/reports", label: "Reports" },
+  { key: "tier1", href: "/admin/tier1", label: "Tier 1" },
   { key: "audit", href: "/admin/audit", label: "Audit log" },
 ] as const;
 

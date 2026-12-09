@@ -7,8 +7,13 @@ import { loadAudit } from "@/lib/admin/load";
 
 export const metadata: Metadata = { title: "Audit log · Kampus admin" };
 
+const OTHER_LABELS: Record<string, string> = {
+  "verification.approve": "Approved student ID",
+  "verification.reject": "Rejected student ID",
+};
+
 const label = (action: string) =>
-  ADMIN_ACTIONS.includes(action as AdminAction) ? ACTION_LABELS[action as AdminAction] : action;
+  ADMIN_ACTIONS.includes(action as AdminAction) ? ACTION_LABELS[action as AdminAction] : OTHER_LABELS[action] ?? action;
 
 const stamp = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " GMT";

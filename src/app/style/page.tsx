@@ -12,6 +12,7 @@ import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { ExploreCard } from "@/components/explore/ExploreCard";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ActionPanel } from "@/components/admin/ActionPanel";
+import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
@@ -159,6 +160,9 @@ export default function StylePage() {
         {/* Live panel on a sample id: the API refuses it (non-admin or no report), which shows the error state. */}
         <div className="max-w-xl rounded border border-ink/10 p-4">
           <ActionPanel reportId={SAMPLE_ID} actions={actionsFor("post")} personName="Nana" />
+        </div>
+        <div className="mt-4 max-w-xl rounded border border-ink/10 p-4">
+          <ReviewPanel submissionId={SAMPLE_ID} name="Nana" />
         </div>
       </Block>
 
