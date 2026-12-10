@@ -86,6 +86,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       category: row.category,
       campus: row.campus?.name ?? "Any campus",
       sellerName: row.author?.display_name ?? "Kampus seller",
+      authorId: row.author_id,
       imageUrl: coverUrl(supabaseUrl, row.media),
       postedAgo: timeAgo(row.created_at, now),
       likes: Number(like_count),

@@ -24,6 +24,8 @@ const LIMITS = {
   mfa: { tokens: 10, window: "1 h" },
   // Not in §10: caps push sign-ups per user, so one account can't pile up devices.
   push: { tokens: 20, window: "1 d" },
+  // Not in §10: caps social link saves per user (5 platforms, room for fixing typos).
+  socials: { tokens: 50, window: "1 d" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

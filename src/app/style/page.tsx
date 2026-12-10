@@ -14,6 +14,10 @@ import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ActionPanel } from "@/components/admin/ActionPanel";
 import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { PushCard } from "@/components/push/PushCard";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { SocialLinks } from "@/components/profile/SocialLinks";
+import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
+import type { ProfileView } from "@/lib/profile/load";
 import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
@@ -36,6 +40,11 @@ const SAMPLE_POSTS: PostCardData[] = [
   { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false },
   { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
 ];
+
+const SAMPLE_PROFILE: ProfileView = {
+  id: SAMPLE_ID, name: "Ama Owusu", campus: "KNUST", memberSince: "Sep 2026",
+  bio: "Thrift finds and lash sets. Hall 6, evenings.", tier: 1, handovers: 0,
+};
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -154,6 +163,20 @@ export default function StylePage() {
           <SafetyMenu report={{ targetType: "post", targetId: SAMPLE_ID }}
             block={{ userId: SAMPLE_ID, name: "Nana", after: "/style" }} />
           <span className="text-sm text-ink-soft">⋯ menu on a post or chat: Report, Block</span>
+        </div>
+      </Block>
+
+      <Block title="Profile">
+        <div className="max-w-md space-y-6">
+          <ProfileHeader profile={SAMPLE_PROFILE} />
+          <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", tier: 2, handovers: 12, bio: null }} />
+          <SocialLinks links={[
+            { platform: "instagram", url: "https://instagram.com/ama.thrift", visibility: "everyone" },
+            { platform: "whatsapp", url: "https://wa.me/233200000000", visibility: "request_accepted" },
+          ]} />
+          {/* Not live: Save does nothing here. */}
+          <SocialLinksEditor live={false}
+            initial={{ instagram: { url: "https://instagram.com/ama.thrift", visibility: "everyone" } }} />
         </div>
       </Block>
 

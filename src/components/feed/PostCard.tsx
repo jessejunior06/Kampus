@@ -11,6 +11,8 @@ export type PostCardData = {
   category: string;
   campus: string;
   sellerName: string;
+  /** Links the seller's name to their profile. */
+  authorId?: string;
   imageUrl?: string;
   postedAgo: string;
   likes: number;
@@ -20,9 +22,11 @@ export type PostCardData = {
   mine?: boolean;
 };
 
-export function Avatar({ name }: { name: string }) {
+const AVATAR_SIZES = { md: "h-9 w-9 text-sm", lg: "h-16 w-16 text-2xl" } as const;
+
+export function Avatar({ name, size = "md" }: { name: string; size?: keyof typeof AVATAR_SIZES }) {
   return (
-    <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink/[0.08] text-sm font-medium">
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full bg-ink/[0.08] font-medium ${AVATAR_SIZES[size]}`}>
       {name.charAt(0).toUpperCase()}
     </span>
   );
@@ -37,7 +41,11 @@ export function PostCard({ post, live = true }: { post: PostCardData; live?: boo
       <header className="flex items-center gap-3 p-3">
         <Avatar name={post.sellerName} />
         <div className="min-w-0">
-          <p className="truncate font-medium">{post.sellerName}</p>
+          <p className="truncate font-medium">
+            {post.authorId
+              ? <Link href={post.mine ? "/profile" : `/profile/${post.authorId}`} className="hover:underline">{post.sellerName}</Link>
+              : post.sellerName}
+          </p>
           <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
         </div>
       </header>

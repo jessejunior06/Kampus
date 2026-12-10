@@ -47,7 +47,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <header className="flex items-center gap-3">
         <Avatar name={post.sellerName} />
         <div className="min-w-0">
-          <p className="truncate font-medium">{post.sellerName}</p>
+          <p className="truncate font-medium">
+            <Link href={post.mine ? "/profile" : `/profile/${post.authorId}`} className="hover:underline">{post.sellerName}</Link>
+          </p>
           <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
         </div>
         <span className="ml-auto font-mono text-xs text-ink-soft">{post.postedAgo}</span>
