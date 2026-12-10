@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAccount } from "@/lib/auth/account";
+import { queueStorageDeletion } from "@/lib/cron/storage";
 import { stripJpegMetadata } from "@/lib/media/jpeg";
 import { MAX_IMAGE_BYTES } from "@/lib/posts/input";
 import { isSameOrigin } from "@/lib/security/origin";
@@ -44,7 +45,10 @@ export async function POST(req: Request) {
   if (!error) return NextResponse.json({ ok: true });
 
   const { error: cleanupError } = await admin.storage.from(VERIFICATION_BUCKET).remove([path]);
-  if (cleanupError) console.error("verification cleanup failed", { error: cleanupError.message });
+  if (cleanupError) {
+    console.error("verification cleanup failed", { error: cleanupError.message });
+    await queueStorageDeletion(admin, VERIFICATION_BUCKET, [path]);
+  }
   if (error.code === "23505") return fail(PENDING, 409);
   console.error("verification insert failed", { code: error.code });
   return fail("Couldn't send that. Try again.", 500);

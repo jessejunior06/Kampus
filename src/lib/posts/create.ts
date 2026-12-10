@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { queueStorageDeletion } from "@/lib/cron/storage";
 import { serverEnv } from "@/lib/env";
 import { stripJpegMetadata } from "@/lib/media/jpeg";
 import { moderateImage, type SightengineCreds } from "@/lib/media/moderation";
@@ -77,5 +78,7 @@ export async function uploadImages(
 export async function removeImages(admin: SupabaseClient, bucket: string, paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   const { error } = await admin.storage.from(bucket).remove(paths);
-  if (error) console.error("post image cleanup failed", { bucket, error: error.message });
+  if (!error) return;
+  console.error("post image cleanup failed", { bucket, error: error.message });
+  await queueStorageDeletion(admin, bucket, paths);
 }
