@@ -64,6 +64,13 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/api/auth/otp")).toBe(true);
   });
 
+  test("the PWA files browsers fetch without cookies are public", () => {
+    expect(isPublicPath("/sw.js")).toBe(true);
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true);
+    expect(isPublicPath("/icons/192")).toBe(true);
+    expect(isPublicPath("/sw.jsx")).toBe(false);
+  });
+
   test("app screens need a session", () => {
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/chats")).toBe(false);

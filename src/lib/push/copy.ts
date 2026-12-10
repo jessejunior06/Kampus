@@ -1,0 +1,47 @@
+/**
+ * What a push notification says. SECURITY: never message text (§10, and the
+ * product decision of 2026-12-10): push travels through Apple's and Google's
+ * servers, so it carries only who and what about.
+ */
+export type PushPayload = { title: string; body: string; url: string; tag: string };
+
+const TITLE_MAX = 40;
+const BODY_MAX = 80;
+const NAME_MAX = 30;
+const POST_MAX = 40;
+
+const cut = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1)}…`);
+
+export function pushForMessage(sender: string, postTitle: string | null, conversationId: string): PushPayload {
+  return {
+    title: cut(sender, TITLE_MAX),
+    body: cut(postTitle ? `New message · About: ${cut(postTitle, POST_MAX)}` : "New message", BODY_MAX),
+    url: `/chats/${conversationId}`,
+    tag: `chat-${conversationId}`,
+  };
+}
+
+export function pushForRequest(sender: string, postTitle: string | null): PushPayload {
+  const name = cut(sender, NAME_MAX);
+  return {
+    title: "New message request",
+    body: cut(postTitle ? `${name} wants to talk about ${cut(postTitle, POST_MAX)}.` : `${name} wants to message you.`, BODY_MAX),
+    url: "/chats",
+    tag: "requests",
+  };
+}
+
+export function pushForAccepted(name: string, conversationId: string): PushPayload {
+  return {
+    title: "Request accepted",
+    body: cut(`${cut(name, NAME_MAX)} accepted. You can message them now.`, BODY_MAX),
+    url: `/chats/${conversationId}`,
+    tag: `chat-${conversationId}`,
+  };
+}
+
+export function pushForVerification(decision: "approve" | "reject"): PushPayload {
+  return decision === "approve"
+    ? { title: "You're a confirmed student", body: "You can post on Kampus now.", url: "/create", tag: "verification" }
+    : { title: "Your student ID wasn't approved", body: "See why, then upload it again.", url: "/verify", tag: "verification" };
+}

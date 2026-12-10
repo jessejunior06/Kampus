@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { ADMIN_GENERIC_ERROR } from "@/lib/admin/actions";
 import { guardAdminRequest } from "@/lib/admin/guard";
 import { fail, type IdContext } from "@/lib/posts/engagement-route";
 import { isUuid } from "@/lib/posts/input";
+import { notifyVerification } from "@/lib/push/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { VERIFICATION_BUCKET, parseReview, reviewErrorMessage } from "@/lib/verification/review";
 
@@ -37,5 +38,8 @@ export async function POST(req: Request, ctx: IdContext) {
     if (removeError) console.error("verification document delete failed", { submission: id });
     else await admin.from("verification_submissions").update({ document_path: null }).eq("id", id);
   }
+  const { data: row } = await admin.from("verification_submissions").select("user_id").eq("id", id)
+    .maybeSingle<{ user_id: string }>();
+  if (row) after(() => notifyVerification(row.user_id, parsed.decision));
   return NextResponse.json({ ok: true });
 }

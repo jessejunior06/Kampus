@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { MESSAGE_GENERIC_ERROR, messageErrorMessage, parseMessage } from "@/lib/messages/input";
 import { loadCooldown, loadMessagesSince, markRead } from "@/lib/messages/load";
 import { toMessageView } from "@/lib/messages/views";
 import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
+import { notifyNewMessage } from "@/lib/push/notify";
 import { allow } from "@/lib/rate-limit";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -46,5 +47,6 @@ export async function POST(req: Request, ctx: IdContext) {
     return fail(message, message === MESSAGE_GENERIC_ERROR ? 500 : 400);
   }
   await markRead(supabase, guard.id);
+  after(() => notifyNewMessage(guard.id, guard.userId));
   return NextResponse.json({ message: toMessageView(data, guard.userId, new Date()) }, { status: 201 });
 }

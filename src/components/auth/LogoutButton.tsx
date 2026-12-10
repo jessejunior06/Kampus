@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
+import { turnOffPush } from "@/lib/push/browser";
 
 /** Logs out this device and returns to /login. */
 export function LogoutButton() {
@@ -14,6 +15,8 @@ export function LogoutButton() {
     setBusy(true);
     setError(null);
     try {
+      // A shared phone shouldn't keep getting this student's notifications.
+      await turnOffPush();
       const res = await postJson("/api/auth/logout", {});
       if (!res.ok) {
         setError(res.data.error ?? NETWORK_ERROR);

@@ -13,6 +13,7 @@ import { ExploreCard } from "@/components/explore/ExploreCard";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ActionPanel } from "@/components/admin/ActionPanel";
 import { ReviewPanel } from "@/components/admin/ReviewPanel";
+import { PushCard } from "@/components/push/PushCard";
 import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
@@ -153,6 +154,16 @@ export default function StylePage() {
           <SafetyMenu report={{ targetType: "post", targetId: SAMPLE_ID }}
             block={{ userId: SAMPLE_ID, name: "Nana", after: "/style" }} />
           <span className="text-sm text-ink-soft">⋯ menu on a post or chat: Report, Block</span>
+        </div>
+      </Block>
+
+      <Block title="Notifications">
+        {/* Pinned states: the live card on /chats picks one from the browser. */}
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
+          <PushCard publicKey="demo" preview="offer" />
+          <PushCard publicKey="demo" preview="failed" />
+          <PushCard publicKey="demo" preview="homescreen" />
+          <PushCard publicKey="demo" preview="blocked" />
         </div>
       </Block>
 

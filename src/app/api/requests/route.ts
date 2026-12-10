@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { MESSAGE_GENERIC_ERROR, messageErrorMessage, parseNote } from "@/lib/messages/input";
 import { loadCooldown } from "@/lib/messages/load";
 import { fail, guardSession } from "@/lib/posts/engagement-route";
 import { isUuid } from "@/lib/posts/input";
+import { notifyNewRequest } from "@/lib/push/notify";
 import { allow } from "@/lib/rate-limit";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -31,7 +32,10 @@ export async function POST(req: Request) {
   const { error } = await supabase.from("message_requests").insert({
     from_user_id: session.userId, to_user_id: post.author_id, post_id: payload.postId, context_label: parsed.note,
   });
-  if (!error) return NextResponse.json({ ok: true }, { status: 201 });
+  if (!error) {
+    after(() => notifyNewRequest(post.author_id, session.userId, payload.postId));
+    return NextResponse.json({ ok: true }, { status: 201 });
+  }
 
   if (error.message.includes("cooldown")) {
     return fail((await loadCooldown(supabase, session.userId)) ?? MESSAGE_GENERIC_ERROR, 403);

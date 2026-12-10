@@ -22,6 +22,8 @@ const LIMITS = {
   verify: { tokens: 10, window: "1 h" },
   // Not in §10: caps guesses at an admin's authenticator code per user (brute-force guard).
   mfa: { tokens: 10, window: "1 h" },
+  // Not in §10: caps push sign-ups per user, so one account can't pile up devices.
+  push: { tokens: 20, window: "1 d" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

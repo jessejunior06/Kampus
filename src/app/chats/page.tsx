@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TabBar } from "@/components/layout/TabBar";
 import { Inbox } from "@/components/messages/Inbox";
+import { PushCard } from "@/components/push/PushCard";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadInbox } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ export default async function ChatsPage() {
     <div className="min-h-dvh pb-24">
       <main className="mx-auto max-w-md space-y-5 px-4 pt-6">
         <h1 className="font-display text-[28px] font-extrabold tracking-tight">Chats</h1>
+        <PushCard publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
         <Inbox requests={requests} chats={chats} />
       </main>
       <div className="fixed inset-x-0 bottom-0">

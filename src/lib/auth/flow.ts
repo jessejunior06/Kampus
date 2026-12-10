@@ -2,7 +2,8 @@
 // (edge), API routes and pages, so nothing here may touch Node or React.
 
 const CODE_PATTERN = /^\d{6,8}$/;
-const PUBLIC_PATHS = ["/login", "/style"] as const;
+// The PWA files hold no user data; browsers fetch them without cookies.
+const PUBLIC_PATHS = ["/login", "/style", "/sw.js", "/manifest.webmanifest", "/icons"] as const;
 
 export type CookieOptions = {
   path?: string;
