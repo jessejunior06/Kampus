@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { TabBar } from "@/components/layout/TabBar";
+import { TabBarDock } from "@/components/layout/TabBar";
 import { PostGrid } from "@/components/profile/PostGrid";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
@@ -71,11 +71,7 @@ export default async function OtherProfilePage({ params }: Props) {
           <PostGrid posts={posts} label={`${profile.name}'s posts`} empty={`${profile.name} has nothing for sale right now.`} />
         </section>
       </main>
-      <div className="fixed inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-md">
-          <TabBar active="profile" />
-        </div>
-      </div>
+      <TabBarDock active="profile" />
     </div>
   );
 }

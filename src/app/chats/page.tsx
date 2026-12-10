@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TabBar } from "@/components/layout/TabBar";
+import { TabBarDock } from "@/components/layout/TabBar";
 import { Inbox } from "@/components/messages/Inbox";
 import { PushCard } from "@/components/push/PushCard";
 import { requireActiveAccount } from "@/lib/auth/account";
@@ -22,11 +22,7 @@ export default async function ChatsPage() {
         <PushCard publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
         <Inbox requests={requests} chats={chats} />
       </main>
-      <div className="fixed inset-x-0 bottom-0">
-        <div className="mx-auto max-w-md">
-          <TabBar active="chats" />
-        </div>
-      </div>
+      <TabBarDock active="chats" />
     </div>
   );
 }

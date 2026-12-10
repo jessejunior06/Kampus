@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { HomeFeed } from "@/components/feed/HomeFeed";
-import { TabBar } from "@/components/layout/TabBar";
+import { TabBarDock } from "@/components/layout/TabBar";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
@@ -43,11 +43,7 @@ export default async function Home() {
           <SectionHeader title="New on campus" sub="posted in the last 3 days" />
         </HomeFeed>
       </main>
-      <div className="fixed inset-x-0 bottom-0">
-        <div className="mx-auto max-w-md">
-          <TabBar active="home" />
-        </div>
-      </div>
+      <TabBarDock active="home" />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { Field, INPUT_CLASS, SELECT_CLASS } from "@/components/ui/Field";
 import { getVisitorId } from "@/lib/fingerprint";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 import { checkAge } from "@/lib/signup/age";
@@ -60,7 +60,7 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
         />
       </Field>
       <Field label="Campus">
-        <select value={campusId} onChange={(e) => setCampusId(e.target.value)} required className={INPUT_CLASS}>
+        <select value={campusId} onChange={(e) => setCampusId(e.target.value)} required className={SELECT_CLASS}>
           <option value="" disabled>
             Choose your campus
           </option>

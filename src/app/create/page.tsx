@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackLink } from "@/components/layout/BackLink";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { postsToday } from "@/lib/posts/create";
 import { POSTS_PER_DAY } from "@/lib/posts/input";
@@ -11,8 +12,9 @@ export const metadata: Metadata = { title: "Sell something · Kampus" };
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-10">
-      <h1 className="font-display text-[28px] font-extrabold tracking-tight">Sell something</h1>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-4">
+      <BackLink href="/" label="Back to the feed" />
+      <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight">Sell something</h1>
       {children}
     </main>
   );

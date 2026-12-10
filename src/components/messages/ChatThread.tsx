@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { SendHorizontal } from "lucide-react";
-import { INPUT_CLASS } from "@/components/ui/Field";
+import { TEXTAREA_CLASS } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
 import { MESSAGE_GENERIC_ERROR, MESSAGE_MAX, POLL_MS } from "@/lib/messages/input";
 import type { MessageView } from "@/lib/messages/views";
@@ -102,10 +102,10 @@ export function ChatThread({ conversationId, initial, cooldown }: Props) {
             <span className="sr-only">Message</span>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={MESSAGE_MAX} rows={1}
               disabled={locked} placeholder={locked ? "" : "Write a message"}
-              className={`${INPUT_CLASS} h-auto min-h-10 py-2`} />
+              className={`${TEXTAREA_CLASS} max-h-32 min-h-11`} />
           </label>
           <button type="submit" aria-label="Send" disabled={locked || busy || !body.trim()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-ink text-paper hover:bg-ink/90 disabled:bg-ink/20">
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-ink text-paper hover:bg-ink/90 disabled:bg-ink/20">
             <SendHorizontal aria-hidden strokeWidth={2.4} className="h-5 w-5" />
           </button>
         </div>

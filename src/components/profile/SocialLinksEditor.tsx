@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { INPUT_CLASS } from "@/components/ui/Field";
+import { INPUT_CLASS, SELECT_CLASS } from "@/components/ui/Field";
 import { NETWORK_ERROR } from "@/lib/post-json";
 import {
   PLATFORM_LABEL, PLATFORMS, VISIBILITIES, VISIBILITY_LABEL,
@@ -71,7 +71,7 @@ function SocialRow({ platform, initial, live }: { platform: Platform; initial: S
         <div className="flex gap-2">
           <select aria-label={`Who can see your ${label}`} value={value.visibility}
             onChange={(e) => setValue({ ...value, visibility: e.target.value as Visibility })}
-            className={`${INPUT_CLASS} min-w-0 flex-1 sm:w-40 sm:flex-none`}>
+            className={`${SELECT_CLASS} min-w-0 flex-1 sm:w-40 sm:flex-none`}>
             {VISIBILITIES.map((v) => <option key={v} value={v}>{VISIBILITY_LABEL[v]}</option>)}
           </select>
           <Button type="submit" size="md" variant={dirty ? "primary" : "outline"} disabled={!dirty || busy}

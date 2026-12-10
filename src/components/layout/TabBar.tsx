@@ -17,7 +17,8 @@ function TabLink({ tab, active }: { tab: (typeof TABS)[number]; active: boolean 
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn("flex flex-1 flex-col items-center gap-1 py-2 text-xs", active ? "text-ink" : "text-ink-soft")}
+      className={cn("flex flex-1 flex-col items-center gap-1 py-2.5 text-xs",
+        active ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}
     >
       <Icon aria-hidden strokeWidth={active ? 2.4 : 1.8} className="h-5 w-5" />
       {label}
@@ -28,7 +29,7 @@ function TabLink({ tab, active }: { tab: (typeof TABS)[number]; active: boolean 
 /** Bottom tab bar with the raised Sell FAB — the one place a shadow is allowed (§8). */
 export function TabBar({ active }: { active: Tab }) {
   return (
-    <nav aria-label="Main" className="relative flex items-end border-t border-ink/10 bg-paper px-2">
+    <nav aria-label="Main" className="relative flex items-end rounded border border-ink/10 bg-paper px-2">
       <TabLink tab={TABS[0]} active={active === "home"} />
       <TabLink tab={TABS[1]} active={active === "explore"} />
       <div className="relative flex flex-1 justify-center">
@@ -39,10 +40,22 @@ export function TabBar({ active }: { active: Tab }) {
         >
           <Plus aria-hidden strokeWidth={2.4} className="h-6 w-6" />
         </Link>
-        <span className="pb-2 pt-9 text-xs text-ink-soft">Sell</span>
+        <span className="pb-2.5 pt-9 text-xs text-ink-soft">Sell</span>
       </div>
       <TabLink tab={TABS[2]} active={active === "chats"} />
       <TabLink tab={TABS[3]} active={active === "profile"} />
     </nav>
+  );
+}
+
+/** The tab bar pinned to the bottom of the screen: a card floating just above the edge
+ * (clear of the iPhone home indicator), phone-width and centred on bigger screens. */
+export function TabBarDock({ active }: { active: Tab }) {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="pointer-events-auto mx-auto max-w-md">
+        <TabBar active={active} />
+      </div>
+    </div>
   );
 }

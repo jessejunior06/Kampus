@@ -23,3 +23,84 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+/*
+ * Form controls, app-wide. In the base layer so a component's own classes still win.
+ * Border, not shadow (§8); 8px radius for inputs and their menus.
+ */
+@layer base {
+  /* Text boxes grow with what's typed (where supported), never show a drag handle,
+     and scroll with a thin ink scrollbar instead of the system one with arrows. */
+  textarea {
+    resize: none;
+    field-sizing: content;
+    min-height: 6rem;
+    max-height: 12rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-ink) 20%, transparent) transparent;
+  }
+
+  /* Dropdowns: our own chevron instead of the system arrow. */
+  select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C1917' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Where the browser lets us (Chrome and Edge), style the open menu too.
+     Elsewhere the system menu is used, which is fine. */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+    select {
+      display: inline-flex;
+      align-items: center;
+    }
+    select::picker-icon {
+      display: none;
+    }
+    ::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+      border-radius: var(--radius-sm);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      box-shadow: none;
+    }
+    select option {
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    select option::checkmark {
+      display: none;
+    }
+    select option:hover,
+    select option:focus-visible {
+      background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+      outline: none;
+    }
+    select option:checked {
+      font-weight: 600;
+      background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    }
+    select option:disabled {
+      color: var(--color-ink-soft);
+      cursor: default;
+      background: none;
+    }
+  }
+}

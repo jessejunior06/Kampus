@@ -35,8 +35,18 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
           <Link href="/chats" aria-label="Back to chats" className="-ml-2 rounded-pill p-2 hover:bg-ink/[0.06]">
             <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
           </Link>
-          <Avatar name={header.otherName} />
-          <h1 className="truncate font-medium">{header.otherName}</h1>
+          {header.otherId ? (
+            <Link href={`/profile/${header.otherId}`} aria-label={`View ${header.otherName}'s profile`}
+              className="flex min-w-0 items-center gap-2 rounded-pill py-1 pr-3 hover:bg-ink/[0.06]">
+              <Avatar name={header.otherName} />
+              <h1 className="truncate font-medium">{header.otherName}</h1>
+            </Link>
+          ) : (
+            <>
+              <Avatar name={header.otherName} />
+              <h1 className="truncate font-medium">{header.otherName}</h1>
+            </>
+          )}
           {header.otherId && (
             <span className="ml-auto">
               <SafetyMenu report={{ targetType: "user", targetId: header.otherId }}

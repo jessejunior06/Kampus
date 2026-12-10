@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { ReportButton } from "@/components/safety/ReportFlow";
 import { Button } from "@/components/ui/Button";
-import { INPUT_CLASS } from "@/components/ui/Field";
+import { TEXTAREA_CLASS } from "@/components/ui/Field";
 import { COMMENT_GENERIC_ERROR, COMMENT_MAX, type CommentView } from "@/lib/posts/engagement";
 
 const DELETE_ERROR = "Couldn't delete that. Check your connection and try again.";
@@ -82,7 +82,7 @@ export function Comments({ postId, initial }: { postId: string; initial: Comment
             <span className="font-mono text-xs font-normal text-ink-soft">{body.length}/{COMMENT_MAX}</span>
           </span>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={COMMENT_MAX} rows={3}
-            className={`${INPUT_CLASS} h-auto py-2`} />
+            className={TEXTAREA_CLASS} />
         </label>
         {error && <p role="alert" className="text-sm">{error}</p>}
         <Button type="submit" disabled={busy || !body.trim()}>{busy ? "Posting" : "Post comment"}</Button>

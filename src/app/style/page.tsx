@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
-import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { Field, INPUT_CLASS, SELECT_CLASS } from "@/components/ui/Field";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -17,6 +17,7 @@ import { PushCard } from "@/components/push/PushCard";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
+import { BioEditor } from "@/components/profile/BioEditor";
 import type { ProfileView } from "@/lib/profile/load";
 import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
@@ -132,7 +133,7 @@ export default function StylePage() {
             <input defaultValue="Esi Mensah" className={INPUT_CLASS} />
           </Field>
           <Field label="Campus">
-            <select defaultValue="knust" className={INPUT_CLASS}>
+            <select defaultValue="knust" className={SELECT_CLASS}>
               <option value="knust">KNUST</option>
             </select>
           </Field>
@@ -170,6 +171,9 @@ export default function StylePage() {
         <div className="max-w-md space-y-6">
           <ProfileHeader profile={SAMPLE_PROFILE} />
           <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", tier: 2, handovers: 12, bio: null }} />
+          {/* Own profile bio, not live. Empty, then with text (tap Edit to see the form). */}
+          <BioEditor live={false} initial={null} />
+          <BioEditor live={false} initial={SAMPLE_PROFILE.bio} />
           <SocialLinks links={[
             { platform: "instagram", url: "https://instagram.com/ama.thrift", visibility: "everyone" },
             { platform: "whatsapp", url: "https://wa.me/233200000000", visibility: "request_accepted" },

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoutButton } from "@/components/auth/LogoutButton";
-import { TabBar } from "@/components/layout/TabBar";
+import { TabBarDock } from "@/components/layout/TabBar";
+import { BioEditor } from "@/components/profile/BioEditor";
 import { PostGrid } from "@/components/profile/PostGrid";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinksEditor, type SocialRowValue } from "@/components/profile/SocialLinksEditor";
@@ -38,7 +39,11 @@ export default async function ProfilePage() {
   return (
     <div className="min-h-dvh pb-28">
       <main className="mx-auto max-w-md space-y-8 px-4 pt-6 md:max-w-3xl">
-        <ProfileHeader profile={profile} />
+        <div className="space-y-4">
+          {/* The bio is shown and edited by BioEditor here, not by the header. */}
+          <ProfileHeader profile={{ ...profile, bio: null }} />
+          <BioEditor initial={profile.bio} />
+        </div>
 
         <section className="space-y-4">
           <SectionHeader title="Your posts" sub={posts.length === 1 ? "1 for sale" : `${posts.length} for sale`} />
@@ -62,11 +67,7 @@ export default async function ProfilePage() {
           <LogoutButton />
         </section>
       </main>
-      <div className="fixed inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-md">
-          <TabBar active="profile" />
-        </div>
-      </div>
+      <TabBarDock active="profile" />
     </div>
   );
 }

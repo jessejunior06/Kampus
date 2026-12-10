@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { INPUT_CLASS } from "@/components/ui/Field";
+import { TEXTAREA_CLASS } from "@/components/ui/Field";
 import { NOTE_MAX } from "@/lib/messages/input";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 
@@ -38,7 +38,7 @@ export function NewRequestForm({ postId, disabled }: { postId: string; disabled:
           <span className="font-mono text-xs font-normal text-ink-soft">{note.length}/{NOTE_MAX}</span>
         </span>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={NOTE_MAX} rows={3}
-          disabled={disabled} placeholder="Optional" className={`${INPUT_CLASS} h-auto py-2`} />
+          disabled={disabled} placeholder="Optional" className={TEXTAREA_CLASS} />
       </label>
       {error && <p role="alert" className="text-sm">{error}</p>}
       <Button type="submit" size="lg" className="w-full" disabled={disabled || busy}>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackLink } from "@/components/layout/BackLink";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { createUserClient } from "@/lib/supabase/server";
 import { VerifyForm } from "./VerifyForm";
@@ -21,8 +22,9 @@ export default async function VerifyPage() {
     .maybeSingle<NonNullable<Latest>>();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-10">
-      <h1 className="font-display text-[28px] font-extrabold tracking-tight">Verify you&apos;re a student</h1>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-4">
+      <BackLink href="/" label="Back to the feed" />
+      <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight">Verify you&apos;re a student</h1>
       <Status tier={profile.tier} latest={latest ?? null} />
     </main>
   );

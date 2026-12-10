@@ -45,7 +45,7 @@ export function ReviewPanel({ submissionId, name }: Props) {
     <div className="space-y-3">
       {choice === "reject" && (
         <div className="space-y-3">
-          <select value={reason} onChange={(e) => setReason(e.target.value as RejectReason)} className={FIELD} aria-label="Reason">
+          <select value={reason} onChange={(e) => setReason(e.target.value as RejectReason)} className={`${FIELD} pr-9`} aria-label="Reason">
             <option value="" disabled>Choose a reason</option>
             {(Object.keys(REJECT_REASONS) as RejectReason[]).map((r) => <option key={r} value={r}>{REJECT_LABELS[r]}</option>)}
           </select>

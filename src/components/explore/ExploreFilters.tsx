@@ -9,18 +9,18 @@ import { CATEGORIES } from "@/lib/posts/input";
 type Campus = { id: string; name: string };
 const CHIP = "inline-flex h-9 shrink-0 items-center rounded-sm px-3 text-sm";
 
-/** Category chips (active = accent, §9) and the campus filter chip. Tapping the active chip clears it. */
+/** Category chips (active = accent, Â§9) and the campus filter chip. Tapping the active chip clears it. */
 export function ExploreFilters({ query, campuses }: { query: ExploreQuery; campuses: Campus[] }) {
   const router = useRouter();
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
       <label className={cn(CHIP, "relative gap-1 border",
         query.campus ? "border-ink bg-ink text-paper" : "border-ink/10")}>
         <span className="sr-only">Campus</span>
         <select
           value={query.campus ?? ""}
           onChange={(e) => router.push(exploreHref(query, { campus: e.target.value || null }))}
-          className="appearance-none bg-transparent pr-5 focus:outline-none"
+          className="bg-transparent bg-none pr-5 focus:outline-none"
         >
           <option value="">All campuses</option>
           {campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

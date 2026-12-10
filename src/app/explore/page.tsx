@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ExploreResults } from "@/components/explore/ExploreResults";
-import { TabBar } from "@/components/layout/TabBar";
+import { TabBarDock } from "@/components/layout/TabBar";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadCampuses, loadExplore } from "@/lib/explore/load";
@@ -41,11 +41,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         </div>
         <ExploreResults key={JSON.stringify(query)} initial={initial} query={query} />
       </main>
-      <div className="fixed inset-x-0 bottom-0">
-        <div className="mx-auto max-w-md">
-          <TabBar active="explore" />
-        </div>
-      </div>
+      <TabBarDock active="explore" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { Field, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 
 const MAX_LENGTH = 2000;
@@ -41,7 +41,7 @@ export function AppealForm() {
           maxLength={MAX_LENGTH}
           rows={5}
           required
-          className={`${INPUT_CLASS} h-auto py-2`}
+          className={TEXTAREA_CLASS}
         />
       </Field>
       {error && (

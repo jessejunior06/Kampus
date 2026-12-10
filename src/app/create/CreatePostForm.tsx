@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ImagePicker } from "@/components/media/ImagePicker";
 import { Button } from "@/components/ui/Button";
-import { Field, INPUT_CLASS } from "@/components/ui/Field";
+import { Field, INPUT_CLASS, SELECT_CLASS, TEXTAREA_CLASS } from "@/components/ui/Field";
 import { NETWORK_ERROR } from "@/lib/post-json";
 import { BODY_MAX, CATEGORIES, MAX_IMAGES, TITLE_MAX } from "@/lib/posts/input";
 import { usePhotos } from "./usePhotos";
@@ -85,19 +85,19 @@ export function CreatePostForm({ campuses, defaultCampusId, remaining }: Props) 
         </div>
       </Field>
       <Field label="Category">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} required className={INPUT_CLASS}>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} required className={SELECT_CLASS}>
           <option value="" disabled>Choose a category</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </Field>
       <Field label="Campus">
-        <select value={campusId} onChange={(e) => setCampusId(e.target.value)} required className={INPUT_CLASS}>
+        <select value={campusId} onChange={(e) => setCampusId(e.target.value)} required className={SELECT_CLASS}>
           <option value="" disabled>Choose a campus</option>
           {campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </Field>
       <Field label="Description" hint={`${body.length}/${BODY_MAX}`}>
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} rows={4} className={`${INPUT_CLASS} h-auto py-2`} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} rows={4} className={TEXTAREA_CLASS} />
       </Field>
       {error && <p role="alert" className="text-sm text-ink">{error}</p>}
       <p className="text-sm text-ink-soft">Posts remaining today: <span className="font-mono">{remaining}</span></p>
