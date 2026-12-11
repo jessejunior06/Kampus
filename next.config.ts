@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 // SECURITY: strict CSP on every response (§10), copied from the spec.
 // img-src adds blob: for the /create photo previews (approved 2026-12-07).
@@ -20,4 +21,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Error tracking (§2). Source maps upload only when SENTRY_AUTH_TOKEN is set
+// (kept in .env.local / the host's secrets, never committed).
+export default withSentryConfig(nextConfig, {
+  org: "kampus-h4",
+  project: "javascript-nextjs",
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});
