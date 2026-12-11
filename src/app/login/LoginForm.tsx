@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { INPUT_CLASS as INPUT } from "@/components/ui/Field";
 import { getVisitorId } from "@/lib/fingerprint";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
+import { getPasskey, supportsPasskeys, wasCancelled } from "@/lib/settings/webauthn-client";
 
 const MODES = ["Sign in", "Create account"] as const;
 type Mode = (typeof MODES)[number];
@@ -24,6 +25,8 @@ export function LoginForm({ siteKey, next }: Props) {
   const [widget, setWidget] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [canPasskey, setCanPasskey] = useState(false);
+  useEffect(() => setCanPasskey(supportsPasskeys()), []);
 
   async function sendCode(address: string) {
     setBusy(true);
@@ -42,6 +45,34 @@ export function LoginForm({ siteKey, next }: Props) {
       setError(NETWORK_ERROR);
     } finally {
       // Turnstile tokens are single-use; get a fresh widget for the next send.
+      setToken(null);
+      setWidget((w) => w + 1);
+      setBusy(false);
+    }
+  }
+
+  /** Passkey sign-in (§10). Turnstile still applies, like the email code. */
+  async function passkeySignIn() {
+    setBusy(true);
+    setError(null);
+    try {
+      const visitorId = await getVisitorId();
+      const start = await postJson("/api/auth/passkey", { step: "start", turnstileToken: token, visitorId });
+      if (!start.ok) return setError(start.data.error ?? NETWORK_ERROR);
+      let credential: Record<string, unknown>;
+      try {
+        credential = await getPasskey(start.data.options);
+      } catch (err) {
+        if (!wasCancelled(err)) setError("This device has no Kampus passkey. Sign in with an email code.");
+        return;
+      }
+      const res = await postJson("/api/auth/passkey", { step: "verify", challengeId: start.data.challengeId, credential });
+      if (!res.ok) return setError(res.data.error ?? NETWORK_ERROR);
+      router.replace(res.data.next === "/" ? next : res.data.next);
+      router.refresh();
+    } catch {
+      setError(NETWORK_ERROR);
+    } finally {
       setToken(null);
       setWidget((w) => w + 1);
       setBusy(false);
@@ -158,6 +189,11 @@ export function LoginForm({ siteKey, next }: Props) {
       <Button type="submit" size="lg" className="w-full" disabled={busy || !token || !email}>
         {busy ? "Sending" : "Send code"}
       </Button>
+      {mode === "Sign in" && canPasskey && (
+        <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy || !token} onClick={passkeySignIn}>
+          Sign in with Face ID / fingerprint
+        </Button>
+      )}
     </form>
   );
 }

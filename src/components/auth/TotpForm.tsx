@@ -8,8 +8,21 @@ import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 
 type Setup = { qr: string; secret: string };
 
-/** Admin TOTP: set up once (scan the QR), then a 6-digit code each session. */
-export function MfaForm({ enrolled }: { enrolled: boolean }) {
+type Props = {
+  /** Already has an authenticator: just ask for a code. */
+  enrolled: boolean;
+  /** /api/admin/mfa or /api/auth/mfa: both take { step: "enroll" } and { step: "verify", code }. */
+  endpoint: string;
+  /** Where to go after a good code, unless the server says otherwise. */
+  next?: string;
+  /** Shown above the setup button. */
+  intro?: string;
+  /** Instead of navigating, e.g. to refresh a settings section. */
+  onDone?: () => void;
+};
+
+/** Authenticator-app codes (TOTP): set up once by scanning a QR, then a 6-digit code. */
+export function TotpForm({ enrolled, endpoint, next = "/", intro, onDone }: Props) {
   const router = useRouter();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [code, setCode] = useState("");
@@ -20,7 +33,7 @@ export function MfaForm({ enrolled }: { enrolled: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      return await postJson("/api/admin/mfa", body);
+      return await postJson(endpoint, body);
     } catch {
       setError(NETWORK_ERROR);
       return null;
@@ -41,19 +54,17 @@ export function MfaForm({ enrolled }: { enrolled: boolean }) {
     const res = await call({ step: "verify", code });
     if (!res) return;
     if (!res.ok) return setError(res.data.error ?? NETWORK_ERROR);
-    router.replace("/admin/reports");
+    if (onDone) return onDone();
+    router.replace(res.data.next ?? next);
     router.refresh();
   }
 
   if (!enrolled && !setup) {
     return (
       <div className="space-y-4">
-        <p className="text-ink-soft">
-          Admin accounts need an authenticator app, such as Google Authenticator or 1Password. Set it up once, then
-          enter a code each time you sign in.
-        </p>
-        {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-        <Button onClick={startSetup} disabled={busy}>{busy ? "Starting…" : "Set up authenticator"}</Button>
+        {intro && <p className="text-ink-soft">{intro}</p>}
+        {error && <p role="alert" className="text-sm text-ink">{error}</p>}
+        <Button onClick={startSetup} disabled={busy}>{busy ? "Starting" : "Set up authenticator"}</Button>
       </div>
     );
   }
@@ -62,7 +73,7 @@ export function MfaForm({ enrolled }: { enrolled: boolean }) {
     <form onSubmit={verify} className="space-y-5">
       {setup && (
         <div className="space-y-3">
-          <p className="text-ink-soft">Scan this with your authenticator app.</p>
+          <p className="text-ink-soft">Scan this with an authenticator app, such as Google Authenticator or 1Password.</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- data: SVG from Supabase */}
           <img src={setup.qr} alt="Authenticator QR code" className="h-48 w-48 rounded-sm border border-ink/10 bg-white p-2" />
           <p className="text-sm text-ink-soft">
@@ -81,9 +92,9 @@ export function MfaForm({ enrolled }: { enrolled: boolean }) {
           autoFocus
         />
       </Field>
-      {error && <p role="alert" className="text-sm text-accent">{error}</p>}
+      {error && <p role="alert" className="text-sm text-ink">{error}</p>}
       <Button type="submit" disabled={busy || code.replace(/\s/g, "").length !== 6}>
-        {busy ? "Checking…" : "Confirm"}
+        {busy ? "Checking" : "Confirm"}
       </Button>
     </form>
   );

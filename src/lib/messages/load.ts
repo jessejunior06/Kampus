@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
 import { coverUrl, toPrice } from "@/lib/feed/cards";
-import { cooldownMessage, memberSince } from "./input";
+import { chatsBadge, cooldownMessage, memberSince } from "./input";
 import {
   toChatView, toMessageView, toRequestView,
   type ChatRow, type ChatView, type MessageRow, type MessageView, type RequestRow, type RequestView,
@@ -149,6 +149,24 @@ export async function loadMessagesSince(
   check(error, "new messages");
   const now = new Date();
   return (data ?? []).map((row) => toMessageView(row, userId, now));
+}
+
+/**
+ * The Chats tab badge for every page with the tab bar. Returns null on a read
+ * error: a missing badge must never take the page down with it.
+ */
+export async function loadChatsBadge(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const [chats, requests] = await Promise.all([
+    supabase.rpc("chat_list"),
+    supabase.from("message_requests").select("id", { count: "exact", head: true })
+      .eq("to_user_id", userId).eq("status", "pending"),
+  ]);
+  const error = chats.error ?? requests.error;
+  if (error) {
+    console.error("chats badge failed", { code: error.code });
+    return null;
+  }
+  return chatsBadge(((chats.data ?? []) as ChatRow[]).map((row) => Number(row.unread)), requests.count ?? 0);
 }
 
 /** Stamps the caller's last_read_at (migration 8 RPC; only ever their own membership). */

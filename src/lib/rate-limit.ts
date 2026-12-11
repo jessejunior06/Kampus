@@ -28,6 +28,14 @@ const LIMITS = {
   socials: { tokens: 50, window: "1 d" },
   // Not in §10: caps bio saves per user (room for a few rewrites a day).
   bio: { tokens: 20, window: "1 d" },
+  // Not in §10: "Download my data" builds a zip from every table; a few a day is plenty.
+  export: { tokens: 3, window: "1 d" },
+  // Not in §10: delete / restore account, per user.
+  account: { tokens: 5, window: "1 d" },
+  // Not in §10: ending sessions and adding or removing passkeys, per user.
+  sessions: { tokens: 30, window: "1 d" },
+  // Not in §10: passkey sign-in attempts per device fingerprint, like login.
+  passkey: { tokens: 10, window: "1 h" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

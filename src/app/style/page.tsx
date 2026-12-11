@@ -18,6 +18,10 @@ import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
 import { BioEditor } from "@/components/profile/BioEditor";
+import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
+import { PasskeySection } from "@/components/settings/PasskeySection";
+import { SessionsSection } from "@/components/settings/SessionsSection";
+import { TwoFactorSection } from "@/components/settings/TwoFactorSection";
 import type { ProfileView } from "@/lib/profile/load";
 import { actionsFor } from "@/lib/admin/actions";
 import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
@@ -66,7 +70,7 @@ function MiniHome() {
         <SectionHeader title="New on campus" sub="posted in the last 3 days" />
         {SAMPLE_POSTS.map((p) => <PostCard key={p.id} post={p} live={false} />)}
       </div>
-      <TabBar active="home" />
+      <TabBar active="home" chatsBadge="3" />
     </div>
   );
 }
@@ -181,6 +185,19 @@ export default function StylePage() {
           {/* Not live: Save does nothing here. */}
           <SocialLinksEditor live={false}
             initial={{ instagram: { url: "https://instagram.com/ama.thrift", visibility: "everyone" } }} />
+        </div>
+      </Block>
+
+      <Block title="Settings">
+        {/* Live sections on sample data: their buttons call the real API, which answers for the signed-in user. */}
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
+          <PasskeySection passkeys={[{ id: "demo", name: "Chrome on Android", added: "3d", lastUsed: "now" }]} />
+          <TwoFactorSection enabled isAdmin={false} />
+          <SessionsSection sessions={[
+            { id: "a", device: "Safari on iPhone", lastActive: "now", isCurrent: true },
+            { id: "b", device: "Chrome on Windows", lastActive: "2d", isCurrent: false },
+          ]} />
+          <DeleteAccountSection />
         </div>
       </Block>
 

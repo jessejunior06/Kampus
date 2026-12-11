@@ -3,6 +3,7 @@ import { TabBarDock } from "@/components/layout/TabBar";
 import { Inbox } from "@/components/messages/Inbox";
 import { PushCard } from "@/components/push/PushCard";
 import { requireActiveAccount } from "@/lib/auth/account";
+import { chatsBadge } from "@/lib/messages/input";
 import { loadInbox } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ export default async function ChatsPage() {
         <PushCard publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
         <Inbox requests={requests} chats={chats} />
       </main>
-      <TabBarDock active="chats" />
+      <TabBarDock active="chats" chatsBadge={chatsBadge(chats.map((c) => (c.unread ? 1 : 0)), requests.length)} />
     </div>
   );
 }

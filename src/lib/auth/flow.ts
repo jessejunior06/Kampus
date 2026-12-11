@@ -3,7 +3,11 @@
 
 const CODE_PATTERN = /^\d{6,8}$/;
 // The PWA files hold no user data; browsers fetch them without cookies.
-const PUBLIC_PATHS = ["/login", "/style", "/sw.js", "/manifest.webmanifest", "/icons"] as const;
+const PUBLIC_PATHS = [
+  "/login", "/style", "/sw.js", "/manifest.webmanifest", "/icons", "/terms", "/privacy",
+] as const;
+// Reachable while a session waits for its authenticator code (besides public pages).
+const SECOND_FACTOR_PATHS = ["/login/2fa", "/api/auth/mfa", "/api/auth/logout"] as const;
 
 export type CookieOptions = {
   path?: string;
@@ -31,7 +35,22 @@ export function isValidCode(code: string): boolean {
  */
 export function nextPathAfterSignIn(profile: { status: string } | null): string {
   if (!profile) return "/onboarding";
+  if (profile.status === "deleted") return "/restore";
   return profile.status === "active" ? "/" : "/suspended";
+}
+
+type Assurance = { currentLevel: string | null; nextLevel: string | null } | null;
+
+/** The account has a verified authenticator but this session hasn't entered a code yet. */
+export function needsSecondFactor(aal: Assurance): boolean {
+  return aal?.currentLevel === "aal1" && aal.nextLevel === "aal2";
+}
+
+/** Paths a session may use before its authenticator code: the code screen, logging out, public pages. */
+export function isSecondFactorPath(pathname: string): boolean {
+  if (SECOND_FACTOR_PATHS.some((p) => pathname === p)) return true;
+  if (pathname === "/login" || pathname.startsWith("/login/") || pathname.startsWith("/api/")) return false;
+  return isPublicPath(pathname);
 }
 
 /** Only same-site relative paths; anything else goes home (no open redirects). */

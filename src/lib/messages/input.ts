@@ -70,3 +70,11 @@ export function unreadLabel(count: number): string | null {
   if (count <= 0) return null;
   return count > 9 ? "9+" : String(count);
 }
+
+/**
+ * The Chats tab badge: how many things wait on you — chats with unread
+ * messages (each counted once) plus message requests not yet answered.
+ */
+export function chatsBadge(unreadPerChat: readonly number[], pendingRequests: number): string | null {
+  return unreadLabel(unreadPerChat.filter((n) => n > 0).length + pendingRequests);
+}

@@ -6,6 +6,7 @@ import { SearchBar } from "@/components/ui/SearchBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { hasOpenHandover, loadFeed } from "@/lib/feed/load";
+import { loadChatsBadge } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
 
 // The feed is per viewer (blocks, likes, saves): never cache it.
@@ -16,9 +17,10 @@ export default async function Home() {
   const { user } = await requireActiveAccount();
   // SECURITY: user client only — RLS decides which posts this viewer may see (§6)
   const supabase = await createUserClient();
-  const [initial, atHandover] = await Promise.all([
+  const [initial, atHandover, chatsBadge] = await Promise.all([
     loadFeed(supabase, user.id, { mode: "fresh", offset: 0 }),
     hasOpenHandover(supabase, user.id),
+    loadChatsBadge(supabase, user.id),
   ]);
 
   return (
@@ -43,7 +45,7 @@ export default async function Home() {
           <SectionHeader title="New on campus" sub="posted in the last 3 days" />
         </HomeFeed>
       </main>
-      <TabBarDock active="home" />
+      <TabBarDock active="home" chatsBadge={chatsBadge} />
     </div>
   );
 }

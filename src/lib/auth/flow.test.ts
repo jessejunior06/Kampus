@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import {
   hardenCookieOptions,
   isPublicPath,
+  isSecondFactorPath,
   isValidCode,
+  needsSecondFactor,
   nextPathAfterSignIn,
   normaliseCode,
   safeNext,
@@ -37,9 +39,32 @@ describe("nextPathAfterSignIn", () => {
     expect(nextPathAfterSignIn({ status: "banned" })).toBe("/suspended");
   });
 
-  test("sends a deleted account to the hold screen, not onboarding", () => {
+  test("sends a deleted account to the restore screen, not onboarding", () => {
     // The row still exists during the 30-day grace, so onboarding can't recreate it.
-    expect(nextPathAfterSignIn({ status: "deleted" })).toBe("/suspended");
+    expect(nextPathAfterSignIn({ status: "deleted" })).toBe("/restore");
+  });
+});
+
+describe("needsSecondFactor", () => {
+  test("only when the account has an authenticator and this session hasn't used it", () => {
+    expect(needsSecondFactor({ currentLevel: "aal1", nextLevel: "aal2" })).toBe(true);
+    expect(needsSecondFactor({ currentLevel: "aal2", nextLevel: "aal2" })).toBe(false);
+    expect(needsSecondFactor({ currentLevel: "aal1", nextLevel: "aal1" })).toBe(false);
+    expect(needsSecondFactor(null)).toBe(false);
+  });
+});
+
+describe("isSecondFactorPath", () => {
+  test("the code screen, its API, logging out and public pages stay reachable", () => {
+    for (const path of ["/login/2fa", "/api/auth/mfa", "/api/auth/logout", "/terms", "/privacy", "/sw.js"]) {
+      expect(isSecondFactorPath(path), path).toBe(true);
+    }
+  });
+
+  test("everything else waits for the code", () => {
+    for (const path of ["/", "/profile", "/api/posts", "/api/settings/sessions", "/login/2faX"]) {
+      expect(isSecondFactorPath(path), path).toBe(false);
+    }
   });
 });
 
@@ -62,6 +87,11 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/style")).toBe(true);
     expect(isPublicPath("/api/auth/otp")).toBe(true);
+  });
+
+  test("the Terms and Privacy pages are public", () => {
+    expect(isPublicPath("/terms")).toBe(true);
+    expect(isPublicPath("/privacy")).toBe(true);
   });
 
   test("the PWA files browsers fetch without cookies are public", () => {

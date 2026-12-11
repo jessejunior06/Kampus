@@ -5,7 +5,10 @@ import { nextPathAfterSignIn } from "@/lib/auth/flow";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 
-export type OwnProfile = { status: string; display_name: string; tier: number; campus_id: string | null };
+export type OwnProfile = {
+  status: string; display_name: string; tier: number; campus_id: string | null;
+  deletion_requested_at: string | null; status_before_deletion: string | null;
+};
 export type Account = { user: User | null; profile: OwnProfile | null };
 
 /** The signed-in user and their own profile row, whatever its status. */
@@ -15,11 +18,16 @@ export async function getAccount(): Promise<Account> {
   if (!user) return { user: null, profile: null };
   // SECURITY: admin read keyed on the verified auth user id only. RLS hides
   // 'deleted' profiles from their owner, but routing needs to see them.
-  const { data: profile } = await createAdminClient()
+  const { data: profile, error } = await createAdminClient()
     .from("profiles")
-    .select("status, display_name, tier, campus_id")
+    .select("status, display_name, tier, campus_id, deletion_requested_at, status_before_deletion")
     .eq("id", user.id)
     .maybeSingle<OwnProfile>();
+  // A failed read is not "no profile": treating it as one sends everyone to /onboarding.
+  if (error) {
+    console.error("profile read failed", { code: error.code });
+    throw new Error("profile read failed");
+  }
   return { user, profile: profile ?? null };
 }
 

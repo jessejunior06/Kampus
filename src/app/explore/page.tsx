@@ -6,6 +6,7 @@ import { SearchBar } from "@/components/ui/SearchBar";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadCampuses, loadExplore } from "@/lib/explore/load";
 import { parseExploreQuery } from "@/lib/explore/query";
+import { loadChatsBadge } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Explore · Kampus" };
@@ -29,7 +30,9 @@ export default async function ExplorePage({ searchParams }: Props) {
   const query = { ...parseExploreQuery(toParams(await searchParams)), offset: 0 };
   // SECURITY: user client only — RLS decides which posts this viewer may see (§6)
   const supabase = await createUserClient();
-  const [initial, campuses] = await Promise.all([loadExplore(supabase, user.id, query), loadCampuses(supabase)]);
+  const [initial, campuses, chatsBadge] = await Promise.all([
+    loadExplore(supabase, user.id, query), loadCampuses(supabase), loadChatsBadge(supabase, user.id),
+  ]);
 
   return (
     <div className="min-h-dvh pb-24">
@@ -41,7 +44,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         </div>
         <ExploreResults key={JSON.stringify(query)} initial={initial} query={query} />
       </main>
-      <TabBarDock active="explore" />
+      <TabBarDock active="explore" chatsBadge={chatsBadge} />
     </div>
   );
 }

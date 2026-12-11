@@ -9,6 +9,7 @@ import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
+import { loadChatsBadge } from "@/lib/messages/load";
 import { isUuid } from "@/lib/posts/input";
 import { isBlockedBetween, loadAuthorPosts, loadProfile, loadSocialLinks } from "@/lib/profile/load";
 import { createUserClient } from "@/lib/supabase/server";
@@ -29,10 +30,11 @@ export default async function OtherProfilePage({ params }: Props) {
 
   // SECURITY: user client only — RLS decides which posts and links this viewer sees (§6 socials_read)
   const supabase = await createUserClient();
-  const [profile, posts, links] = await Promise.all([
+  const [profile, posts, links, chatsBadge] = await Promise.all([
     loadProfile(supabase, id),
     loadAuthorPosts(supabase, user.id, id),
     loadSocialLinks(supabase, id),
+    loadChatsBadge(supabase, user.id),
   ]);
   if (!profile) notFound();
 
@@ -71,7 +73,7 @@ export default async function OtherProfilePage({ params }: Props) {
           <PostGrid posts={posts} label={`${profile.name}'s posts`} empty={`${profile.name} has nothing for sale right now.`} />
         </section>
       </main>
-      <TabBarDock active="profile" />
+      <TabBarDock active="profile" chatsBadge={chatsBadge} />
     </div>
   );
 }

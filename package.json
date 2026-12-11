@@ -16,6 +16,7 @@
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "disposable-email-domains": "^1.0.62",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.87.0",
     "next": "15.5.29",
     "react": "19.1.0",

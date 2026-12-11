@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { hardenCookieOptions, isPublicPath } from "@/lib/auth/flow";
+import { hardenCookieOptions, isPublicPath, isSecondFactorPath, needsSecondFactor } from "@/lib/auth/flow";
 
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
@@ -13,6 +13,7 @@ export async function middleware(req: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let res = NextResponse.next({ request: req });
   let signedIn = false;
+  let secondFactorDue = false;
 
   if (url && anonKey) {
     const supabase = createServerClient(url, anonKey, {
@@ -29,9 +30,22 @@ export async function middleware(req: NextRequest) {
     });
     const { data } = await supabase.auth.getUser();
     signedIn = Boolean(data.user);
+    if (signedIn) {
+      // Reads the session's own token; no extra network call.
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      secondFactorDue = needsSecondFactor(aal);
+    }
   }
 
   const { pathname } = req.nextUrl;
+  // SECURITY: 2FA (§9, §10) — an account with an authenticator can't use the app until
+  // this session has entered a code. The database refuses it too (migration 17).
+  if (secondFactorDue && !isSecondFactorPath(pathname)) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Enter the code from your authenticator app first." }, { status: 401 });
+    }
+    return NextResponse.redirect(new URL("/login/2fa", req.url));
+  }
   if (signedIn && pathname === "/login") {
     return NextResponse.redirect(new URL("/", req.url));
   }

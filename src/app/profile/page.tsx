@@ -9,6 +9,7 @@ import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinksEditor, type SocialRowValue } from "@/components/profile/SocialLinksEditor";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
+import { loadChatsBadge } from "@/lib/messages/load";
 import { loadAuthorPosts, loadProfile, loadSavedPosts, loadSocialLinks } from "@/lib/profile/load";
 import type { Platform } from "@/lib/profile/socials";
 import { createUserClient } from "@/lib/supabase/server";
@@ -21,11 +22,12 @@ export default async function ProfilePage() {
   const { user } = await requireActiveAccount();
   // SECURITY: user client only — RLS limits saves and links to this user's own rows (§6)
   const supabase = await createUserClient();
-  const [profile, posts, saved, links] = await Promise.all([
+  const [profile, posts, saved, links, chatsBadge] = await Promise.all([
     loadProfile(supabase, user.id),
     loadAuthorPosts(supabase, user.id, user.id),
     loadSavedPosts(supabase, user.id),
     loadSocialLinks(supabase, user.id),
+    loadChatsBadge(supabase, user.id),
   ]);
   if (!profile) notFound();
 
@@ -63,11 +65,15 @@ export default async function ProfilePage() {
           <SocialLinksEditor initial={initialLinks} />
         </section>
 
-        <section className="border-t border-ink/10 pt-6">
+        <section className="flex items-start justify-between gap-4 border-t border-ink/10 pt-6">
           <LogoutButton />
+          <Link href="/profile/settings"
+            className="inline-flex h-10 items-center rounded-pill px-4 text-[15px] font-medium hover:bg-ink/[0.06]">
+            Settings
+          </Link>
         </section>
       </main>
-      <TabBarDock active="profile" />
+      <TabBarDock active="profile" chatsBadge={chatsBadge} />
     </div>
   );
 }
