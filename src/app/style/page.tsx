@@ -42,8 +42,14 @@ const VOICE = [
   ["Error: request failed", "Couldn't send that. Check your connection and try again."],
   ["Are you sure?", "Block Nana? You won't see each other's posts or messages."],
 ] as const;
+/** Plain squares in the palette, as data: URLs, so the carousel and photo badge show here. */
+const swatch = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="${fill}"/></svg>`)}`;
+const SAMPLE_PHOTOS = [swatch("#F2C6B5"), swatch("#57534E"), swatch("#312E81")];
+
 const SAMPLE_POSTS: PostCardData[] = [
-  { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false },
+  { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false,
+    imageUrl: SAMPLE_PHOTOS[0], photos: SAMPLE_PHOTOS },
   { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
 ];
 

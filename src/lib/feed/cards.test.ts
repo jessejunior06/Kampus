@@ -75,6 +75,21 @@ describe("toCards", () => {
     ...extra,
   });
 
+  test("carries every public photo for the swipeable card, cover first", () => {
+    const [card] = toCards({
+      order: [{ id: "a", like_count: 0 }],
+      rows: [row("a", { media: [
+        { bucket: "post-media", path: "u/a/0.jpg" },
+        { bucket: "pending-review", path: "u/a/1.jpg" },
+        { bucket: "post-media", path: "u/a/2.jpg" },
+      ] })],
+      liked: new Set(), saved: new Set(), supabaseUrl: "https://abc.supabase.co", viewerId: "me", now: NOW,
+    });
+    expect(card.photos).toHaveLength(2);
+    expect(card.photos?.[1]).toMatch(/u\/a\/2\.jpg$/);
+    expect(card.imageUrl).toBe(card.photos?.[0]);
+  });
+
   test("marks the viewer's own posts", () => {
     const cards = toCards({
       order: [{ id: "a", like_count: 0 }, { id: "b", like_count: 0 }],

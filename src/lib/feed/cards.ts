@@ -79,6 +79,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
   return order.flatMap(({ id, like_count }) => {
     const row = byId.get(id);
     if (!row) return [];
+    const photos = photoUrls(supabaseUrl, row.media);
     return [{
       id,
       title: row.title,
@@ -87,7 +88,8 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       campus: row.campus?.name ?? "Any campus",
       sellerName: row.author?.display_name ?? "Kampus seller",
       authorId: row.author_id,
-      imageUrl: coverUrl(supabaseUrl, row.media),
+      imageUrl: photos[0],
+      photos,
       postedAgo: timeAgo(row.created_at, now),
       likes: Number(like_count),
       liked: liked.has(id),

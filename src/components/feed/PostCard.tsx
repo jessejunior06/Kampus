@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { LikeButton, SaveButton } from "./EngageButtons";
+import { PhotoCarousel } from "./PhotoCarousel";
 
 export type PostCardData = {
   id: string;
@@ -13,7 +14,10 @@ export type PostCardData = {
   sellerName: string;
   /** Links the seller's name to their profile. */
   authorId?: string;
+  /** The cover photo (the first of `photos`). */
   imageUrl?: string;
+  /** Every public photo, cover first: the card swipes through them. */
+  photos?: string[];
   postedAgo: string;
   likes: number;
   liked: boolean;
@@ -49,12 +53,7 @@ export function PostCard({ post, live = true }: { post: PostCardData; live?: boo
           <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
         </div>
       </header>
-      <Link href={href} className="block aspect-square bg-ink/[0.05]" tabIndex={-1} aria-hidden>
-        {post.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10
-          <img src={post.imageUrl} alt="" className="h-full w-full object-cover" />
-        )}
-      </Link>
+      <PhotoCarousel urls={post.photos ?? (post.imageUrl ? [post.imageUrl] : [])} title={post.title} href={href} />
       <div className="space-y-2 p-3">
         <h3 className="font-display text-xl font-bold leading-tight">
           <Link href={href} className="hover:underline">{post.title}</Link>

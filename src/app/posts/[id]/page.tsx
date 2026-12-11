@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/feed/PostCard";
+import { PhotoCarousel } from "@/components/feed/PhotoCarousel";
 import { Comments } from "@/components/posts/Comments";
 import { PostActions } from "@/components/posts/PostActions";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
@@ -15,19 +16,6 @@ import { createUserClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Post · Kampus" };
 export const dynamic = "force-dynamic";
-
-function Photos({ urls, title }: { urls: string[]; title: string }) {
-  if (urls.length === 0) return <div className="aspect-square rounded bg-ink/[0.05]" />;
-  return (
-    <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto">
-      {urls.map((url, i) => (
-        // eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10
-        <img key={url} src={url} alt={urls.length > 1 ? `${title}, photo ${i + 1} of ${urls.length}` : title}
-          className="aspect-square w-full shrink-0 snap-center rounded border border-ink/10 object-cover" />
-      ))}
-    </div>
-  );
-}
 
 /** A single post: all photos, description, like/save/message, comments. */
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
@@ -58,7 +46,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             block={{ userId: post.authorId, name: post.sellerName, after: "/" }} />
         )}
       </header>
-      <Photos urls={post.photos} title={post.title} />
+      <PhotoCarousel urls={post.photos} title={post.title} framed />
       <div className="space-y-3">
         <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight">{post.title}</h1>
         {post.priceGhs === null ? <p className="text-sm text-ink-soft">Ask for price</p> : <PriceTag price={post.priceGhs} />}
