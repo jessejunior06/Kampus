@@ -1,6 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { pushForAccepted, pushForMessage, pushForRequest, pushForVerification, type PushPayload } from "./copy";
+import {
+  pushForAccepted, pushForHandover, pushForMessage, pushForRequest, pushForVerification, type PushPayload,
+} from "./copy";
 import { sendPush, vapidFromEnv } from "./send";
 
 // Every id here comes from a row the route just wrote or read under RLS, never
@@ -60,6 +62,11 @@ export function notifyRequestAccepted(requestId: string, conversationId: string)
     if (!req) return null;
     return { to: [req.from_user_id], payload: pushForAccepted(await displayName(admin, req.to_user_id), conversationId) };
   });
+}
+
+/** Tells the buyer the seller confirmed. Ids come from confirm_handover_*() just now. */
+export function notifyHandoverConfirmed(buyerId: string, handoverId: string, postId: string) {
+  return run("handover", async (admin) => ({ to: [buyerId], payload: pushForHandover(await postTitle(admin, postId), handoverId) }));
 }
 
 export function notifyVerification(userId: string, decision: "approve" | "reject") {

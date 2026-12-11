@@ -36,6 +36,10 @@ const LIMITS = {
   sessions: { tokens: 30, window: "1 d" },
   // Not in §10: passkey sign-in attempts per device fingerprint, like login.
   passkey: { tokens: 10, window: "1 h" },
+  // Not in §10: handover codes per buyer; create_handover() also caps at 20/hour (migration 18).
+  handover: { tokens: 20, window: "1 h" },
+  // Not in §10: scans per seller. Wrong 6-digit codes are capped at 10/hour in the database.
+  handoverConfirm: { tokens: 30, window: "1 h" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

@@ -105,7 +105,12 @@ export type ChatHeader = {
   /** Null if the other person's account is gone. */
   otherId: string | null;
   otherName: string;
-  post: { id: string; title: string; priceGhs: number | null } | null;
+  post: { id: string; title: string; priceGhs: number | null; /** The viewer wrote it: they scan handover codes. */ mine: boolean } | null;
+};
+
+type ConversationRow = {
+  id: string;
+  post: { id: string; title: string; price_ghs: number | string | null; author_id: string } | null;
 };
 
 /** One conversation and its latest messages. Null when this user isn't a member. */
@@ -113,8 +118,8 @@ export async function loadConversation(
   supabase: SupabaseClient, userId: string, conversationId: string,
 ): Promise<{ header: ChatHeader; messages: MessageView[] } | null> {
   const { data: conv, error } = await supabase.from("conversations")
-    .select("id, post:posts!post_id(id, title, price_ghs)").eq("id", conversationId)
-    .maybeSingle<{ id: string; post: { id: string; title: string; price_ghs: number | string | null } | null }>();
+    .select("id, post:posts!post_id(id, title, price_ghs, author_id)").eq("id", conversationId)
+    .maybeSingle<ConversationRow>();
   check(error, "conversation");
   if (!conv) return null;
 
@@ -133,7 +138,9 @@ export async function loadConversation(
       id: conv.id,
       otherId: other.data?.user_id ?? null,
       otherName: other.data?.profile?.display_name ?? "Kampus student",
-      post: conv.post ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs) } : null,
+      post: conv.post
+        ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs), mine: conv.post.author_id === userId }
+        : null,
     },
     messages: [...(messages.data ?? [])].reverse().map((row) => toMessageView(row, userId, now)),
   };

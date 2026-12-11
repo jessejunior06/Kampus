@@ -53,15 +53,18 @@ export async function loadProfile(supabase: SupabaseClient, userId: string): Pro
     .eq("id", userId).maybeSingle<ProfileRow>();
   check(error, "profile");
   if (!data || data.status !== "active") return null;
-  const tier = toTier(data.tier);
+  const stored = toTier(data.tier);
+  // §3: Tier 2 is derived from confirmed handovers, never a manual tier change.
+  // A confirmed student (Tier 1+) with at least one shows "N handovers".
+  const handovers = stored >= 1 ? await countHandovers(data.id) : 0;
   return {
     id: data.id,
     name: data.display_name,
     campus: data.campus?.name ?? "No campus set",
     memberSince: memberSince(data.created_at),
     bio: data.bio?.trim() || null,
-    tier,
-    handovers: tier === 2 ? await countHandovers(data.id) : 0,
+    tier: handovers > 0 ? 2 : stored === 2 ? 1 : stored,
+    handovers,
   };
 }
 

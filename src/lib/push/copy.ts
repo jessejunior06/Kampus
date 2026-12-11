@@ -40,6 +40,16 @@ export function pushForAccepted(name: string, conversationId: string): PushPaylo
   };
 }
 
+/** To the buyer when the seller confirms: their copy of the receipt. */
+export function pushForHandover(postTitle: string | null, handoverId: string): PushPayload {
+  return {
+    title: "Handover confirmed",
+    body: cut(postTitle ? `Your receipt for ${cut(postTitle, POST_MAX)} is ready.` : "Your receipt is ready.", BODY_MAX),
+    url: `/handover/${handoverId}`,
+    tag: `handover-${handoverId}`,
+  };
+}
+
 export function pushForVerification(decision: "approve" | "reject"): PushPayload {
   return decision === "approve"
     ? { title: "You're a confirmed student", body: "You can post on Kampus now.", url: "/create", tag: "verification" }

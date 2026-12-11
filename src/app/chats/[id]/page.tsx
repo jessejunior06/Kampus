@@ -61,6 +61,13 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
             {price != null && <span className="ml-1 shrink-0 font-mono">· GH₵ {price.toLocaleString()}</span>}
           </Link>
         )}
+        {header.post && header.otherId && (
+          // §9: the buyer shows a QR at the handover; the seller scans it.
+          <Link href={header.post.mine ? "/handover/scan" : `/handover/new?post=${header.post.id}`}
+            className="ml-2 inline-flex rounded-pill border border-ink/20 px-2.5 py-0.5 text-xs">
+            {header.post.mine ? "Scan code" : "Handover code"}
+          </Link>
+        )}
         <p className="text-xs text-ink-soft">{SAFETY_BANNER}</p>
       </header>
       <ChatThread conversationId={header.id} initial={messages} cooldown={cooldown} />

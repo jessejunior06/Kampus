@@ -14,6 +14,8 @@ import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ActionPanel } from "@/components/admin/ActionPanel";
 import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { PushCard } from "@/components/push/PushCard";
+import { HandoverScanner } from "@/components/handover/HandoverScanner";
+import { formatCode, receiptTime } from "@/lib/handover/input";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
@@ -198,6 +200,19 @@ export default function StylePage() {
             { id: "b", device: "Chrome on Windows", lastActive: "2d", isCurrent: false },
           ]} />
           <DeleteAccountSection />
+        </div>
+      </Block>
+
+      <Block title="Handover">
+        {/* The scanner is live but idle until "Start camera". The buyer's QR isn't shown: it makes a real code on load. */}
+        <div className="grid max-w-3xl gap-6 sm:grid-cols-2">
+          <HandoverScanner />
+          <div className="space-y-1 text-center">
+            <p className="font-mono text-[28px] tracking-[0.2em]">{formatCode("042913")}</p>
+            <p className="text-sm text-ink-soft">No signal? The seller can type this code instead.</p>
+            <p className="font-mono text-sm text-ink-soft">Expires in 14:05</p>
+            <p className="pt-4 font-mono text-sm">Confirmed at {receiptTime("2026-12-11T14:05:09Z")}</p>
+          </div>
         </div>
       </Block>
 

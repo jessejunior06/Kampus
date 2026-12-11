@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ScanLine, Search } from "lucide-react";
 
 type Props = {
@@ -19,13 +20,13 @@ export function SearchBar({ defaultValue, keep = {} }: Props) {
         placeholder="Search pieces, services, sellers"
         className="h-11 w-full rounded-sm border border-ink/10 bg-paper pl-9 pr-24 text-[15px] placeholder:text-ink-soft focus:border-ink/40 focus:outline-none"
       />
-      <a
+      <Link
         href="/handover/scan"
         className="absolute right-1.5 top-1/2 inline-flex h-8 -translate-y-1/2 items-center gap-1.5 rounded-pill bg-ink px-3 text-sm text-paper"
       >
         <ScanLine aria-hidden strokeWidth={2.4} className="h-4 w-4" />
         Scan
-      </a>
+      </Link>
     </form>
   );
 }
