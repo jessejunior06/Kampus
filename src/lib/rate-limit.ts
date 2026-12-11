@@ -40,6 +40,8 @@ const LIMITS = {
   handover: { tokens: 20, window: "1 h" },
   // Not in §10: scans per seller. Wrong 6-digit codes are capped at 10/hour in the database.
   handoverConfirm: { tokens: 30, window: "1 h" },
+  // Not in §10: chat photos per user. Each one costs a nudity scan; also counts toward messages.
+  chatPhoto: { tokens: 20, window: "1 h" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

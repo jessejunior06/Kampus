@@ -4,7 +4,7 @@ import { serverEnv } from "@/lib/env";
 import { coverUrl, toPrice } from "@/lib/feed/cards";
 import { chatsBadge, cooldownMessage, memberSince } from "./input";
 import {
-  toChatView, toMessageView, toRequestView,
+  MESSAGE_COLUMNS, toChatView, toMessageView, toRequestView,
   type ChatRow, type ChatView, type MessageRow, type MessageView, type RequestRow, type RequestView,
 } from "./views";
 
@@ -12,7 +12,6 @@ import {
 
 const REQUEST_COLUMNS =
   "id, context_label, from:profiles!from_user_id(display_name, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
-const MESSAGE_COLUMNS = "id, body, sender_id, created_at";
 /** Most recent messages shown when a chat opens. Older ones aren't loaded. */
 const MESSAGE_LIMIT = 100;
 const REQUEST_LIMIT = 50;

@@ -203,12 +203,13 @@ describe("hole 5: logged-out visitors cannot call RPCs", () => {
 });
 
 describe("storage buckets (migrations 5 and 12)", () => {
-  test("only post-media is public; pending-review and verification-docs are private; JPEG only", async () => {
+  test("only post-media is public; chat-media, pending-review and verification-docs are private; JPEG only", async () => {
     const db = await createDb();
     const { rows } = await db.query<{ id: string; public: boolean; allowed_mime_types: string[] }>(
       "select id, public, allowed_mime_types from storage.buckets order by id",
     );
     expect(rows).toEqual([
+      { id: "chat-media", public: false, allowed_mime_types: ["image/jpeg"] },
       { id: "pending-review", public: false, allowed_mime_types: ["image/jpeg"] },
       { id: "post-media", public: true, allowed_mime_types: ["image/jpeg"] },
       { id: "verification-docs", public: false, allowed_mime_types: ["image/jpeg"] },

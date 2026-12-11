@@ -70,7 +70,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
         )}
         <p className="text-xs text-ink-soft">{SAFETY_BANNER}</p>
       </header>
-      <ChatThread conversationId={header.id} initial={messages} cooldown={cooldown} />
+      <ChatThread conversationId={header.id} otherName={header.otherName} initial={messages} cooldown={cooldown} />
     </div>
   );
 }

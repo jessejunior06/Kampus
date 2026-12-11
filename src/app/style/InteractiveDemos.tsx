@@ -4,8 +4,32 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ReportSheet } from "@/components/safety/ReportSheet";
+import { MessageBubble } from "@/components/messages/MessageBubble";
+import type { MessageView } from "@/lib/messages/views";
 
 const FEEDS = ["Fresh", "Popular", "Near me"] as const;
+
+const CHAT_SAMPLES: MessageView[] = [
+  { id: "s1", body: "Is the lamp still available?", mine: false, time: "14:02", createdAt: "", photo: null, replyTo: null },
+  { id: "s2", body: "Yes. I can meet at the library at 4.", mine: true, time: "14:05", createdAt: "", photo: null,
+    replyTo: { id: "s1", mine: false, text: "Is the lamp still available?" } },
+  { id: "s3", body: "", mine: false, time: "10 Dec", createdAt: "", photo: "expired", replyTo: null },
+];
+
+/** Static chat bubbles: a reply quote and an expired photo. Reply shows which bubble was picked. */
+export function ChatBubblesDemo() {
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <div className="max-w-md space-y-2">
+      <ul className="space-y-2">
+        {CHAT_SAMPLES.map((m) => (
+          <MessageBubble key={m.id} message={m} otherName="Ama" onReply={(msg) => setPicked(msg.body || "Photo")} />
+        ))}
+      </ul>
+      {picked && <p className="text-sm text-ink-soft">Replying to: {picked}</p>}
+    </div>
+  );
+}
 
 export function FeedSwitcher() {
   const [feed, setFeed] = useState<(typeof FEEDS)[number]>("Fresh");

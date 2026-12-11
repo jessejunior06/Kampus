@@ -26,10 +26,9 @@ import { SessionsSection } from "@/components/settings/SessionsSection";
 import { TwoFactorSection } from "@/components/settings/TwoFactorSection";
 import type { ProfileView } from "@/lib/profile/load";
 import { actionsFor } from "@/lib/admin/actions";
-import { FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
+import { ChatBubblesDemo, FeedSwitcher, ImagePickerDemo, ReportSheetDemo } from "./InteractiveDemos";
 
 const SAMPLE_ID = "00000000-0000-4000-8000-000000000000";
-
 // The only design reference (§8, §9). Dev only.
 const COLORS = [
   ["paper", "bg-paper"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
@@ -201,6 +200,11 @@ export default function StylePage() {
           ]} />
           <DeleteAccountSection />
         </div>
+      </Block>
+
+      <Block title="Chat">
+        {/* Live photos need a real message, so only the expired state shows here. */}
+        <ChatBubblesDemo />
       </Block>
 
       <Block title="Handover">
