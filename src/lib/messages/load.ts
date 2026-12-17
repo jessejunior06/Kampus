@@ -11,7 +11,7 @@ import {
 // Every loader takes the signed-in user's client: RLS decides what they see (§6, migration 8).
 
 const REQUEST_COLUMNS =
-  "id, context_label, from:profiles!from_user_id(display_name, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
+  "id, context_label, from:profiles!from_user_id(display_name, username, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
 /** Most recent messages shown when a chat opens. Older ones aren't loaded. */
 const MESSAGE_LIMIT = 100;
 const REQUEST_LIMIT = 50;
@@ -104,6 +104,7 @@ export type ChatHeader = {
   /** Null if the other person's account is gone. */
   otherId: string | null;
   otherName: string;
+  otherUsername: string | null;
   post: { id: string; title: string; priceGhs: number | null; /** The viewer wrote it: they scan handover codes. */ mine: boolean } | null;
 };
 
@@ -123,9 +124,9 @@ export async function loadConversation(
   if (!conv) return null;
 
   const [other, messages] = await Promise.all([
-    supabase.from("conversation_members").select("user_id, profile:profiles!user_id(display_name)")
+    supabase.from("conversation_members").select("user_id, profile:profiles!user_id(display_name, username)")
       .eq("conversation_id", conversationId).neq("user_id", userId)
-      .maybeSingle<{ user_id: string; profile: { display_name: string } | null }>(),
+      .maybeSingle<{ user_id: string; profile: { display_name: string; username: string | null } | null }>(),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", conversationId)
       .order("created_at", { ascending: false }).limit(MESSAGE_LIMIT).returns<MessageRow[]>(),
   ]);
@@ -137,6 +138,7 @@ export async function loadConversation(
       id: conv.id,
       otherId: other.data?.user_id ?? null,
       otherName: other.data?.profile?.display_name ?? "Kampus student",
+      otherUsername: other.data?.profile?.username ?? null,
       post: conv.post
         ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs), mine: conv.post.author_id === userId }
         : null,

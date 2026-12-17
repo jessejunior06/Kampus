@@ -49,7 +49,7 @@ export function toMessageView(row: MessageRow, viewerId: string, now: Date): Mes
 export type RequestRow = {
   id: string;
   context_label: string | null;
-  from: { display_name: string; created_at: string; campus: { name: string } | null } | null;
+  from: { display_name: string; username: string | null; created_at: string; campus: { name: string } | null } | null;
   post: { title: string } | null;
 };
 export type RequestView = RequestCardData & { id: string };
@@ -58,6 +58,7 @@ export function toRequestView(row: RequestRow): RequestView {
   return {
     id: row.id,
     name: row.from?.display_name ?? FALLBACK_NAME,
+    username: row.from?.username ?? null,
     campus: row.from?.campus?.name ?? "Any campus",
     memberSince: row.from ? memberSince(row.from.created_at) : "",
     about: row.post?.title ?? GONE_POST,

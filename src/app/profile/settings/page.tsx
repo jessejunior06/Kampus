@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/layout/BackLink";
+import { UsernameForm } from "@/components/profile/UsernameForm";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { PasskeySection } from "@/components/settings/PasskeySection";
 import { SessionsSection } from "@/components/settings/SessionsSection";
 import { SettingsBlock } from "@/components/settings/SettingsRow";
 import { TwoFactorSection } from "@/components/settings/TwoFactorSection";
 import { requireActiveAccount } from "@/lib/auth/account";
+import { nextUsernameChange } from "@/lib/profile/username";
 import { loadSettings } from "@/lib/settings/load";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -15,13 +17,18 @@ export const dynamic = "force-dynamic";
 
 /** §9 /profile/settings */
 export default async function SettingsPage() {
-  const { user } = await requireActiveAccount();
+  const { user, profile } = await requireActiveAccount();
+  const nextChange = nextUsernameChange(profile.username_changed_at)?.toISOString() ?? null;
   const data = await loadSettings(await createUserClient(), user.id);
 
   return (
     <main className="mx-auto max-w-md space-y-4 px-4 pb-16 pt-6">
       <BackLink href="/profile" label="Profile" />
       <h1 className="font-display text-[32px] font-extrabold tracking-tight">Settings</h1>
+
+      <SettingsBlock title="Username" id="username">
+        <UsernameForm initial={profile.username} nextChange={nextChange} mode="settings" />
+      </SettingsBlock>
 
       <PasskeySection passkeys={data.passkeys} />
       <TwoFactorSection enabled={data.twoFactorOn} isAdmin={data.isAdmin} />

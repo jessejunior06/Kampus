@@ -11,6 +11,8 @@ import { TierBadge } from "@/components/trust/TierBadge";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { ExploreCard } from "@/components/explore/ExploreCard";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
+import { ExploreTabs } from "@/components/explore/ExploreTabs";
+import { PeopleResults } from "@/components/explore/PeopleResults";
 import { ActionPanel } from "@/components/admin/ActionPanel";
 import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { PushCard } from "@/components/push/PushCard";
@@ -20,6 +22,7 @@ import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
 import { BioEditor } from "@/components/profile/BioEditor";
+import { UsernameForm } from "@/components/profile/UsernameForm";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { PasskeySection } from "@/components/settings/PasskeySection";
 import { SessionsSection } from "@/components/settings/SessionsSection";
@@ -54,7 +57,7 @@ const SAMPLE_POSTS: PostCardData[] = [
 ];
 
 const SAMPLE_PROFILE: ProfileView = {
-  id: SAMPLE_ID, name: "Ama Owusu", campus: "KNUST", memberSince: "Sep 2026",
+  id: SAMPLE_ID, name: "Ama Owusu", username: "ama.owusu", campus: "KNUST", memberSince: "Sep 2026",
   bio: "Thrift finds and lash sets. Hall 6, evenings.", tier: 1, handovers: 0,
 };
 
@@ -155,7 +158,7 @@ export default function StylePage() {
       </Block>
       <Block title="Cards">
         <PostCard post={SAMPLE_POSTS[0]} live={false} />
-        <RequestCard request={{ name: "Kojo Asante", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />
+        <RequestCard request={{ name: "Kojo Asante", username: "kojo.a", campus: "KNUST", memberSince: "Sep 2026", about: "Engineering maths textbook", preview: "Is it still available? I can pick up at Unity Hall." }} />
       </Block>
 
       <Block title="Explore">
@@ -165,6 +168,19 @@ export default function StylePage() {
           <ul className="grid max-w-md grid-cols-2 gap-3">
             {SAMPLE_POSTS.slice(0, 2).map((p) => <li key={p.id}><ExploreCard post={p} /></li>)}
           </ul>
+        </div>
+      </Block>
+
+      <Block title="People">
+        {/* Explore's People tab. The tabs are live links to /explore. */}
+        <div className="max-w-md space-y-4">
+          <ExploreTabs tab="people" q="ama" />
+          <PeopleResults q="ama" people={[
+            { id: SAMPLE_ID, username: "ama.owusu", displayName: "Ama Owusu", campus: "KNUST", confirmed: true },
+            { id: "00000000-0000-4000-8000-000000000002", username: "amaprints", displayName: "Ama Prints", campus: "UG", confirmed: false },
+            { id: "00000000-0000-4000-8000-000000000003", username: null, displayName: "Kwame Ama", campus: null, confirmed: false },
+          ]} />
+          <PeopleResults q="@kofi" people={[]} />
         </div>
       </Block>
 
@@ -181,10 +197,13 @@ export default function StylePage() {
       <Block title="Profile">
         <div className="max-w-md space-y-6">
           <ProfileHeader profile={SAMPLE_PROFILE} />
-          <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", tier: 2, handovers: 12, bio: null }} />
+          <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", username: "kofi.prints", tier: 2, handovers: 12, bio: null }} />
           {/* Own profile bio, not live. Empty, then with text (tap Edit to see the form). */}
           <BioEditor live={false} initial={null} />
           <BioEditor live={false} initial={SAMPLE_PROFILE.bio} />
+          {/* Username in settings, not live: can change now, then waiting for the 30 days. */}
+          <UsernameForm live={false} mode="settings" initial="ama.owusu" nextChange={null} />
+          <UsernameForm live={false} mode="settings" initial="ama.owusu" nextChange="2027-01-09T12:00:00Z" />
           <SocialLinks links={[
             { platform: "instagram", url: "https://instagram.com/ama.thrift", visibility: "everyone" },
             { platform: "whatsapp", url: "https://wa.me/233200000000", visibility: "request_accepted" },

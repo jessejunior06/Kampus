@@ -31,12 +31,14 @@ export function isValidCode(code: string): boolean {
 
 /**
  * Where a signed-in user belongs: onboarding until a profile exists, the
- * hold screen if the account isn't active, otherwise home.
+ * hold screen if the account isn't active, the username picker for accounts
+ * made before usernames (username null; undefined = not loaded), otherwise home.
  */
-export function nextPathAfterSignIn(profile: { status: string } | null): string {
+export function nextPathAfterSignIn(profile: { status: string; username?: string | null } | null): string {
   if (!profile) return "/onboarding";
   if (profile.status === "deleted") return "/restore";
-  return profile.status === "active" ? "/" : "/suspended";
+  if (profile.status !== "active") return "/suspended";
+  return profile.username === null ? "/username" : "/";
 }
 
 type Assurance = { currentLevel: string | null; nextLevel: string | null } | null;

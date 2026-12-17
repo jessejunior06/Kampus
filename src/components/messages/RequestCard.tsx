@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 
 export type RequestCardData = {
   name: string;
+  username?: string | null;
   campus: string;
   memberSince: string;
   about: string;
@@ -24,7 +25,10 @@ export function RequestCard({ request, onAccept, onDecline, busy = false }: Prop
           {request.name.charAt(0).toUpperCase()}
         </span>
         <div>
-          <p className="font-medium">{request.name}</p>
+          <p className="font-medium">
+            {request.name}
+            {request.username && <span className="ml-1.5 font-normal text-ink-soft">@{request.username}</span>}
+          </p>
           <p className="text-xs text-ink-soft">{request.campus} · member since {request.memberSince}</p>
         </div>
       </div>

@@ -50,18 +50,18 @@ describe("toRequestView", () => {
     const view = toRequestView({
       id: "r1",
       context_label: "Still available?",
-      from: { display_name: "Nana", created_at: "2026-11-20T10:00:00Z", campus: { name: "KNUST" } },
+      from: { display_name: "Nana", username: "nana.k", created_at: "2026-11-20T10:00:00Z", campus: { name: "KNUST" } },
       post: { title: "Desk lamp" },
     });
     expect(view).toEqual({
-      id: "r1", name: "Nana", campus: "KNUST", memberSince: "Nov 2026", about: "Desk lamp", preview: "Still available?",
+      id: "r1", name: "Nana", username: "nana.k", campus: "KNUST", memberSince: "Nov 2026", about: "Desk lamp", preview: "Still available?",
     });
   });
 
   test("falls back when the post or campus is gone", () => {
     const view = toRequestView({
       id: "r1", context_label: null,
-      from: { display_name: "Nana", created_at: "2026-11-20T10:00:00Z", campus: null },
+      from: { display_name: "Nana", username: null, created_at: "2026-11-20T10:00:00Z", campus: null },
       post: null,
     });
     expect(view).toMatchObject({ campus: "Any campus", about: "a post that's no longer up", preview: undefined });

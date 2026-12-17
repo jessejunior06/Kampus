@@ -43,6 +43,13 @@ describe("nextPathAfterSignIn", () => {
     // The row still exists during the 30-day grace, so onboarding can't recreate it.
     expect(nextPathAfterSignIn({ status: "deleted" })).toBe("/restore");
   });
+
+  test("asks an active account made before usernames to pick one", () => {
+    expect(nextPathAfterSignIn({ status: "active", username: null })).toBe("/username");
+    expect(nextPathAfterSignIn({ status: "active", username: "ama.k" })).toBe("/");
+    // Suspended accounts go to the hold screen first.
+    expect(nextPathAfterSignIn({ status: "suspended", username: null })).toBe("/suspended");
+  });
 });
 
 describe("needsSecondFactor", () => {

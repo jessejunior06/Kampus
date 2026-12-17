@@ -1,19 +1,22 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { UsernameInput } from "@/components/profile/UsernameForm";
 import { Button } from "@/components/ui/Button";
 import { Field, INPUT_CLASS, SELECT_CLASS } from "@/components/ui/Field";
 import { getVisitorId } from "@/lib/fingerprint";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
+import { checkUsername } from "@/lib/profile/username";
 import { checkAge } from "@/lib/signup/age";
 
 type Campus = { id: string; name: string };
 type Props = { campuses: Campus[]; maxDob: string };
 
-/** §12 task 4: display name, campus, 18+ check, device fingerprint. */
+/** §12 task 4: display name, @username, campus, 18+ check, device fingerprint. */
 export function OnboardingForm({ campuses, maxDob }: Props) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [campusId, setCampusId] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,6 +24,11 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const name = checkUsername(username);
+    if (!name.ok) {
+      setError(name.error);
+      return;
+    }
     const age = checkAge(dateOfBirth);
     if (!age.ok) {
       setError(age.error);
@@ -30,7 +38,7 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
     setError(null);
     try {
       const visitorId = await getVisitorId();
-      const res = await postJson("/api/auth/complete-signup", { displayName, campusId, dateOfBirth, visitorId });
+      const res = await postJson("/api/auth/complete-signup", { displayName, username: name.username, campusId, dateOfBirth, visitorId });
       if (!res.ok) {
         setError(res.data.error ?? NETWORK_ERROR);
         return;
@@ -44,7 +52,7 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
     }
   }
 
-  const ready = displayName.trim().length >= 2 && campusId && dateOfBirth;
+  const ready = displayName.trim().length >= 2 && username.trim() && campusId && dateOfBirth;
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-5">
@@ -59,6 +67,7 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
           className={INPUT_CLASS}
         />
       </Field>
+      <UsernameInput value={username} onChange={setUsername} />
       <Field label="Campus">
         <select value={campusId} onChange={(e) => setCampusId(e.target.value)} required className={SELECT_CLASS}>
           <option value="" disabled>

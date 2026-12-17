@@ -1,7 +1,7 @@
 # Kampus — Build Specification
 
-You are building **Kampus**, a verified-student marketplace and social feed for
-Ghanaian university students. This document is the source of truth. Do not
+You are building **Kampus**, a verified-student marketplace, feed and social
+network for Ghanaian university students. This document is the source of truth. Do not
 deviate from it without asking. If a requirement conflicts with a default
 behavior, follow this document.
 
@@ -47,8 +47,15 @@ chats ("About: [product]"), QR handover receipts, and a safety-first
 moderation loop — all with a warm, printed-receipt aesthetic that doesn't
 look like an AI-generated template.
 
+**Kampus connects students, not just buyers and sellers** (decided by the user,
+2026-12-17): it is a **marketplace + feed + social network**. Every student has a
+unique `@username`, can search for people by username or name, and can add
+people like on Snapchat — when both have added each other, they can chat without
+a message request. Selling is one part of it; you don't have to be a seller to be
+found or to talk.
+
 **What Kampus is not:** a dating app, a payment platform, a place to move money,
-an anonymous classifieds board, a social network (it's a marketplace + feed).
+an anonymous classifieds board.
 
 ---
 
@@ -355,6 +362,41 @@ create index notif_user_idx on notifications (user_id, created_at desc);
 ```
 
 Seed: create 3 rows in `campuses` ("University of Ghana", "KNUST", "UCC") — user will edit.
+
+### Additions — usernames and adding people (2026-12-17)
+
+**Part 1 — usernames (migration 20):**
+
+```sql
+alter table profiles
+  add column username text,               -- stored lowercase; null only for accounts made before usernames
+  add column username_changed_at timestamptz;
+-- 3–20 chars: a–z, 0–9, '.', '_'; starts and ends with a letter or digit; no '..';
+-- no phone numbers (9+ digits in a row, or private.has_contact_link); not a reserved name
+create unique index profiles_username_idx on profiles (username);
+```
+
+- Set at onboarding (required for new accounts). Accounts made before usernames are asked once to pick one.
+- Changeable in settings **at most once every 30 days** (enforced by a trigger; `username_changed_at` is set by the database, never the client).
+- Reserved names: admin, administrator, kampus, support, help, moderator, mod, official, security, staff, team, system, root, null, undefined, me, settings, explore, chats, profile, create, verify, handover, login, onboarding, api.
+- `search_people(p_query, p_offset, p_limit)` — SECURITY INVOKER; active accounts only, never yourself, never anyone blocked either way. Matches username prefix or display name words. Exact username first.
+
+**Part 2 — adding people (not built yet; its own migration and PR):**
+
+```sql
+create table connections (
+  from_user_id uuid not null references profiles(id) on delete cascade,
+  to_user_id   uuid not null references profiles(id) on delete cascade,
+  created_at   timestamptz not null default now(),
+  primary key (from_user_id, to_user_id),
+  check (from_user_id <> to_user_id)
+);
+```
+
+- "Add" is one-way; two adds = friends. Adding back opens a conversation (or accepts the pending message request between them) atomically, in a SECURITY DEFINER function.
+- Message requests still work for people who haven't added you.
+- The 24h new-account cooldown and the §10 first-24h link block still apply to friends.
+- Blocking removes connections both ways. Adds are rate-limited. No public friend or follower counts.
 
 ---
 
@@ -714,6 +756,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Category chips row (Thrift, Food, Printing, Hair, Tech, Services, Other) — active chip = accent bg
 - Campus filter chip (dropdown)
 - Grid of results (2 col mobile, 3 col desktop) — compact card with thumbnail + title + PriceTag + seller name
+- Posts | People segments (2026-12-17). People: list of matching students (avatar, display name, `@username`, campus, tier badge) linking to `/profile/[id]`. A query starting with `@` opens People.
 
 ### `/create` (Tier 1 only)
 - If Tier 0: "To start selling, verify with your student ID →" (link to `/verify`)
@@ -753,20 +796,21 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - On success: "Request sent. They'll see it in their Requests."
 
 ### `/profile`
-- Own profile: avatar, name, campus, bio, tier badge
+- Own profile: avatar, name, `@username`, campus, bio, tier badge
 - Saved posts section (grid)
 - Social links section: 5 rows (WhatsApp, Instagram, Snapchat, TikTok, X), each with URL input + visibility selector (Nobody / After request / Everyone), default Nobody
 - Settings link
 - Log out
 
 ### `/profile/[id]` — other user's profile
-- Avatar, name, campus, member-since, tier badge, confirmed-handover count (if Tier 2)
+- Avatar, name, `@username`, campus, member-since, tier badge, confirmed-handover count (if Tier 2)
 - Post grid
 - Social links: hidden unless visibility allows AND (user is owner OR an accepted request exists between viewer and this user) — enforced by RLS
 - Message button (creates a request)
 - Report/block ⋯
 
 ### `/profile/settings`
+- Username — change your `@username` (once every 30 days; shows when you can next change it)
 - Biometric sign-in — enable/disable passkeys. Label: "Sign in with Face ID / fingerprint"
 - Two-factor authentication — TOTP setup (mandatory for admin accounts)
 - Active sessions — device list, "Log out all devices"
@@ -878,7 +922,7 @@ Run daily at 9am GMT:
 1. Project setup, fonts, tokens, `/style` page (render at least one of each component)
 2. Supabase project: run §5 + §6 + §7, enable Passkeys
 3. Auth flow: email OTP + Turnstile + disposable-email check
-4. Onboarding: display name, campus, DOB (18+), fingerprint collection
+4. Onboarding: display name, `@username`, campus, DOB (18+), fingerprint collection
 5. Profile row created, cooldown active
 6. Create post (Tier 1 gate, image upload + EXIF strip + moderation, 3/day)
 7. Home feed: list posts, pull to refresh

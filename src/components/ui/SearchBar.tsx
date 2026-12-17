@@ -5,10 +5,11 @@ type Props = {
   defaultValue?: string;
   /** Other /explore filters to keep when searching, e.g. { category: "Tech" }. */
   keep?: Record<string, string | null>;
+  placeholder?: string;
 };
 
 /** Search input with a dark Scan pill inside (§8). Submits to /explore?q=. */
-export function SearchBar({ defaultValue, keep = {} }: Props) {
+export function SearchBar({ defaultValue, keep = {}, placeholder = "Search pieces, services, sellers" }: Props) {
   return (
     <form action="/explore" role="search" className="relative">
       {Object.entries(keep).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
@@ -17,7 +18,7 @@ export function SearchBar({ defaultValue, keep = {} }: Props) {
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="Search pieces, services, sellers"
+        placeholder={placeholder}
         className="h-11 w-full rounded-sm border border-ink/10 bg-paper pl-9 pr-24 text-[15px] placeholder:text-ink-soft focus:border-ink/40 focus:outline-none"
       />
       <Link

@@ -7,7 +7,7 @@ export const BIO_MAX = 160;
  * Same pattern as private.has_contact_link in the database (migration 7): wa.me, t.me, bit.ly,
  * any http(s) link, +233 numbers and 10-digit local numbers.
  */
-const CONTACT_LINK = /(wa\.me|t\.me|bit\.ly|https?:\/\/|\+\s*233|(^|[^0-9])0[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4}([^0-9]|$))/i;
+export const CONTACT_LINK = /(wa\.me|t\.me|bit\.ly|https?:\/\/|\+\s*233|(^|[^0-9])0[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4}([^0-9]|$))/i;
 
 const TOO_LONG = `Keep it to ${BIO_MAX} characters.`;
 const NO_CONTACTS = "Bios can't include links or phone numbers. Add your socials below, where you choose who sees them.";

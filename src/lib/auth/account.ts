@@ -7,6 +7,7 @@ import { createUserClient } from "@/lib/supabase/server";
 
 export type OwnProfile = {
   status: string; display_name: string; tier: number; campus_id: string | null;
+  username: string | null; username_changed_at: string | null;
   deletion_requested_at: string | null; status_before_deletion: string | null;
 };
 export type Account = { user: User | null; profile: OwnProfile | null };
@@ -20,7 +21,7 @@ export async function getAccount(): Promise<Account> {
   // 'deleted' profiles from their owner, but routing needs to see them.
   const { data: profile, error } = await createAdminClient()
     .from("profiles")
-    .select("status, display_name, tier, campus_id, deletion_requested_at, status_before_deletion")
+    .select("status, display_name, tier, campus_id, username, username_changed_at, deletion_requested_at, status_before_deletion")
     .eq("id", user.id)
     .maybeSingle<OwnProfile>();
   // A failed read is not "no profile": treating it as one sends everyone to /onboarding.
