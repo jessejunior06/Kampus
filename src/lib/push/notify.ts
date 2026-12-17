@@ -1,7 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  pushForAccepted, pushForHandover, pushForMessage, pushForRequest, pushForVerification, type PushPayload,
+  pushForAccepted, pushForAdded, pushForFriends, pushForHandover, pushForMessage, pushForRequest, pushForVerification,
+  type PushPayload,
 } from "./copy";
 import { sendPush, vapidFromEnv } from "./send";
 
@@ -71,4 +72,20 @@ export function notifyHandoverConfirmed(buyerId: string, handoverId: string, pos
 
 export function notifyVerification(userId: string, decision: "approve" | "reject") {
   return run("verification", async () => ({ to: [userId], payload: pushForVerification(decision) }));
+}
+
+/**
+ * Someone added `toUserId` (migration 21). With a conversation id they're now friends:
+ * the other person is told they were added back and the chat opens.
+ */
+export function notifyAdded(toUserId: string, fromUserId: string, friendsConversationId: string | null) {
+  return run("add", async (admin) => {
+    const { data } = await admin.from("profiles").select("display_name, username").eq("id", fromUserId)
+      .maybeSingle<{ display_name: string; username: string | null }>();
+    const name = data?.display_name ?? "Someone";
+    const payload = friendsConversationId
+      ? pushForFriends(name, friendsConversationId)
+      : pushForAdded(name, data?.username ?? null);
+    return { to: [toUserId], payload };
+  });
 }

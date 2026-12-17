@@ -88,7 +88,7 @@ Every profile has a `tier` (0, 1, or 2). Tiers are the sole identity anchor.
 | Tier | Name | How | Unlocks |
 |---|---|---|---|
 | **0** | Email confirmed | Sign up + click verification | Browse, save, message sellers (24h cooldown) |
-| **1** | Student confirmed | Upload student ID or enrollment letter → **admin reviews manually** → **admin deletes the document within 24h** | Can create posts (sellers need this) |
+| **1** | Seller confirmed | Upload student ID or enrollment letter → **admin reviews manually** → **admin deletes the document within 24h** | Can create posts (sellers need this) |
 | **2** | Reputation | Derived from confirmed handovers (not a manual tier change) | Badge: "N confirmed handovers" on profile |
 
 Users start at Tier 0 with `can_send_messages_after = now() + interval '24 hours'`.
@@ -381,7 +381,7 @@ create unique index profiles_username_idx on profiles (username);
 - Reserved names: admin, administrator, kampus, support, help, moderator, mod, official, security, staff, team, system, root, null, undefined, me, settings, explore, chats, profile, create, verify, handover, login, onboarding, api.
 - `search_people(p_query, p_offset, p_limit)` — SECURITY INVOKER; active accounts only, never yourself, never anyone blocked either way. Matches username prefix or display name words. Exact username first.
 
-**Part 2 — adding people (not built yet; its own migration and PR):**
+**Part 2 — adding people (migration 21):**
 
 ```sql
 create table connections (
@@ -396,7 +396,9 @@ create table connections (
 - "Add" is one-way; two adds = friends. Adding back opens a conversation (or accepts the pending message request between them) atomically, in a SECURITY DEFINER function.
 - Message requests still work for people who haven't added you.
 - The 24h new-account cooldown and the §10 first-24h link block still apply to friends.
-- Blocking removes connections both ways. Adds are rate-limited. No public friend or follower counts.
+- Blocking removes connections both ways. Adds are rate-limited (50 a day). No public friend or follower counts.
+- `add_person(p_user)` returns `{status: 'added' | 'friends', conversation_id}`; `connection_state(p_user)` and `added_me(p_limit)` are SECURITY INVOKER. No insert policy on `connections`: adds go through `add_person`.
+- Removing an add is silent; any chat stays. "Download my data" includes the people you added, not who added you.
 
 ---
 
@@ -722,7 +724,7 @@ export function PriceTag({ price, size = 'md' }: { price: number; size?: 'sm'|'m
 
 `components/trust/TierBadge.tsx` — small chip. Never a checkmark.
 - Tier 0: no badge shown
-- Tier 1: text "Student confirmed"
+- Tier 1: text "Seller confirmed" (renamed from "Student confirmed" by the user, 2026-12-17)
 - Tier 2: text "N handovers"
 
 ### Voice — Kampus microcopy
@@ -776,10 +778,17 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Status view: pending / approved / rejected with reason
 
 ### `/chats`
+- Add friends icon (UserPlus) top right of the header, with an accent badge counting people who added you and you haven't added back (max "9+", only you see it). Opens `/add`. The Chats tab badge counts them too, with unread chats and pending requests
 - Two segments at top: Requests (pending) | Chats
 - Requests list: RequestCard inline (avatar, name, preview, "About: …", accept/decline as compact chips)
 - Chats list: avatar, name, last message snippet, time, unread badge (max "9+")
 - Pull-to-refresh
+
+### `/add` — Add friends
+- Back to `/chats`, SearchBar for people (`/explore?tab=people`)
+- "Added you": people who added you and you haven't added back, each with Add back (then Message once friends)
+- "People you may know" (`suggest_people`, migration 22): people with 3+ mutual friends (shown as "N mutual friends", most first), then people on your campus (newest first). Never yourself, anyone already added either way, inactive or blocked accounts. Each with Add
+- Empty: "No one to suggest yet. Search for friends by username above."
 
 ### `/chats/[id]` — conversation
 - Header: back, avatar, name, ⋯ menu (Report, Block, Mute)
@@ -806,7 +815,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Avatar, name, `@username`, campus, member-since, tier badge, confirmed-handover count (if Tier 2)
 - Post grid
 - Social links: hidden unless visibility allows AND (user is owner OR an accepted request exists between viewer and this user) — enforced by RLS
-- Message button (creates a request)
+- Add button: Add / Add back / Added / Friends (tap Added or Friends to remove, with a confirm). Message opens your chat when you're friends, otherwise a request about their newest post
 - Report/block ⋯
 
 ### `/profile/settings`

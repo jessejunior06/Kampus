@@ -19,6 +19,10 @@ describe("chatsBadge", () => {
   test("counts a chat once however many messages are unread", () => {
     expect(chatsBadge([12], 0)).toBe("1");
   });
+  test("also counts people waiting to be added back", () => {
+    expect(chatsBadge([1, 0], 1, 2)).toBe("4");
+    expect(chatsBadge([], 0, 1)).toBe("1");
+  });
   test("hides at zero and caps at 9+", () => {
     expect(chatsBadge([0, 0], 0)).toBeNull();
     expect(chatsBadge([1, 1, 1], 8)).toBe("9+");

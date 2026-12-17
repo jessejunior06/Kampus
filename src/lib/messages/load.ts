@@ -164,17 +164,21 @@ export async function loadMessagesSince(
  * error: a missing badge must never take the page down with it.
  */
 export async function loadChatsBadge(supabase: SupabaseClient, userId: string): Promise<string | null> {
-  const [chats, requests] = await Promise.all([
+  const [chats, requests, added] = await Promise.all([
     supabase.rpc("chat_list"),
     supabase.from("message_requests").select("id", { count: "exact", head: true })
       .eq("to_user_id", userId).eq("status", "pending"),
+    // Stops at 10: the badge shows "9+" anyway.
+    supabase.rpc("added_me", { p_limit: 10 }),
   ]);
-  const error = chats.error ?? requests.error;
+  const error = chats.error ?? requests.error ?? added.error;
   if (error) {
     console.error("chats badge failed", { code: error.code });
     return null;
   }
-  return chatsBadge(((chats.data ?? []) as ChatRow[]).map((row) => Number(row.unread)), requests.count ?? 0);
+  return chatsBadge(
+    ((chats.data ?? []) as ChatRow[]).map((row) => Number(row.unread)), requests.count ?? 0, (added.data ?? []).length,
+  );
 }
 
 /** Stamps the caller's last_read_at (migration 8 RPC; only ever their own membership). */

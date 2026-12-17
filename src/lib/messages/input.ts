@@ -73,8 +73,9 @@ export function unreadLabel(count: number): string | null {
 
 /**
  * The Chats tab badge: how many things wait on you — chats with unread
- * messages (each counted once) plus message requests not yet answered.
+ * messages (each counted once), message requests not yet answered, and
+ * people who added you and haven't been added back (migration 21).
  */
-export function chatsBadge(unreadPerChat: readonly number[], pendingRequests: number): string | null {
-  return unreadLabel(unreadPerChat.filter((n) => n > 0).length + pendingRequests);
+export function chatsBadge(unreadPerChat: readonly number[], pendingRequests: number, addedYou = 0): string | null {
+  return unreadLabel(unreadPerChat.filter((n) => n > 0).length + pendingRequests + addedYou);
 }

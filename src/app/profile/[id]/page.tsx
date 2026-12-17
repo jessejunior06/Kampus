@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { TabBarDock } from "@/components/layout/TabBar";
+import { ConnectButtons } from "@/components/people/ConnectButtons";
 import { PostGrid } from "@/components/profile/PostGrid";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
@@ -10,6 +11,7 @@ import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadChatsBadge } from "@/lib/messages/load";
+import { loadConnection } from "@/lib/people/load";
 import { isUuid } from "@/lib/posts/input";
 import { isBlockedBetween, loadAuthorPosts, loadProfile, loadSocialLinks } from "@/lib/profile/load";
 import { createUserClient } from "@/lib/supabase/server";
@@ -30,15 +32,17 @@ export default async function OtherProfilePage({ params }: Props) {
 
   // SECURITY: user client only — RLS decides which posts and links this viewer sees (§6 socials_read)
   const supabase = await createUserClient();
-  const [profile, posts, links, chatsBadge] = await Promise.all([
+  const [profile, posts, links, chatsBadge, connection] = await Promise.all([
     loadProfile(supabase, id),
     loadAuthorPosts(supabase, user.id, id),
     loadSocialLinks(supabase, id),
     loadChatsBadge(supabase, user.id),
+    loadConnection(supabase, id),
   ]);
   if (!profile) notFound();
 
   // Requests are always about a post (migration 8), so Message opens their newest one.
+  // Friends message in their chat instead (migration 21).
   const latest = posts[0];
   const menu = (
     <SafetyMenu report={{ targetType: "user", targetId: profile.id }}
@@ -53,12 +57,8 @@ export default async function OtherProfilePage({ params }: Props) {
         </Link>
         <div className="space-y-4">
           <ProfileHeader profile={profile} actions={menu} />
-          {latest && (
-            <Link href={`/chats/new?post=${latest.id}`}
-              className="flex h-12 w-full items-center justify-center rounded-pill bg-ink px-6 text-paper hover:bg-ink/90 sm:inline-flex sm:w-auto">
-              Message {profile.name}
-            </Link>
-          )}
+          <ConnectButtons person={{ id: profile.id, name: profile.name }} initial={connection}
+            requestHref={latest ? `/chats/new?post=${latest.id}` : null} />
         </div>
 
         {links.length > 0 && (

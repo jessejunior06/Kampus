@@ -17,10 +17,10 @@ export async function collectExport(supabase: SupabaseClient, userId: string): P
 
   const [
     profile, posts, comments, likes, saved, socials, sent, received,
-    messages, handovers, reports, verification, notifications, blocks,
+    messages, handovers, reports, verification, notifications, blocks, adds,
   ] = await Promise.all([
     supabase.from("profiles")
-      .select("display_name, bio, city, tier, status, created_at, campus:campuses!campus_id(name)")
+      .select("display_name, username, bio, city, tier, status, created_at, campus:campuses!campus_id(name)")
       .eq("id", userId).maybeSingle(),
     own("posts", "id, title, body, price_ghs, category, status, created_at, updated_at", "author_id"),
     own("comments", "id, post_id, body, status, created_at", "author_id"),
@@ -36,12 +36,14 @@ export async function collectExport(supabase: SupabaseClient, userId: string): P
     own("verification_submissions", "status, reviewed_at, review_notes, created_at", "user_id"),
     own("notifications", "type, payload, read_at, created_at", "user_id"),
     own("blocks", "blocked_id, created_at", "blocker_id"),
+    // People you added (migration 21). Who added you is theirs to download, not yours.
+    own("connections", "to_user_id, created_at", "from_user_id"),
   ]);
 
   const results = {
     profile, posts, comments, likes, saved, social_links: socials,
     message_requests_sent: sent, message_requests_received: received, messages_sent: messages,
-    handovers, reports_filed: reports, verification, notifications, blocks,
+    handovers, reports_filed: reports, verification, notifications, blocks, people_added: adds,
   };
   const failed = Object.entries(results).filter(([, r]) => r.error).map(([name]) => name);
   if (failed.length > 0) throw new Error(`export read failed: ${failed.join(", ")}`);

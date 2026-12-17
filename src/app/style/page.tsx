@@ -23,6 +23,9 @@ import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
 import { BioEditor } from "@/components/profile/BioEditor";
 import { UsernameForm } from "@/components/profile/UsernameForm";
+import { AddPeopleList } from "@/components/people/AddPeopleList";
+import { AddFriendsLink } from "@/components/people/AddFriendsLink";
+import { ConnectButtons } from "@/components/people/ConnectButtons";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { PasskeySection } from "@/components/settings/PasskeySection";
 import { SessionsSection } from "@/components/settings/SessionsSection";
@@ -181,6 +184,27 @@ export default function StylePage() {
             { id: "00000000-0000-4000-8000-000000000003", username: null, displayName: "Kwame Ama", campus: null, confirmed: false },
           ]} />
           <PeopleResults q="@kofi" people={[]} />
+          {/* Not live: buttons change state here without saving. */}
+          <ConnectButtons live={false} person={{ id: SAMPLE_ID, name: "Ama" }} requestHref="/style"
+            initial={{ iAdded: false, theyAdded: false, conversationId: null }} />
+          <ConnectButtons live={false} person={{ id: SAMPLE_ID, name: "Kofi" }} requestHref={null}
+            initial={{ iAdded: false, theyAdded: true, conversationId: null }} />
+          <ConnectButtons live={false} person={{ id: SAMPLE_ID, name: "Esi" }} requestHref="/style"
+            initial={{ iAdded: true, theyAdded: true, conversationId: SAMPLE_ID }} />
+          {/* Chats, top right: nobody waiting, 3 waiting, more than 9. Live links to /add. */}
+          <div className="flex items-center gap-4">
+            <AddFriendsLink count={0} />
+            <AddFriendsLink count={3} />
+            <AddFriendsLink count={12} />
+          </div>
+          <AddPeopleList live={false} title="Added you" actionLabel="Add back" people={[
+            { id: SAMPLE_ID, username: "kojo.a", displayName: "Kojo Asante", detail: "KNUST" },
+            { id: "00000000-0000-4000-8000-000000000004", username: "efua", displayName: "Efua Mensah", detail: "UCC" },
+          ]} />
+          <AddPeopleList live={false} title="People you may know" actionLabel="Add" people={[
+            { id: "00000000-0000-4000-8000-000000000005", username: "yaw.d", displayName: "Yaw Darko", detail: "4 mutual friends" },
+            { id: "00000000-0000-4000-8000-000000000006", username: "abena", displayName: "Abena Ofori", detail: "KNUST" },
+          ]} />
         </div>
       </Block>
 

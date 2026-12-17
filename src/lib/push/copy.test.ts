@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { pushForAccepted, pushForMessage, pushForRequest, pushForVerification } from "./copy";
+import { pushForAccepted, pushForAdded, pushForFriends, pushForMessage, pushForRequest, pushForVerification } from "./copy";
 
 const CONV = "7c2f4b9e-1d3a-4c5b-8e6f-0a1b2c3d4e5f";
 
@@ -52,5 +52,26 @@ describe("push copy", () => {
       pushForVerification("approve"), pushForVerification("reject"),
     ];
     for (const p of all) expect(`${p.title} ${p.body}`).not.toMatch(/!/);
+  });
+});
+
+describe("adding people", () => {
+  test("an add names who added you, with their username, and opens Chats", () => {
+    expect(pushForAdded("Ama", "ama.k")).toEqual({
+      title: "Ama (@ama.k) added you",
+      body: "Add them back to chat without a request.",
+      url: "/chats",
+      tag: "adds",
+    });
+    expect(pushForAdded("Ama", null).title).toBe("Ama added you");
+  });
+
+  test("adding back opens the chat", () => {
+    expect(pushForFriends("Kofi", CONV)).toEqual({
+      title: "Kofi added you back",
+      body: "You're friends now. You can message each other.",
+      url: `/chats/${CONV}`,
+      tag: `chat-${CONV}`,
+    });
   });
 });

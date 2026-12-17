@@ -55,3 +55,24 @@ export function pushForVerification(decision: "approve" | "reject"): PushPayload
     ? { title: "You're a confirmed student", body: "You can post on Kampus now.", url: "/create", tag: "verification" }
     : { title: "Your student ID wasn't approved", body: "See why, then upload it again.", url: "/verify", tag: "verification" };
 }
+
+/** To the person someone added (migration 21). */
+export function pushForAdded(name: string, username: string | null): PushPayload {
+  const who = cut(name, NAME_MAX);
+  return {
+    title: cut(username ? `${who} (@${username}) added you` : `${who} added you`, TITLE_MAX + 25),
+    body: "Add them back to chat without a request.",
+    url: "/chats",
+    tag: "adds",
+  };
+}
+
+/** To the person who added first, when the other adds them back. */
+export function pushForFriends(name: string, conversationId: string): PushPayload {
+  return {
+    title: cut(`${cut(name, NAME_MAX)} added you back`, TITLE_MAX + 25),
+    body: "You're friends now. You can message each other.",
+    url: `/chats/${conversationId}`,
+    tag: `chat-${conversationId}`,
+  };
+}

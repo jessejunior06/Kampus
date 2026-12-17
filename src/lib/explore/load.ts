@@ -33,7 +33,7 @@ export async function loadCampuses(supabase: SupabaseClient): Promise<Campus[]> 
 }
 
 export type PersonResult = {
-  id: string; username: string | null; displayName: string; campus: string | null; /** Student confirmed (Tier 1+). */ confirmed: boolean;
+  id: string; username: string | null; displayName: string; campus: string | null; /** Seller confirmed (Tier 1+). */ confirmed: boolean;
 };
 type PersonRow = { id: string; username: string | null; display_name: string; tier: number; campus_name: string | null };
 

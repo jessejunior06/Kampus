@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Report · Kampus admin" };
 
 type Props = { params: Promise<{ id: string }> };
 
-const TIER_LABELS = ["Email confirmed", "Student confirmed", "Handovers"];
+const TIER_LABELS = ["Email confirmed", "Seller confirmed", "Handovers"];
 const MUTE_THRESHOLD_MS = 25 * 60 * 60 * 1000; // longer than the 24h new-account cooldown
 const stamp = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " GMT";
