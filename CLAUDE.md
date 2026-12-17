@@ -793,7 +793,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ### `/chats/[id]` — conversation
 - Header: back, avatar, name, ⋯ menu (Report, Block, Mute)
 - Pinned chip at top (if `conversation.post_id`): About: [title] · GH₵ [price] linking back to the post
-- Permanent banner below header: "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app."
+- Permanent banner below header: "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app." Friends (both added) chatting with no post see instead: "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block." (decided by the user, 2026-12-17)
 - Message list (reverse scroll, newest at bottom)
 - Message input: text, image attach (24h auto-delete), send
 - If the user's `can_send_messages_after > now()`: banner "You can send messages in Xh" and disabled input

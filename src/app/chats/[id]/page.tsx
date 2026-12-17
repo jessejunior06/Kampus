@@ -6,14 +6,14 @@ import { Avatar } from "@/components/feed/PostCard";
 import { ChatThread } from "@/components/messages/ChatThread";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { requireActiveAccount } from "@/lib/auth/account";
+import { chatBanner } from "@/lib/messages/input";
 import { loadConversation, loadCooldown, markRead } from "@/lib/messages/load";
+import { loadConnection } from "@/lib/people/load";
 import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Chat · Kampus" };
 export const dynamic = "force-dynamic";
-
-const SAFETY_BANNER = "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app.";
 
 /** §9 /chats/[id] — one conversation. */
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +26,9 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   if (!chat) notFound();
   await markRead(supabase, id);
   const { header, messages } = chat;
+  // Friends chatting about nothing in particular get a lighter line (migration 21).
+  const connection = header.otherId && !header.post ? await loadConnection(supabase, header.otherId) : null;
+  const banner = chatBanner(Boolean(connection?.iAdded && connection.theyAdded), header.post !== null);
   const price = header.post?.priceGhs;
 
   return (
@@ -71,7 +74,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
             {header.post.mine ? "Scan code" : "Handover code"}
           </Link>
         )}
-        <p className="text-xs text-ink-soft">{SAFETY_BANNER}</p>
+        <p className="text-xs text-ink-soft">{banner}</p>
       </header>
       <ChatThread conversationId={header.id} otherName={header.otherName} initial={messages} cooldown={cooldown} />
     </div>

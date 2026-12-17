@@ -79,3 +79,15 @@ export function unreadLabel(count: number): string | null {
 export function chatsBadge(unreadPerChat: readonly number[], pendingRequests: number, addedYou = 0): string | null {
   return unreadLabel(unreadPerChat.filter((n) => n > 0).length + pendingRequests + addedYou);
 }
+
+export const BUYING_BANNER = "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app.";
+export const FRIENDS_BANNER = "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block.";
+
+/**
+ * §9 /chats/[id] banner. The buying warning, unless the two are friends (migration 21) and
+ * the chat isn't about a post. A chat that started from a request keeps it even if its
+ * post is gone, because the two may still be strangers.
+ */
+export function chatBanner(isFriends: boolean, aboutPost: boolean): string {
+  return isFriends && !aboutPost ? FRIENDS_BANNER : BUYING_BANNER;
+}

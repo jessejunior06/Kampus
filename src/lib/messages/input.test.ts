@@ -9,7 +9,7 @@ import {
   parseMessage,
   parseNote,
   unreadLabel,
-  chatsBadge,
+  chatsBadge, BUYING_BANNER, chatBanner, FRIENDS_BANNER,
 } from "./input";
 
 describe("chatsBadge", () => {
@@ -105,4 +105,16 @@ test("unreadLabel caps at 9+ and hides zero", () => {
   expect(unreadLabel(0)).toBeNull();
   expect(unreadLabel(3)).toBe("3");
   expect(unreadLabel(12)).toBe("9+");
+});
+
+describe("chatBanner", () => {
+  test("friends chatting with no post get the friends line", () => {
+    expect(chatBanner(true, false)).toBe(FRIENDS_BANNER);
+  });
+
+  test("everyone else gets the buying warning", () => {
+    expect(chatBanner(true, true)).toBe(BUYING_BANNER);
+    expect(chatBanner(false, false)).toBe(BUYING_BANNER);
+    expect(chatBanner(false, true)).toBe(BUYING_BANNER);
+  });
 });
