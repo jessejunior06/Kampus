@@ -756,7 +756,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ## 9. Pages — full specification
 
 ### `/` — Home feed (authenticated)
-- Header: wordmark `Kampus .` (Bricolage, black, orange dot), heart icon (saves) on right
+- Header: wordmark `Kampus .` (Bricolage, black, orange dot), bell (notifications, accent badge with the unread count, max "9+") and heart icon (saves) on right
 - SegmentedControl: Fresh | Popular | Near me — Fresh = newest, Popular = most liked last 7 days, Near me = same campus
 - SearchBar (navigates to `/explore?q=`)
 - Info line (only if user has an active handover): ★ At a handover? Scan the buyer's code to confirm.
@@ -764,6 +764,13 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - PostCard list (infinite scroll, 20 per page)
 - Pull-to-refresh
 - Empty state: "No posts yet. Be the first to post. →" with link to `/create`
+
+### `/notifications` (migration 25, decided by the user 2026-12-20)
+- Newest first, 50 at most. Opening the page marks them all read; unread ones show an accent dot on that visit
+- From people (written by database triggers, never by clients): likes on your post (one unread line per post: "Ama and 3 others liked …"), comments on your post, adds and adds back, accepted message requests, confirmed handovers
+- From Kampus: moderation warnings, ID review results, chats about to expire, re-verification reminders
+- Not here: new messages and requests (Chats counts those). Nothing from or to people blocked either way; rows from closed accounts are hidden
+- Empty: "Nothing yet. Likes, comments and adds show up here."
 
 ### `/explore`
 - Sticky search input (full-width)

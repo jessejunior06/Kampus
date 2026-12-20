@@ -10,6 +10,8 @@ import { RequestCard } from "@/components/messages/RequestCard";
 import { TierBadge } from "@/components/trust/TierBadge";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { ExploreCard } from "@/components/explore/ExploreCard";
+import { NotificationList } from "@/components/notifications/NotificationList";
+import { NotificationsLink } from "@/components/notifications/NotificationsLink";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
@@ -293,6 +295,20 @@ export default function StylePage() {
           <PushCard publicKey="demo" preview="failed" />
           <PushCard publicKey="demo" preview="homescreen" />
           <PushCard publicKey="demo" preview="blocked" />
+        </div>
+        {/* The bell on Home: no unread, 3, then capped. */}
+        <div className="flex items-center gap-4">
+          <NotificationsLink count={0} />
+          <NotificationsLink count={3} />
+          <NotificationsLink count={14} />
+        </div>
+        <div className="max-w-md space-y-3">
+          <NotificationList items={[
+            { id: "n1", text: "Kojo and 3 others liked Engineering maths textbook, 3rd ed.", href: "#", time: "5m", unread: true, actorName: "Kojo Asante", avatarUrl: SAMPLE_PHOTO },
+            { id: "n2", text: "Efua (@efua) added you. Add them back to chat.", href: "#", time: "2h", unread: true, actorName: "Efua Mensah" },
+            { id: "n3", text: "You're a confirmed seller. You can post now.", href: "#", time: "1d", unread: false, actorName: null },
+          ]} />
+          <NotificationList items={[]} />
         </div>
       </Block>
 
