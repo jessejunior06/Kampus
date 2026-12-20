@@ -7,7 +7,7 @@ import { ReportSheet } from "@/components/safety/ReportSheet";
 import { MessageBubble } from "@/components/messages/MessageBubble";
 import type { MessageView } from "@/lib/messages/views";
 
-const FEEDS = ["Fresh", "Popular", "Near me"] as const;
+const FEEDS = ["Fresh", "Friends", "Popular", "Near me"] as const;
 
 const CHAT_SAMPLES: MessageView[] = [
   { id: "s1", body: "Is the lamp still available?", mine: false, time: "14:02", createdAt: "", photo: null, replyTo: null },

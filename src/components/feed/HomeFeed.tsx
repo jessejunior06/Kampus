@@ -20,7 +20,15 @@ function PullHint({ pull, refreshing }: { pull: number; refreshing: boolean }) {
   );
 }
 
-function EmptyState() {
+function EmptyState({ mode }: { mode: FeedMode }) {
+  if (mode === "friends") {
+    return (
+      <p className="py-10 text-center text-ink-soft">
+        No posts from people you&apos;ve added yet.{" "}
+        <Link href="/add" className="text-indigo underline">Find people to add →</Link>
+      </p>
+    );
+  }
   return (
     <p className="py-10 text-center text-ink-soft">
       No posts yet.{" "}
@@ -56,7 +64,7 @@ export function HomeFeed({ initial, children }: { initial: FeedPageData; childre
       <div className="space-y-4">
         {feed.cards.map((post) => <PostCard key={post.id} post={post} />)}
       </div>
-      {showEmpty && <EmptyState />}
+      {showEmpty && <EmptyState mode={feed.mode} />}
       {feed.loading && !refreshing && <p className="py-4 text-center text-sm text-ink-soft">Loading</p>}
       {feed.error && (
         <div role="alert" className="space-y-2 py-4 text-center text-sm">

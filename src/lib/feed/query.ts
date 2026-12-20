@@ -1,8 +1,8 @@
 /** §9 home feed modes, in SegmentedControl order. */
-export const FEED_MODES = ["fresh", "popular", "near"] as const;
+export const FEED_MODES = ["fresh", "friends", "popular", "near"] as const;
 export type FeedMode = (typeof FEED_MODES)[number];
 
-export const MODE_LABELS: Record<FeedMode, string> = { fresh: "Fresh", popular: "Popular", near: "Near me" };
+export const MODE_LABELS: Record<FeedMode, string> = { fresh: "Fresh", friends: "Friends", popular: "Popular", near: "Near me" };
 
 /** §9: 20 per page. */
 export const PAGE_SIZE = 20;

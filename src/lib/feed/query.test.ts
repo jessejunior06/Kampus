@@ -11,6 +11,7 @@ describe("parseFeedQuery", () => {
   test("reads mode and offset", () => {
     expect(parse("mode=popular&offset=40")).toEqual({ mode: "popular", offset: 40 });
     expect(parse("mode=near")).toEqual({ mode: "near", offset: 0 });
+    expect(parse("mode=friends&offset=20")).toEqual({ mode: "friends", offset: 20 });
   });
 
   test.each(["mode=all", "offset=-1", "offset=abc", "offset=1.5", "offset=100001"])("rejects %s", (qs) => {

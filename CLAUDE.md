@@ -757,7 +757,8 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 
 ### `/` — Home feed (authenticated)
 - Header: wordmark `Kampus .` (Bricolage, black, orange dot), bell (notifications, accent badge with the unread count, max "9+") and heart icon (saves) on right
-- SegmentedControl: Fresh | Popular | Near me — Fresh = newest, Popular = most liked last 7 days, Near me = same campus
+- SegmentedControl: Fresh | Friends | Popular | Near me — Fresh = newest, Friends = people you've added, newest first (migration 26, decided by the user 2026-12-20; someone adding you doesn't put their posts here), Popular = most liked last 7 days, Near me = same campus
+- Friends empty state: "No posts from people you've added yet. Find people to add →" with link to `/add`
 - SearchBar (navigates to `/explore?q=`)
 - Info line (only if user has an active handover): ★ At a handover? Scan the buyer's code to confirm.
 - SectionHeader "New on campus" / "posted in the last 3 days"
