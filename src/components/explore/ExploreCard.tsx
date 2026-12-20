@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Images } from "lucide-react";
 import type { PostCardData } from "@/components/feed/PostCard";
+import { SaleChip } from "@/components/posts/SaleChip";
 import { PriceTag } from "@/components/ui/PriceTag";
 
 /** §9 /explore compact card: thumbnail, title, price, seller. The whole card opens the post. */
@@ -9,20 +10,21 @@ export function ExploreCard({ post }: { post: PostCardData }) {
   const photoCount = post.photos?.length ?? 0;
   return (
     <Link href={`/posts/${post.id}`} className="block space-y-2 rounded border border-ink/10 p-2 hover:bg-ink/[0.03]">
-      {post.imageUrl ? (
-        <span className="relative block">
-          {/* eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10 */}
+      <span className="relative block">
+        {post.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10
           <img src={post.imageUrl} alt="" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />
-          {photoCount > 1 && (
-            <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-pill bg-ink/70 px-1.5 py-0.5 font-mono text-[11px] text-paper">
-              <Images aria-hidden strokeWidth={2.4} className="h-3 w-3" />
-              {photoCount}<span className="sr-only"> photos</span>
-            </span>
-          )}
-        </span>
-      ) : (
-        <span className="block aspect-square w-full rounded-sm bg-ink/[0.05]" />
-      )}
+        ) : (
+          <span className="block aspect-square w-full rounded-sm bg-ink/[0.05]" />
+        )}
+        {post.saleState && <SaleChip state={post.saleState} className="absolute left-1.5 top-1.5" />}
+        {photoCount > 1 && (
+          <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-pill bg-ink/70 px-1.5 py-0.5 font-mono text-[11px] text-paper">
+            <Images aria-hidden strokeWidth={2.4} className="h-3 w-3" />
+            {photoCount}<span className="sr-only"> photos</span>
+          </span>
+        )}
+      </span>
       <p className="line-clamp-2 text-sm font-medium leading-snug">{post.title}</p>
       {post.priceGhs === null
         ? <p className="text-xs text-ink-soft">Ask for price</p>

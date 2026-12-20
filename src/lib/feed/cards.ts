@@ -1,5 +1,6 @@
 import type { PostCardData } from "@/components/feed/PostCard";
 import { avatarUrl } from "@/lib/profile/avatar";
+import { toSaleState } from "@/lib/posts/sale";
 
 /** The bucket whose photos are public. Anything else (pending-review) never gets a URL. */
 const PUBLIC_BUCKET = "post-media";
@@ -21,6 +22,8 @@ export type FeedRow = {
   media: unknown;
   campus: { name: string } | null;
   author_id: string;
+  /** Migration 24. */
+  sale_state?: string | null;
   author: { display_name: string; avatar_path?: string | null } | null;
 };
 
@@ -97,6 +100,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       liked: liked.has(id),
       saved: saved.has(id),
       mine: row.author_id === viewerId,
+      saleState: toSaleState(row.sale_state),
     }];
   });
 }

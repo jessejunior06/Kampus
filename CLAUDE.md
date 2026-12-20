@@ -400,6 +400,18 @@ create table connections (
 - `add_person(p_user)` returns `{status: 'added' | 'friends', conversation_id}`; `connection_state(p_user)` and `added_me(p_limit)` are SECURITY INVOKER. No insert policy on `connections`: adds go through `add_person`.
 - Removing an add is silent; any chat stays. "Download my data" includes the people you added, not who added you.
 
+### Additions — Sold / Reserved and editing posts (migration 24, decided by the user 2026-12-20)
+
+```sql
+alter table posts
+  add column sale_state text not null default 'available'
+    check (sale_state in ('available','reserved','sold')),
+  add column edited_at timestamptz;   -- set by the database, never the client
+```
+
+- `sale_state` is the seller's own label; `status` stays moderation-only. Sold posts leave Home and Explore and take no new message requests, but still open by link, on the seller's profile and in saved lists, with a "Sold" stamp. Reserved posts stay everywhere with a "Reserved" chip.
+- Authors edit title, price, category, campus and description (`PATCH /api/posts/[id]`, same rules as `/create`, 20 edits a day). Photos can't change (delete and post again); `guard_post_fields` also blocks changing `media` and `created_at`. Edited posts show "Edited" next to the time.
+
 ---
 
 ## 6. RLS policies — copy exactly
@@ -770,6 +782,10 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Body (max 500 chars, counter)
 - Post button (primary, full-width)
 - Shows "Posts remaining today: N" from a server check
+
+### `/posts/[id]` and `/posts/[id]/edit` (migration 24)
+- Your own post: For sale | Reserved | Sold control and an "Edit post" link. Sold hides "Message seller" everywhere
+- `/posts/[id]/edit`: the `/create` fields without photos. Anyone but the author gets a 404
 
 ### `/verify` (Tier 0 → Tier 1)
 - Explain: "Upload a student ID or enrollment letter. We'll review it, then delete the file within 24 hours. We never share it."

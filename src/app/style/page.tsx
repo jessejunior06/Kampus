@@ -10,6 +10,8 @@ import { RequestCard } from "@/components/messages/RequestCard";
 import { TierBadge } from "@/components/trust/TierBadge";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { ExploreCard } from "@/components/explore/ExploreCard";
+import { SaleChip } from "@/components/posts/SaleChip";
+import { SaleControl } from "@/components/posts/SaleControl";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ExploreTabs } from "@/components/explore/ExploreTabs";
 import { PeopleResults } from "@/components/explore/PeopleResults";
@@ -136,6 +138,7 @@ export default function StylePage() {
           <span className="rounded-sm bg-accent px-3 py-1 text-sm text-paper">Thrift</span>
           <span className="rounded-sm border border-ink/10 px-3 py-1 text-sm">Food</span>
           <TierBadge tier={0} /><TierBadge tier={1} /><TierBadge tier={2} handovers={12} />
+          <SaleChip state="reserved" /><SaleChip state="sold" />
           <a href="#" className="text-sm text-indigo underline">Indigo is for links</a>
         </div>
       </Block>
@@ -176,7 +179,12 @@ export default function StylePage() {
             campuses={[{ id: SAMPLE_ID, name: "KNUST" }]} />
           <ul className="grid max-w-md grid-cols-2 gap-3">
             {SAMPLE_POSTS.slice(0, 2).map((p) => <li key={p.id}><ExploreCard post={p} /></li>)}
+            {/* Profiles and saved lists still show these; Home and Explore leave sold posts out. */}
+            <li><ExploreCard post={{ ...SAMPLE_POSTS[0], id: "sample-reserved", saleState: "reserved" }} /></li>
+            <li><ExploreCard post={{ ...SAMPLE_POSTS[1], id: "sample-sold", saleState: "sold" }} /></li>
           </ul>
+          {/* On your own post, not live: tap to see what the seller is told. */}
+          <SaleControl live={false} postId={SAMPLE_ID} initial="available" />
         </div>
       </Block>
 

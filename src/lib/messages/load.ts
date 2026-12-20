@@ -49,7 +49,7 @@ export async function loadInbox(
 }
 
 type TargetRow = {
-  id: string; title: string; price_ghs: number | string | null; media: unknown; author_id: string;
+  id: string; title: string; price_ghs: number | string | null; media: unknown; author_id: string; sale_state: string;
   author: { display_name: string; avatar_path: string | null; created_at: string; campus: { name: string } | null } | null;
 };
 
@@ -57,6 +57,8 @@ export type RequestTarget = {
   post: { id: string; title: string; priceGhs: number | null; imageUrl?: string };
   seller: { name: string; avatarUrl?: string; campus: string; memberSince: string };
   mine: boolean;
+  /** Sold posts take no new requests (migration 24). */
+  sold: boolean;
   /** What already happened between this buyer and seller about this post. */
   existing: { status: string; conversationId: string | null } | null;
 };
@@ -66,7 +68,7 @@ export async function loadRequestTarget(
   supabase: SupabaseClient, userId: string, postId: string,
 ): Promise<RequestTarget | null> {
   const { data: post, error } = await supabase.from("posts")
-    .select("id, title, price_ghs, media, author_id, author:profiles!author_id(display_name, avatar_path, created_at, campus:campuses!campus_id(name))")
+    .select("id, title, price_ghs, media, author_id, sale_state, author:profiles!author_id(display_name, avatar_path, created_at, campus:campuses!campus_id(name))")
     .eq("id", postId).eq("status", "published").maybeSingle<TargetRow>();
   check(error, "request target");
   if (!post) return null;
@@ -87,6 +89,7 @@ export async function loadRequestTarget(
       memberSince: post.author ? memberSince(post.author.created_at) : "",
     },
     mine: post.author_id === userId,
+    sold: post.sale_state === "sold",
     existing: request
       ? { status: request.status, conversationId: request.status === "accepted" ? await findChat(supabase, postId, post.author_id) : null }
       : null,

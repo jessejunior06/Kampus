@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { SaleChip } from "@/components/posts/SaleChip";
 import { PriceTag } from "@/components/ui/PriceTag";
+import type { SaleState } from "@/lib/posts/sale";
 import { LikeButton, SaveButton } from "./EngageButtons";
 import { PhotoCarousel } from "./PhotoCarousel";
 
@@ -26,6 +28,8 @@ export type PostCardData = {
   saved: boolean;
   /** The viewer's own post: no "Message seller". */
   mine?: boolean;
+  /** Migration 24. Sold posts have no "Message seller". */
+  saleState?: SaleState;
 };
 
 const AVATAR_SIZES = { md: "h-9 w-9 text-sm", lg: "h-16 w-16 text-2xl" } as const;
@@ -67,18 +71,21 @@ export function PostCard({ post, live = true }: { post: PostCardData; live?: boo
           <Link href={href} className="hover:underline">{post.title}</Link>
         </h3>
         <div className="flex items-center justify-between">
-          {post.priceGhs === null ? <span className="text-sm text-ink-soft">Ask for price</span> : <PriceTag price={post.priceGhs} size="sm" />}
+          <span className="flex items-center gap-2">
+            {post.priceGhs === null ? <span className="text-sm text-ink-soft">Ask for price</span> : <PriceTag price={post.priceGhs} size="sm" />}
+            {post.saleState && <SaleChip state={post.saleState} />}
+          </span>
           <span className="font-mono text-xs text-ink-soft">{post.postedAgo}</span>
         </div>
       </div>
       <footer className="flex items-center gap-2 border-t border-ink/10 p-3">
         <LikeButton postId={post.id} liked={post.liked} likes={post.likes} live={live} onError={setError} />
-        {!post.mine && (
+        {!post.mine && post.saleState !== "sold" && (
           <a href={`/chats/new?post=${post.id}`} className="ml-auto inline-flex h-8 items-center rounded-pill bg-ink px-4 text-sm text-paper hover:bg-ink/90">
             Message seller
           </a>
         )}
-        <span className={post.mine ? "ml-auto" : undefined}>
+        <span className={post.mine || post.saleState === "sold" ? "ml-auto" : undefined}>
           <SaveButton postId={post.id} saved={post.saved} live={live} onError={setError} />
         </span>
       </footer>

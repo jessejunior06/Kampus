@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server";
+import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
+import { parsePostFields } from "@/lib/posts/input";
+import { allow } from "@/lib/rate-limit";
+import { createUserClient } from "@/lib/supabase/server";
+
+const GENERIC_ERROR = "Couldn't save that. Check your connection and try again.";
+const LIMIT_ERROR = "You've edited a lot today. Try again tomorrow.";
+const NOT_YOURS = "You can only edit your own posts.";
+
+type Body = Record<string, unknown>;
+const text = (body: Body, key: string) => (typeof body[key] === "string" ? (body[key] as string) : undefined);
+
+/** Edits a post's text, price, category and campus (migration 24). Photos can't change here. */
+export async function PATCH(req: Request, ctx: IdContext) {
+  const guarded = await guardActiveUser(req, ctx);
+  if (!guarded.ok) return guarded.res;
+
+  const body = (await req.json().catch(() => null)) as Body | null;
+  if (!body || typeof body !== "object") return fail("Invalid request.", 400);
+  // SECURITY: input validation — the same rules as a new post (§9 /create)
+  const parsed = parsePostFields({
+    title: text(body, "title"), body: text(body, "body"), price: text(body, "price"),
+    category: text(body, "category"), campusId: text(body, "campusId"),
+  });
+  if (!parsed.ok) return fail(parsed.error, 400);
+  if (!(await allow("postEdit", [guarded.userId]))) return fail(LIMIT_ERROR, 429);
+
+  const { title, body: description, priceGhs, category, campusId } = parsed.data;
+  // SECURITY: ownership — filtered on the session's user id; posts_update_own RLS and
+  // guard_post_fields check again (photos and dates stay as they were)
+  const { data, error } = await (await createUserClient()).from("posts")
+    .update({ title, body: description, price_ghs: priceGhs, category, campus_id: campusId, updated_at: new Date().toISOString() })
+    .eq("id", guarded.id).eq("author_id", guarded.userId)
+    .select("id").maybeSingle();
+  if (error) {
+    console.error("post edit failed", { code: error.code });
+    return fail(GENERIC_ERROR, 500);
+  }
+  if (!data) return fail(NOT_YOURS, 404);
+  return NextResponse.json({ ok: true });
+}

@@ -6,6 +6,8 @@ import { Avatar } from "@/components/feed/PostCard";
 import { PhotoCarousel } from "@/components/feed/PhotoCarousel";
 import { Comments } from "@/components/posts/Comments";
 import { PostActions } from "@/components/posts/PostActions";
+import { SaleChip } from "@/components/posts/SaleChip";
+import { SaleControl } from "@/components/posts/SaleControl";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -40,7 +42,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </p>
           <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
         </div>
-        <span className="ml-auto font-mono text-xs text-ink-soft">{post.postedAgo}</span>
+        <span className="ml-auto shrink-0 font-mono text-xs text-ink-soft">{post.postedAgo}{post.edited && " · Edited"}</span>
         {!post.mine && (
           <SafetyMenu report={{ targetType: "post", targetId: post.id }}
             block={{ userId: post.authorId, name: post.sellerName, after: "/" }} />
@@ -49,10 +51,22 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <PhotoCarousel urls={post.photos} title={post.title} framed />
       <div className="space-y-3">
         <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight">{post.title}</h1>
-        {post.priceGhs === null ? <p className="text-sm text-ink-soft">Ask for price</p> : <PriceTag price={post.priceGhs} />}
+        <div className="flex flex-wrap items-center gap-2">
+          {post.priceGhs === null ? <p className="text-sm text-ink-soft">Ask for price</p> : <PriceTag price={post.priceGhs} />}
+          <SaleChip state={post.saleState} />
+        </div>
         {post.body && <p className="whitespace-pre-line break-words text-ink">{post.body}</p>}
       </div>
-      <PostActions postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} mine={post.mine} />
+      {post.mine && (
+        <section aria-label="Manage your post" className="space-y-3 rounded border border-ink/10 p-4">
+          <SaleControl postId={post.id} initial={post.saleState} />
+          <Link href={`/posts/${post.id}/edit`} className="inline-flex h-9 items-center rounded-pill border border-ink/20 px-4 text-sm font-medium hover:bg-ink/[0.06]">
+            Edit post
+          </Link>
+        </section>
+      )}
+      <PostActions postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} mine={post.mine}
+        sold={post.saleState === "sold"} />
       <SectionHeader title="Comments" sub={comments.length === 1 ? "1 comment" : `${comments.length} comments`} />
       <Comments postId={post.id} initial={comments} />
     </main>
