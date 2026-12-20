@@ -21,6 +21,7 @@ import { formatCode, receiptTime } from "@/lib/handover/input";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SocialLinksEditor } from "@/components/profile/SocialLinksEditor";
+import { AvatarEditor } from "@/components/profile/AvatarEditor";
 import { BioEditor } from "@/components/profile/BioEditor";
 import { UsernameForm } from "@/components/profile/UsernameForm";
 import { AddPeopleList } from "@/components/people/AddPeopleList";
@@ -58,6 +59,11 @@ const SAMPLE_POSTS: PostCardData[] = [
     imageUrl: SAMPLE_PHOTOS[0], photos: SAMPLE_PHOTOS },
   { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
 ];
+
+/** A stand-in profile photo (inline SVG: /style loads nothing from storage). */
+const SAMPLE_PHOTO =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F2C6B5"/><circle cx="32" cy="26" r="11" fill="#57534E"/><path d="M12 60c2-12 10-18 20-18s18 6 20 18z" fill="#57534E"/></svg>');
 
 const SAMPLE_PROFILE: ProfileView = {
   id: SAMPLE_ID, name: "Ama Owusu", username: "ama.owusu", campus: "KNUST", memberSince: "Sep 2026",
@@ -202,7 +208,7 @@ export default function StylePage() {
             { id: "00000000-0000-4000-8000-000000000004", username: "efua", displayName: "Efua Mensah", detail: "UCC" },
           ]} />
           <AddPeopleList live={false} title="People you may know" actionLabel="Add" people={[
-            { id: "00000000-0000-4000-8000-000000000005", username: "yaw.d", displayName: "Yaw Darko", detail: "4 mutual friends" },
+            { id: "00000000-0000-4000-8000-000000000005", username: "yaw.d", displayName: "Yaw Darko", detail: "4 mutual friends", avatarUrl: SAMPLE_PHOTO },
             { id: "00000000-0000-4000-8000-000000000006", username: "abena", displayName: "Abena Ofori", detail: "KNUST" },
           ]} />
         </div>
@@ -221,7 +227,10 @@ export default function StylePage() {
       <Block title="Profile">
         <div className="max-w-md space-y-6">
           <ProfileHeader profile={SAMPLE_PROFILE} />
-          <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", username: "kofi.prints", tier: 2, handovers: 12, bio: null }} />
+          <ProfileHeader profile={{ ...SAMPLE_PROFILE, name: "Kofi", username: "kofi.prints", tier: 2, handovers: 12, bio: null, avatarUrl: SAMPLE_PHOTO }} />
+          {/* Own profile photo, not live: no photo yet, then with one. */}
+          <AvatarEditor live={false} />
+          <AvatarEditor live={false} avatarUrl={SAMPLE_PHOTO} />
           {/* Own profile bio, not live. Empty, then with text (tap Edit to see the form). */}
           <BioEditor live={false} initial={null} />
           <BioEditor live={false} initial={SAMPLE_PROFILE.bio} />

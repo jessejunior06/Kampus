@@ -34,7 +34,7 @@ export function removeQuestion(kind: ConnectionKind, name: string): string {
 }
 
 /** One row in a list on Add friends. `detail` follows the @username: a campus or a reason. */
-export type ListPerson = { id: string; username: string | null; displayName: string; detail: string | null };
+export type ListPerson = { id: string; username: string | null; displayName: string; detail: string | null; avatarUrl?: string };
 
 /** Why someone is suggested: 3+ mutual friends says so, otherwise their campus. */
 export function suggestionDetail(mutuals: number, campus: string | null): string | null {

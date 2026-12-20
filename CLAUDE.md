@@ -806,6 +806,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 
 ### `/profile`
 - Own profile: avatar, name, `@username`, campus, bio, tier badge
+- Profile photo: Add / Change / Remove photo (migration 23, decided by the user 2026-12-20). Re-encoded to 512px in the browser, then the §10 pipeline (magic bytes, EXIF strip, nudity scan) in `/api/profile/avatar`. If the scan errors, the photo is refused, never shown. Stored in the public `avatars` bucket; only server code sets `avatar_path` (people can only remove theirs). 10 changes a day. Shown wherever a person appears, letter fallback otherwise
 - Saved posts section (grid)
 - Social links section: 5 rows (WhatsApp, Instagram, Snapchat, TikTok, X), each with URL input + visibility selector (Nobody / After request / Everyone), default Nobody
 - Settings link

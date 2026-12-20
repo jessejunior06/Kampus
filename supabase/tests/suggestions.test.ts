@@ -86,7 +86,7 @@ describe("suggest_people", () => {
     const me = await person(knust);
     await person(knust);
     const [row] = await asUser<Record<string, unknown>>(db, me, "select * from suggest_people(5)");
-    expect(Object.keys(row).sort()).toEqual(["campus_name", "display_name", "id", "mutuals", "username"]);
+    expect(Object.keys(row).sort()).toEqual(["avatar_path", "campus_name", "display_name", "id", "mutuals", "username"]);
   });
 
   test("logged-out visitors can't call it", async () => {

@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_CONNECTION, suggestionDetail, type Connection, type ListPerson } from "./connection";
+import { serverEnv } from "@/lib/env";
+import { avatarUrl } from "@/lib/profile/avatar";
 
 // Both take the signed-in user's client: the RPCs are SECURITY INVOKER, so RLS applies (§6).
 
@@ -15,7 +17,7 @@ export async function loadConnection(supabase: SupabaseClient, otherId: string):
   return { iAdded: row.i_added, theyAdded: row.they_added, conversationId: row.conversation_id };
 }
 
-type PersonRow = { id: string; username: string | null; display_name: string; campus_name: string | null };
+type PersonRow = { id: string; username: string | null; display_name: string; campus_name: string | null; avatar_path: string | null };
 
 /** People who added the viewer and haven't been added back (added_me, migration 21). */
 export async function loadAddedYou(supabase: SupabaseClient, limit = 50): Promise<ListPerson[]> {
@@ -23,6 +25,7 @@ export async function loadAddedYou(supabase: SupabaseClient, limit = 50): Promis
   if (error) throw new Error(`added_me failed: ${error.message}`);
   return ((data ?? []) as PersonRow[]).map((r) => ({
     id: r.id, username: r.username, displayName: r.display_name, detail: r.campus_name,
+    avatarUrl: avatarUrl(serverEnv.supabaseUrl(), r.avatar_path),
   }));
 }
 
@@ -35,6 +38,7 @@ export async function loadSuggestions(supabase: SupabaseClient): Promise<ListPer
   if (error) throw new Error(`suggest_people failed: ${error.message}`);
   return ((data ?? []) as (PersonRow & { mutuals: number })[]).map((r) => ({
     id: r.id, username: r.username, displayName: r.display_name, detail: suggestionDetail(r.mutuals, r.campus_name),
+    avatarUrl: avatarUrl(serverEnv.supabaseUrl(), r.avatar_path),
   }));
 }
 

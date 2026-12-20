@@ -54,7 +54,7 @@ export function AddPeopleList({ title, actionLabel, people, live = true }: Props
           return (
             <li key={p.id} className="flex items-center gap-3 px-4 py-3">
               <Link href={`/profile/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                <Avatar name={p.displayName} />
+                <Avatar name={p.displayName} src={p.avatarUrl} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{p.displayName}</span>
                   <span className="block truncate text-sm text-ink-soft">

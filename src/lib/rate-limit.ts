@@ -30,6 +30,7 @@ const LIMITS = {
   bio: { tokens: 20, window: "1 d" },
   // Not in §10: username saves per user (the database also allows one change per 30 days).
   username: { tokens: 10, window: "1 d" },
+  avatar: { tokens: 10, window: "1 d" },
   // Not in §10: adding people (CLAUDE.md §5 Part 2); add_person() also caps at 50 a day.
   add: { tokens: 50, window: "1 d" },
   // Not in §10: "Download my data" builds a zip from every table; a few a day is plenty.

@@ -1,4 +1,5 @@
 import type { PostCardData } from "@/components/feed/PostCard";
+import { avatarUrl } from "@/lib/profile/avatar";
 
 /** The bucket whose photos are public. Anything else (pending-review) never gets a URL. */
 const PUBLIC_BUCKET = "post-media";
@@ -20,7 +21,7 @@ export type FeedRow = {
   media: unknown;
   campus: { name: string } | null;
   author_id: string;
-  author: { display_name: string } | null;
+  author: { display_name: string; avatar_path?: string | null } | null;
 };
 
 /** Short, mono-friendly age: now, 5m, 3h, 2d, then "20 Nov". Ghana runs on UTC. */
@@ -87,6 +88,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       category: row.category,
       campus: row.campus?.name ?? "Any campus",
       sellerName: row.author?.display_name ?? "Kampus seller",
+      sellerAvatarUrl: avatarUrl(supabaseUrl, row.author?.avatar_path),
       authorId: row.author_id,
       imageUrl: photos[0],
       photos,

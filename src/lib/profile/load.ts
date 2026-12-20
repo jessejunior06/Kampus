@@ -4,6 +4,8 @@ import type { PostCardData } from "@/components/feed/PostCard";
 import type { FeedOrder } from "@/lib/feed/cards";
 import { loadCards } from "@/lib/feed/load";
 import { memberSince } from "@/lib/messages/input";
+import { serverEnv } from "@/lib/env";
+import { avatarUrl } from "@/lib/profile/avatar";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLATFORMS, type Platform, type Visibility } from "./socials";
 
@@ -17,6 +19,8 @@ export type ProfileView = {
   name: string;
   /** Null for accounts made before usernames that haven't picked one yet. */
   username: string | null;
+  /** Profile photo (migration 23). */
+  avatarUrl?: string;
   campus: string;
   memberSince: string;
   bio: string | null;
@@ -28,7 +32,7 @@ export type ProfileView = {
 export type SocialLinkView = { platform: Platform; url: string; visibility: Visibility };
 
 type ProfileRow = {
-  id: string; display_name: string; username: string | null; bio: string | null; tier: number; status: string; created_at: string;
+  id: string; display_name: string; username: string | null; avatar_path: string | null; bio: string | null; tier: number; status: string; created_at: string;
   campus: { name: string } | null;
 };
 
@@ -51,7 +55,7 @@ async function countHandovers(userId: string): Promise<number> {
 /** A profile, or null if it doesn't exist or the account isn't active. */
 export async function loadProfile(supabase: SupabaseClient, userId: string): Promise<ProfileView | null> {
   const { data, error } = await supabase.from("profiles")
-    .select("id, display_name, username, bio, tier, status, created_at, campus:campuses!campus_id(name)")
+    .select("id, display_name, username, avatar_path, bio, tier, status, created_at, campus:campuses!campus_id(name)")
     .eq("id", userId).maybeSingle<ProfileRow>();
   check(error, "profile");
   if (!data || data.status !== "active") return null;
@@ -63,6 +67,7 @@ export async function loadProfile(supabase: SupabaseClient, userId: string): Pro
     id: data.id,
     name: data.display_name,
     username: data.username,
+    avatarUrl: avatarUrl(serverEnv.supabaseUrl(), data.avatar_path),
     campus: data.campus?.name ?? "No campus set",
     memberSince: memberSince(data.created_at),
     bio: data.bio?.trim() || null,

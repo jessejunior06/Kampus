@@ -4,6 +4,8 @@ import type { FeedOrder } from "@/lib/feed/cards";
 import { loadCards, type FeedPage } from "@/lib/feed/load";
 import { PEOPLE_LIMIT } from "./people";
 import { EXPLORE_PAGE_SIZE, type ExploreQuery } from "./query";
+import { serverEnv } from "@/lib/env";
+import { avatarUrl } from "@/lib/profile/avatar";
 
 export type Campus = { id: string; name: string };
 
@@ -34,8 +36,9 @@ export async function loadCampuses(supabase: SupabaseClient): Promise<Campus[]> 
 
 export type PersonResult = {
   id: string; username: string | null; displayName: string; campus: string | null; /** Seller confirmed (Tier 1+). */ confirmed: boolean;
+  avatarUrl?: string;
 };
-type PersonRow = { id: string; username: string | null; display_name: string; tier: number; campus_name: string | null };
+type PersonRow = { id: string; username: string | null; display_name: string; tier: number; campus_name: string | null; avatar_path: string | null };
 
 /**
  * People matching a search (migration 20). `supabase` must be the signed-in user's client:
@@ -47,5 +50,6 @@ export async function loadPeople(supabase: SupabaseClient, q: string): Promise<P
   if (error) throw new Error(`search_people failed: ${error.message}`);
   return ((data ?? []) as PersonRow[]).map((r) => ({
     id: r.id, username: r.username, displayName: r.display_name, campus: r.campus_name, confirmed: r.tier >= 1,
+    avatarUrl: avatarUrl(serverEnv.supabaseUrl(), r.avatar_path),
   }));
 }

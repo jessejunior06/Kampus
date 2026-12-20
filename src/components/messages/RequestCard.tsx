@@ -1,7 +1,9 @@
+import { Avatar } from "@/components/feed/PostCard";
 import { Button } from "@/components/ui/Button";
 
 export type RequestCardData = {
   name: string;
+  avatarUrl?: string;
   username?: string | null;
   campus: string;
   memberSince: string;
@@ -21,9 +23,7 @@ export function RequestCard({ request, onAccept, onDecline, busy = false }: Prop
   return (
     <div className="space-y-3 rounded border border-ink/10 p-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/[0.08] font-medium">
-          {request.name.charAt(0).toUpperCase()}
-        </span>
+        <Avatar name={request.name} src={request.avatarUrl} />
         <div>
           <p className="font-medium">
             {request.name}

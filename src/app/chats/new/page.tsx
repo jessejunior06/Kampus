@@ -42,7 +42,7 @@ export default async function NewRequestPage({ searchParams }: Props) {
         <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
       </Link>
       <header className="flex items-center gap-3">
-        <Avatar name={seller.name} />
+        <Avatar name={seller.name} src={seller.avatarUrl} />
         <div>
           <h1 className="font-display text-[24px] font-extrabold leading-tight tracking-tight">{seller.name}</h1>
           <p className="text-sm text-ink-soft">{seller.campus} · member since {seller.memberSince}</p>

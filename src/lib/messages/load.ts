@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
+import { avatarUrl } from "@/lib/profile/avatar";
 import { coverUrl, toPrice } from "@/lib/feed/cards";
 import { chatsBadge, cooldownMessage, memberSince } from "./input";
 import {
@@ -11,7 +12,7 @@ import {
 // Every loader takes the signed-in user's client: RLS decides what they see (§6, migration 8).
 
 const REQUEST_COLUMNS =
-  "id, context_label, from:profiles!from_user_id(display_name, username, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
+  "id, context_label, from:profiles!from_user_id(display_name, username, avatar_path, created_at, campus:campuses!campus_id(name)), post:posts!post_id(title)";
 /** Most recent messages shown when a chat opens. Older ones aren't loaded. */
 const MESSAGE_LIMIT = 100;
 const REQUEST_LIMIT = 50;
@@ -40,20 +41,21 @@ export async function loadInbox(
   ]);
   check(requests.error ?? chats.error, "inbox");
   const now = new Date();
+  const url = serverEnv.supabaseUrl();
   return {
-    requests: (requests.data ?? []).map(toRequestView),
-    chats: ((chats.data ?? []) as ChatRow[]).map((row) => toChatView(row, userId, now)),
+    requests: (requests.data ?? []).map((row) => ({ ...toRequestView(row), avatarUrl: avatarUrl(url, row.from?.avatar_path) })),
+    chats: ((chats.data ?? []) as ChatRow[]).map((row) => ({ ...toChatView(row, userId, now), avatarUrl: avatarUrl(url, row.other_avatar) })),
   };
 }
 
 type TargetRow = {
   id: string; title: string; price_ghs: number | string | null; media: unknown; author_id: string;
-  author: { display_name: string; created_at: string; campus: { name: string } | null } | null;
+  author: { display_name: string; avatar_path: string | null; created_at: string; campus: { name: string } | null } | null;
 };
 
 export type RequestTarget = {
   post: { id: string; title: string; priceGhs: number | null; imageUrl?: string };
-  seller: { name: string; campus: string; memberSince: string };
+  seller: { name: string; avatarUrl?: string; campus: string; memberSince: string };
   mine: boolean;
   /** What already happened between this buyer and seller about this post. */
   existing: { status: string; conversationId: string | null } | null;
@@ -64,7 +66,7 @@ export async function loadRequestTarget(
   supabase: SupabaseClient, userId: string, postId: string,
 ): Promise<RequestTarget | null> {
   const { data: post, error } = await supabase.from("posts")
-    .select("id, title, price_ghs, media, author_id, author:profiles!author_id(display_name, created_at, campus:campuses!campus_id(name))")
+    .select("id, title, price_ghs, media, author_id, author:profiles!author_id(display_name, avatar_path, created_at, campus:campuses!campus_id(name))")
     .eq("id", postId).eq("status", "published").maybeSingle<TargetRow>();
   check(error, "request target");
   if (!post) return null;
@@ -80,6 +82,7 @@ export async function loadRequestTarget(
     },
     seller: {
       name: post.author?.display_name ?? "Kampus seller",
+      avatarUrl: avatarUrl(serverEnv.supabaseUrl(), post.author?.avatar_path),
       campus: post.author?.campus?.name ?? "Any campus",
       memberSince: post.author ? memberSince(post.author.created_at) : "",
     },
@@ -105,6 +108,7 @@ export type ChatHeader = {
   otherId: string | null;
   otherName: string;
   otherUsername: string | null;
+  otherAvatarUrl?: string;
   post: { id: string; title: string; priceGhs: number | null; /** The viewer wrote it: they scan handover codes. */ mine: boolean } | null;
 };
 
@@ -124,9 +128,9 @@ export async function loadConversation(
   if (!conv) return null;
 
   const [other, messages] = await Promise.all([
-    supabase.from("conversation_members").select("user_id, profile:profiles!user_id(display_name, username)")
+    supabase.from("conversation_members").select("user_id, profile:profiles!user_id(display_name, username, avatar_path)")
       .eq("conversation_id", conversationId).neq("user_id", userId)
-      .maybeSingle<{ user_id: string; profile: { display_name: string; username: string | null } | null }>(),
+      .maybeSingle<{ user_id: string; profile: { display_name: string; username: string | null; avatar_path: string | null } | null }>(),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", conversationId)
       .order("created_at", { ascending: false }).limit(MESSAGE_LIMIT).returns<MessageRow[]>(),
   ]);
@@ -139,6 +143,7 @@ export async function loadConversation(
       otherId: other.data?.user_id ?? null,
       otherName: other.data?.profile?.display_name ?? "Kampus student",
       otherUsername: other.data?.profile?.username ?? null,
+      otherAvatarUrl: avatarUrl(serverEnv.supabaseUrl(), other.data?.profile?.avatar_path),
       post: conv.post
         ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs), mine: conv.post.author_id === userId }
         : null,

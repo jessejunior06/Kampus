@@ -49,7 +49,7 @@ export function toMessageView(row: MessageRow, viewerId: string, now: Date): Mes
 export type RequestRow = {
   id: string;
   context_label: string | null;
-  from: { display_name: string; username: string | null; created_at: string; campus: { name: string } | null } | null;
+  from: { display_name: string; username: string | null; avatar_path?: string | null; created_at: string; campus: { name: string } | null } | null;
   post: { title: string } | null;
 };
 export type RequestView = RequestCardData & { id: string };
@@ -73,11 +73,16 @@ export type ChatRow = {
   other_id: string | null;
   other_name: string | null;
   post_title: string | null;
+  /** Migration 23. */
+  other_avatar?: string | null;
   last_body: string | null;
   last_sender: string | null;
   unread: number;
 };
-export type ChatView = { id: string; name: string; about: string | null; snippet: string; time: string; unread: string | null };
+export type ChatView = {
+  id: string; name: string; about: string | null; snippet: string; time: string; unread: string | null;
+  /** Set by the loader, which knows the storage URL. */ avatarUrl?: string;
+};
 
 export function toChatView(row: ChatRow, viewerId: string, now: Date): ChatView {
   // A message with no text is a photo (migration 19).

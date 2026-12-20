@@ -10,7 +10,7 @@ export function ProfileHeader({ profile, actions }: Props) {
   return (
     <header className="space-y-3">
       <div className="flex items-start gap-4">
-        <Avatar name={profile.name} size="lg" />
+        <Avatar name={profile.name} src={profile.avatarUrl} size="lg" />
         <div className="min-w-0 flex-1 space-y-1">
           <h1 className="break-words font-display text-[28px] font-extrabold leading-tight tracking-tight">
             {profile.name}

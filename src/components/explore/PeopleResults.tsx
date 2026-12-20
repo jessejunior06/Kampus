@@ -13,7 +13,7 @@ export function PeopleResults({ people, q }: { people: PersonResult[]; q: string
         {people.map((p) => (
           <li key={p.id}>
             <Link href={`/profile/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-ink/[0.03]">
-              <Avatar name={p.displayName} />
+              <Avatar name={p.displayName} src={p.avatarUrl} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{p.displayName}</span>
                 <span className="block truncate text-sm text-ink-soft">

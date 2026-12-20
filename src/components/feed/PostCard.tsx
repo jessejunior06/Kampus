@@ -12,6 +12,8 @@ export type PostCardData = {
   category: string;
   campus: string;
   sellerName: string;
+  /** The seller's profile photo (migration 23). */
+  sellerAvatarUrl?: string;
   /** Links the seller's name to their profile. */
   authorId?: string;
   /** The cover photo (the first of `photos`). */
@@ -28,7 +30,13 @@ export type PostCardData = {
 
 const AVATAR_SIZES = { md: "h-9 w-9 text-sm", lg: "h-16 w-16 text-2xl" } as const;
 
-export function Avatar({ name, size = "md" }: { name: string; size?: keyof typeof AVATAR_SIZES }) {
+/** A profile photo, or the first letter of the name when there isn't one. */
+export function Avatar({ name, src, size = "md" }: { name: string; src?: string; size?: keyof typeof AVATAR_SIZES }) {
+  if (src) {
+    // Decorative: the name is always shown next to it.
+    // eslint-disable-next-line @next/next/no-img-element -- Supabase storage URLs, see §10
+    return <img src={src} alt="" loading="lazy" className={`shrink-0 rounded-full border border-ink/10 object-cover ${AVATAR_SIZES[size]}`} />;
+  }
   return (
     <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full bg-ink/[0.08] font-medium ${AVATAR_SIZES[size]}`}>
       {name.charAt(0).toUpperCase()}
@@ -43,7 +51,7 @@ export function PostCard({ post, live = true }: { post: PostCardData; live?: boo
   return (
     <article className="overflow-hidden rounded border border-ink/10">
       <header className="flex items-center gap-3 p-3">
-        <Avatar name={post.sellerName} />
+        <Avatar name={post.sellerName} src={post.sellerAvatarUrl} />
         <div className="min-w-0">
           <p className="truncate font-medium">
             {post.authorId

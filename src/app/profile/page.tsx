@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { TabBarDock } from "@/components/layout/TabBar";
+import { AvatarEditor } from "@/components/profile/AvatarEditor";
 import { BioEditor } from "@/components/profile/BioEditor";
 import { PostGrid } from "@/components/profile/PostGrid";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
@@ -44,6 +45,7 @@ export default async function ProfilePage() {
         <div className="space-y-4">
           {/* The bio is shown and edited by BioEditor here, not by the header. */}
           <ProfileHeader profile={{ ...profile, bio: null }} />
+          <AvatarEditor avatarUrl={profile.avatarUrl} />
           <BioEditor initial={profile.bio} />
         </div>
 

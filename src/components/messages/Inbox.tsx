@@ -16,7 +16,7 @@ function ChatRow({ chat }: { chat: ChatView }) {
   return (
     <li>
       <Link href={`/chats/${chat.id}`} className="flex items-center gap-3 border-b border-ink/10 py-3">
-        <Avatar name={chat.name} />
+        <Avatar name={chat.name} src={chat.avatarUrl} />
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-2">
             <span className="truncate font-medium">{chat.name}</span>
