@@ -52,8 +52,20 @@ export function parsePostFields(raw: Record<string, string | undefined>): Parsed
   return { ok: true, data: { title, body: body || null, priceGhs, category, campusId } };
 }
 
+/** offer = something for sale; wanted = a "Looking for" request (migration 27). */
+export const POST_KINDS = ["offer", "wanted"] as const;
+export type PostKind = (typeof POST_KINDS)[number];
+export const isPostKind = (value: unknown): value is PostKind =>
+  typeof value === "string" && (POST_KINDS as readonly string[]).includes(value);
+
+/** "Looking for" requests: photos are optional, 2 at most. */
+export const WANTED_MAX_IMAGES = 2;
+
 /** Returns an error for too few or too many photos, else null. */
-export function checkImageCount(count: number): string | null {
+export function checkImageCount(count: number, kind: PostKind = "offer"): string | null {
+  if (kind === "wanted") {
+    return count > WANTED_MAX_IMAGES ? `Up to ${WANTED_MAX_IMAGES} photos per request.` : null;
+  }
   if (count < MIN_IMAGES) return "Add at least one photo.";
   if (count > MAX_IMAGES) return `Up to ${MAX_IMAGES} photos per post.`;
   return null;

@@ -30,10 +30,12 @@ export default async function NewRequestPage({ searchParams }: Props) {
   if (!target) notFound();
   if (target.existing?.conversationId) redirect(`/chats/${target.existing.conversationId}`);
 
-  const { post, seller, mine, sold, existing } = target;
+  const { post, seller, mine, sold, wanted, existing } = target;
   let state: ReactNode = <NewRequestForm postId={post.id} disabled={cooldown !== null} />;
   if (mine) state = <p className="text-ink-soft">This is your post. Buyers message you from here.</p>;
-  else if (sold && !existing) state = <p className="text-ink-soft">This has been sold. Search for something similar on Explore.</p>;
+  else if (sold && !existing) {
+    state = <p className="text-ink-soft">{wanted ? "They've already found one." : "This has been sold. Search for something similar on Explore."}</p>;
+  }
   else if (existing?.status === "pending") state = <p className="font-medium">{SENT_COPY}</p>;
   else if (existing) state = <p className="text-ink-soft">{seller.name} didn&apos;t accept this request.</p>;
 

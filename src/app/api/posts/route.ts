@@ -9,12 +9,16 @@ import { createUserClient } from "@/lib/supabase/server";
 import {
   PUBLIC_BUCKET, REVIEW_BUCKET, postsToday, prepareImages, removeImages, uploadImages,
 } from "@/lib/posts/create";
-import { POSTS_PER_DAY, checkImageCount, parsePostFields, type PostFields } from "@/lib/posts/input";
+import { POSTS_PER_DAY, checkImageCount, isPostKind, parsePostFields, type PostFields, type PostKind } from "@/lib/posts/input";
 
-const LIMIT_ERROR = `You've posted ${POSTS_PER_DAY} times in the last 24 hours. Try again tomorrow.`;
+const LIMIT_ERRORS: Record<PostKind, string> = {
+  offer: `You've posted ${POSTS_PER_DAY} times in the last 24 hours. Try again tomorrow.`,
+  wanted: `You've asked for ${POSTS_PER_DAY} things in the last 24 hours. Try again tomorrow.`,
+};
+const WAIT_ERROR = "You can post a request once your account is a day old.";
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
-type NewPost = { id: string; authorId: string; fields: PostFields; bucket: string; paths: string[] };
+type NewPost = { id: string; authorId: string; fields: PostFields; kind: PostKind; bucket: string; paths: string[] };
 
 /** Published posts go in through RLS as the user; held ones as hidden + a review report. */
 async function insertPost(post: NewPost, held: boolean, admin: SupabaseClient): Promise<string | null> {
@@ -26,6 +30,7 @@ async function insertPost(post: NewPost, held: boolean, admin: SupabaseClient): 
     price_ghs: post.fields.priceGhs,
     category: post.fields.category,
     campus_id: post.fields.campusId,
+    kind: post.kind,
     media: post.paths.map((path) => ({ bucket: post.bucket, path })),
   };
   if (!held) {
@@ -42,48 +47,63 @@ async function insertPost(post: NewPost, held: boolean, admin: SupabaseClient): 
   return null;
 }
 
-/** §9 /create: Tier 1 only, 1–4 photos through the §10 media pipeline, 3 a day. */
+/** The "Looking for" wait: a new account can't post a request in its first 24 hours. */
+async function inFirstDay(userId: string): Promise<boolean> {
+  const { data } = await (await createUserClient()).from("profiles").select("can_send_messages_after")
+    .eq("id", userId).maybeSingle<{ can_send_messages_after: string }>();
+  return !data || new Date(data.can_send_messages_after) > new Date();
+}
+
+/**
+ * §9 /create: items for sale (Tier 1, 1–4 photos) and "Looking for" requests (migration 27:
+ * anyone past their first day, 0–2 photos). Photos go through the §10 pipeline; 3 a day of each.
+ */
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return fail("Forbidden.", 403);
   // SECURITY: auth required — resolve the user before anything else (§10)
   const { user, profile } = await getAccount();
   if (!user) return fail("Sign in first.", 401);
   if (profile?.status !== "active") return fail("Your account can't post right now.", 403);
-  if (profile.tier < 1) return fail("Verify with your student ID to start selling.", 403);
-
-  const admin = createAdminClient();
-  if ((await postsToday(admin, user.id)) >= POSTS_PER_DAY) return fail(LIMIT_ERROR, 429);
 
   const form = await req.formData().catch(() => null);
   if (!form) return fail("Invalid request.", 400);
   const text = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : undefined);
+  const kind = text("kind") ?? "offer";
+  if (!isPostKind(kind)) return fail("Invalid request.", 400);
+  // SECURITY: who may post — selling needs Tier 1; requests need a day-old account (also RLS)
+  if (kind === "offer" && profile.tier < 1) return fail("Verify with your student ID to start selling.", 403);
+  if (kind === "wanted" && (await inFirstDay(user.id))) return fail(WAIT_ERROR, 403);
+
+  const admin = createAdminClient();
+  if ((await postsToday(admin, user.id, kind)) >= POSTS_PER_DAY) return fail(LIMIT_ERRORS[kind], 429);
+
   const parsed = parsePostFields({
     title: text("title"), body: text("body"), price: text("price"), category: text("category"), campusId: text("campusId"),
   });
   if (!parsed.ok) return fail(parsed.error, 400);
   const files = form.getAll("images").filter((f): f is File => f instanceof File);
-  const countError = checkImageCount(files.length);
+  const countError = checkImageCount(files.length, kind);
   if (countError) return fail(countError, 400);
 
   // SECURITY: rate limit posts per user (§10), also enforced by the DB trigger.
-  if (!(await allow("post", [`user:${user.id}`]))) return fail(LIMIT_ERROR, 429);
+  if (!(await allow(kind === "offer" ? "post" : "wanted", [`user:${user.id}`]))) return fail(LIMIT_ERRORS[kind], 429);
 
-  const prepared = await prepareImages(files);
+  const prepared = files.length > 0 ? await prepareImages(files) : { ok: true as const, images: [], held: false };
   if (!prepared.ok) return fail(prepared.error, 400);
 
   const id = randomUUID();
   const bucket = prepared.held ? REVIEW_BUCKET : PUBLIC_BUCKET;
-  const paths = await uploadImages(admin, bucket, `${user.id}/${id}`, prepared.images);
+  const paths = prepared.images.length > 0 ? await uploadImages(admin, bucket, `${user.id}/${id}`, prepared.images) : [];
   if (!paths) return fail("Couldn't upload your photos. Check your connection and try again.", 500);
 
-  const insertError = await insertPost({ id, authorId: user.id, fields: parsed.data, bucket, paths }, prepared.held, admin);
+  const insertError = await insertPost({ id, authorId: user.id, fields: parsed.data, kind, bucket, paths }, prepared.held, admin);
   if (insertError) {
     await removeImages(admin, bucket, paths);
-    if (insertError.includes("post limit reached")) return fail(LIMIT_ERROR, 429);
+    if (insertError.includes("post limit reached")) return fail(LIMIT_ERRORS[kind], 429);
     console.error("post insert failed", { userId: user.id, error: insertError });
     return fail("Couldn't post that. Try again.", 500);
   }
 
-  const remaining = Math.max(0, POSTS_PER_DAY - (await postsToday(admin, user.id)));
+  const remaining = Math.max(0, POSTS_PER_DAY - (await postsToday(admin, user.id, kind)));
   return NextResponse.json({ id, held: prepared.held, remaining });
 }

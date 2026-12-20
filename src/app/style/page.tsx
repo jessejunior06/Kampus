@@ -14,6 +14,8 @@ import { NotificationList } from "@/components/notifications/NotificationList";
 import { NotificationsLink } from "@/components/notifications/NotificationsLink";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
+import { WantedCard } from "@/components/wanted/WantedCard";
+import { WantedStrip } from "@/components/wanted/WantedStrip";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ExploreTabs } from "@/components/explore/ExploreTabs";
 import { PeopleResults } from "@/components/explore/PeopleResults";
@@ -62,6 +64,13 @@ const SAMPLE_POSTS: PostCardData[] = [
   { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false,
     imageUrl: SAMPLE_PHOTOS[0], photos: SAMPLE_PHOTOS },
   { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
+];
+
+const SAMPLE_REQUESTS: PostCardData[] = [
+  { id: "w1", kind: "wanted", title: "Scientific calculator, fx-991", priceGhs: 100, category: "Tech", campus: "KNUST", sellerName: "Kojo Asante",
+    postedAgo: "40m", likes: 0, liked: false, saved: false, photos: [SAMPLE_PHOTOS[1]], imageUrl: SAMPLE_PHOTOS[1] },
+  { id: "w2", kind: "wanted", title: "Someone to print 40 pages tonight", priceGhs: null, category: "Printing", campus: "UG", sellerName: "Efua Mensah",
+    postedAgo: "3h", likes: 0, liked: false, saved: false },
 ];
 
 /** A stand-in profile photo (inline SVG: /style loads nothing from storage). */
@@ -187,6 +196,18 @@ export default function StylePage() {
           </ul>
           {/* On your own post, not live: tap to see what the seller is told. */}
           <SaleControl live={false} postId={SAMPLE_ID} initial="available" />
+        </div>
+      </Block>
+
+      <Block title="Looking for">
+        <div className="max-w-md space-y-4">
+          {/* Requests have their own section: never mixed into the feed or Explore. */}
+          <WantedStrip requests={SAMPLE_REQUESTS.slice(0, 2)} />
+          <WantedStrip requests={[]} />
+          <WantedCard post={SAMPLE_REQUESTS[0]} />
+          <WantedCard post={{ ...SAMPLE_REQUESTS[1], mine: true }} />
+          <SaleControl live={false} postId={SAMPLE_ID} initial="available" kind="wanted" />
+          <ExploreCard post={{ ...SAMPLE_REQUESTS[0], id: "sample-found", saleState: "sold" }} />
         </div>
       </Block>
 

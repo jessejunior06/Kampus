@@ -23,10 +23,10 @@ export async function POST(req: Request) {
 
   const supabase = await createUserClient();
   // SECURITY: IDOR — the recipient is the post's author as RLS returns it, never a client-supplied id (§10)
-  const { data: post } = await supabase.from("posts").select("author_id, sale_state")
-    .eq("id", payload.postId).eq("status", "published").maybeSingle<{ author_id: string; sale_state: string }>();
+  const { data: post } = await supabase.from("posts").select("author_id, sale_state, kind")
+    .eq("id", payload.postId).eq("status", "published").maybeSingle<{ author_id: string; sale_state: string; kind: string }>();
   if (!post) return fail(GONE_ERROR, 404);
-  if (post.sale_state === "sold") return fail("This has been sold.", 409);
+  if (post.sale_state === "sold") return fail(post.kind === "wanted" ? "They've already found one." : "This has been sold.", 409);
   if (post.author_id === session.userId) return fail("This is your own post.", 400);
 
   // SECURITY: ownership — from_user_id comes from the session (§10)

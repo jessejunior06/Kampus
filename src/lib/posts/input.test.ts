@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CATEGORIES, checkImageCount, parsePostFields } from "./input";
+import { CATEGORIES, checkImageCount, isPostKind, parsePostFields } from "./input";
 
 const CAMPUS = "3f1c2b9e-8d7a-4c6b-9e5f-1a2b3c4d5e6f";
 const valid = { title: "Engineering maths textbook", body: "3rd edition, no markings.", price: "120", category: "Thrift", campusId: CAMPUS };
@@ -43,5 +43,22 @@ describe("checkImageCount", () => {
     expect(checkImageCount(1)).toBeNull();
     expect(checkImageCount(4)).toBeNull();
     expect(checkImageCount(5)).toBe("Up to 4 photos per post.");
+  });
+});
+
+describe("checkImageCount for requests", () => {
+  test("0 to 2 photos", () => {
+    expect(checkImageCount(0, "wanted")).toBeNull();
+    expect(checkImageCount(2, "wanted")).toBeNull();
+    expect(checkImageCount(3, "wanted")).toBe("Up to 2 photos per request.");
+  });
+});
+
+describe("isPostKind", () => {
+  test("offer and wanted only", () => {
+    expect(isPostKind("offer")).toBe(true);
+    expect(isPostKind("wanted")).toBe(true);
+    expect(isPostKind("swap")).toBe(false);
+    expect(isPostKind(null)).toBe(false);
   });
 });

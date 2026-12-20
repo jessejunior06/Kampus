@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
 import { avatarUrl } from "@/lib/profile/avatar";
+import type { PostKind } from "@/lib/posts/input";
 import { toSaleState, type SaleState } from "@/lib/posts/sale";
 import { photoUrls, timeAgo, toPrice, type FeedRow } from "@/lib/feed/cards";
 import { toCommentView, type CommentRow, type CommentView } from "./engagement";
@@ -26,6 +27,7 @@ export type PostDetail = {
   saved: boolean;
   mine: boolean;
   saleState: SaleState;
+  kind: PostKind;
   /** Set when the author changed the text (migration 24). */
   edited: boolean;
 };
@@ -33,7 +35,7 @@ export type PostDetail = {
 type DetailRow = FeedRow & { body: string | null; edited_at: string | null };
 
 const POST_COLUMNS =
-  "id, title, body, price_ghs, category, created_at, media, author_id, sale_state, edited_at, campus:campuses!campus_id(name), author:profiles!author_id(display_name, avatar_path)";
+  "id, title, body, price_ghs, category, created_at, media, author_id, sale_state, kind, edited_at, campus:campuses!campus_id(name), author:profiles!author_id(display_name, avatar_path)";
 const COMMENT_COLUMNS = "id, body, created_at, author_id, author:profiles!author_id(display_name)";
 
 /**
@@ -77,6 +79,7 @@ export async function loadPostDetail(
       saved: Boolean(saved.data),
       mine: row.author_id === userId,
       saleState: toSaleState(row.sale_state),
+      kind: row.kind === "wanted" ? "wanted" : "offer",
       edited: row.edited_at !== null,
     },
     comments: (comments.data ?? []).map((c) => toCommentView(c, userId, now)),

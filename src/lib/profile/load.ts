@@ -92,7 +92,7 @@ export async function isBlockedBetween(viewerId: string, otherId: string): Promi
 /** Someone's published posts, newest first, as cards. */
 export async function loadAuthorPosts(supabase: SupabaseClient, viewerId: string, authorId: string): Promise<PostCardData[]> {
   const { data, error } = await supabase.from("posts").select("id")
-    .eq("author_id", authorId).eq("status", "published")
+    .eq("author_id", authorId).eq("status", "published").eq("kind", "offer")
     .order("created_at", { ascending: false }).limit(PROFILE_POST_LIMIT);
   check(error, "profile posts");
   // Profile grids don't show like counts, so the ranking count isn't needed.

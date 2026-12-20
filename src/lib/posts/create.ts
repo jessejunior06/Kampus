@@ -4,7 +4,7 @@ import { queueStorageDeletion } from "@/lib/cron/storage";
 import { serverEnv } from "@/lib/env";
 import { stripJpegMetadata } from "@/lib/media/jpeg";
 import { moderateImage, type SightengineCreds } from "@/lib/media/moderation";
-import { MAX_IMAGE_BYTES } from "@/lib/posts/input";
+import { MAX_IMAGE_BYTES, type PostKind } from "@/lib/posts/input";
 
 export const PUBLIC_BUCKET = "post-media";
 export const REVIEW_BUCKET = "pending-review";
@@ -14,12 +14,12 @@ const UNREADABLE_ERROR = "Couldn't read one of your photos. Try a different one.
 const TOO_BIG_ERROR = "Each photo must be under 5 MB.";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Posts by this user in the last 24h, any status (matches the posts_limit trigger). */
-export async function postsToday(admin: SupabaseClient, userId: string): Promise<number> {
+/** Posts of one kind by this user in the last 24h, any status (matches the posts_limit trigger). */
+export async function postsToday(admin: SupabaseClient, userId: string, kind: PostKind = "offer"): Promise<number> {
   const since = new Date(Date.now() - DAY_MS).toISOString();
   const { count } = await admin
     .from("posts").select("id", { count: "exact", head: true })
-    .eq("author_id", userId).gt("created_at", since);
+    .eq("author_id", userId).eq("kind", kind).gt("created_at", since);
   return count ?? 0;
 }
 

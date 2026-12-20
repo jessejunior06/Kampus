@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { PriceTag } from "@/components/ui/PriceTag";
+import type { PostKind } from "@/lib/posts/input";
 import type { SaleState } from "@/lib/posts/sale";
 import { LikeButton, SaveButton } from "./EngageButtons";
 import { PhotoCarousel } from "./PhotoCarousel";
@@ -30,6 +31,8 @@ export type PostCardData = {
   mine?: boolean;
   /** Migration 24. Sold posts have no "Message seller". */
   saleState?: SaleState;
+  /** Migration 27: "wanted" is a Looking for request; the price is a budget. */
+  kind?: PostKind;
 };
 
 const AVATAR_SIZES = { md: "h-9 w-9 text-sm", lg: "h-16 w-16 text-2xl" } as const;

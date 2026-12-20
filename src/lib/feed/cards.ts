@@ -24,6 +24,8 @@ export type FeedRow = {
   author_id: string;
   /** Migration 24. */
   sale_state?: string | null;
+  /** Migration 27. */
+  kind?: string | null;
   author: { display_name: string; avatar_path?: string | null } | null;
 };
 
@@ -101,6 +103,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       saved: saved.has(id),
       mine: row.author_id === viewerId,
       saleState: toSaleState(row.sale_state),
+      kind: row.kind === "wanted" ? "wanted" : "offer",
     }];
   });
 }

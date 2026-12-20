@@ -3,6 +3,7 @@ import { Images } from "lucide-react";
 import type { PostCardData } from "@/components/feed/PostCard";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { PriceTag } from "@/components/ui/PriceTag";
+import { budgetLabel } from "@/lib/wanted/budget";
 
 /** §9 /explore compact card: thumbnail, title, price, seller. The whole card opens the post. */
 export function ExploreCard({ post }: { post: PostCardData }) {
@@ -17,7 +18,7 @@ export function ExploreCard({ post }: { post: PostCardData }) {
         ) : (
           <span className="block aspect-square w-full rounded-sm bg-ink/[0.05]" />
         )}
-        {post.saleState && <SaleChip state={post.saleState} className="absolute left-1.5 top-1.5" />}
+        {post.saleState && <SaleChip state={post.saleState} kind={post.kind} className="absolute left-1.5 top-1.5" />}
         {photoCount > 1 && (
           <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-pill bg-ink/70 px-1.5 py-0.5 font-mono text-[11px] text-paper">
             <Images aria-hidden strokeWidth={2.4} className="h-3 w-3" />
@@ -26,9 +27,11 @@ export function ExploreCard({ post }: { post: PostCardData }) {
         )}
       </span>
       <p className="line-clamp-2 text-sm font-medium leading-snug">{post.title}</p>
-      {post.priceGhs === null
-        ? <p className="text-xs text-ink-soft">Ask for price</p>
-        : <PriceTag price={post.priceGhs} size="sm" />}
+      {post.kind === "wanted"
+        ? <p className="font-mono text-xs">{budgetLabel(post.priceGhs)}</p>
+        : post.priceGhs === null
+          ? <p className="text-xs text-ink-soft">Ask for price</p>
+          : <PriceTag price={post.priceGhs} size="sm" />}
       <p className="truncate text-xs text-ink-soft">{post.sellerName}</p>
     </Link>
   );

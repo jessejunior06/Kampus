@@ -791,6 +791,13 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Post button (primary, full-width)
 - Shows "Posts remaining today: N" from a server check
 
+### `/wanted` — Looking for (migration 27, decided by the user 2026-12-20)
+- "Looking for" requests: "Need a scientific calculator, under GH₵ 100". Stored as posts with `kind = 'wanted'`; `price_ghs` is the budget ("Budget up to GH₵ 100" / "Budget open", mono ink, never the orange PriceTag)
+- Anyone active can post one once their 24h new-account wait is over (no student ID needed; selling still needs Tier 1). 0 to 2 photos, through the §10 pipeline. 3 requests a day, counted apart from posts for sale
+- Their own section only: never in Home's feed, Explore or profile grids. Home shows a "Looking for" strip (newest 3, "See all", "Ask for it →") above "New on campus"; `/wanted` lists open ones newest first, All campuses | My campus
+- "I have this" sends a message request about the request. The author marks it Still looking | Found; found ones leave the list and take no new requests
+- `/wanted/new`: "Ask for something" form (the `/create` fields with Budget, optional photos)
+
 ### `/posts/[id]` and `/posts/[id]/edit` (migration 24)
 - Your own post: For sale | Reserved | Sold control and an "Edit post" link. Sold hides "Message seller" everywhere
 - `/posts/[id]/edit`: the `/create` fields without photos. Anyone but the author gets a 404

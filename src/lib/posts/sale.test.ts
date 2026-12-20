@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isSaleState, saleDoneMessage, saleLabel, toSaleState } from "./sale";
+import { isSaleState, saleDoneMessage, saleLabel, saleOptions, toSaleState } from "./sale";
 
 describe("sale state", () => {
   test("only the three states are valid", () => {
@@ -26,5 +26,15 @@ describe("sale state", () => {
     expect(saleDoneMessage("sold")).toBe("Marked sold. It's off Home and Explore, and buyers can't message you about it.");
     expect(saleDoneMessage("reserved")).toBe("Marked reserved. Buyers still see it, with a Reserved label.");
     expect(saleDoneMessage("available")).toBe("Back on sale. It shows on Home and Explore again.");
+  });
+});
+
+describe("requests (migration 27)", () => {
+  test("a found request says Found, with its own choices and messages", () => {
+    expect(saleLabel("sold", "wanted")).toBe("Found");
+    expect(saleOptions("wanted").map((o) => o.label)).toEqual(["Still looking", "Found"]);
+    expect(saleOptions().map((o) => o.label)).toEqual(["For sale", "Reserved", "Sold"]);
+    expect(saleDoneMessage("sold", "wanted")).toBe("Marked found. It's off Looking for, and no one new can message you about it.");
+    expect(saleDoneMessage("available", "wanted")).toBe("Still looking. It shows on Looking for again.");
   });
 });
