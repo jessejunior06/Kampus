@@ -15,6 +15,7 @@ import { NotificationsLink } from "@/components/notifications/NotificationsLink"
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
 import { AlertList } from "@/components/alerts/AlertList";
+import { GridPlaceholder, PostCardPlaceholder, ProfilePlaceholder, RowsPlaceholder } from "@/components/loading/Placeholders";
 import { GetAlertsButton } from "@/components/alerts/GetAlertsButton";
 import { HandoverReviews } from "@/components/reviews/HandoverReviews";
 import { ratingLabel } from "@/lib/reviews/input";
@@ -209,6 +210,18 @@ export default function StylePage() {
           </ul>
           {/* On your own post, not live: tap to see what the seller is told. */}
           <SaleControl live={false} postId={SAMPLE_ID} initial="available" />
+        </div>
+      </Block>
+
+      <Block title="Loading placeholders">
+        {/* Each main page's loading.tsx builds from these while the server page loads. */}
+        <div className="grid max-w-3xl gap-6 md:grid-cols-2">
+          <PostCardPlaceholder />
+          <div className="space-y-5">
+            <ProfilePlaceholder />
+            <RowsPlaceholder count={3} />
+            <GridPlaceholder count={2} />
+          </div>
         </div>
       </Block>
 

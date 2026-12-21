@@ -734,6 +734,8 @@ export function PriceTag({ price, size = 'md' }: { price: number; size?: 'sm'|'m
 - Wrong category
 - Other
 
+`components/loading/Placeholders.tsx` — loading placeholders (decided by the user, 2026-12-21): grey shapes (`bg-ink/[0.07]`, border not shadow) in the shape of the page, used by each main page's `loading.tsx` (Home, Explore, Chats, a chat, Notifications, Looking for, Add friends, profiles, a post, Alerts, Settings). No text but a screen-reader label ("Loading chats"); pulse only with `motion-safe`. Home lives in the `(home)` route group so its placeholder shows only on `/`
+
 `components/trust/TierBadge.tsx` — small chip. Never a checkmark.
 - Tier 0: no badge shown
 - Tier 1: text "Seller confirmed" (renamed from "Student confirmed" by the user, 2026-12-17)
