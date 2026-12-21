@@ -17,7 +17,7 @@ export async function collectExport(supabase: SupabaseClient, userId: string): P
 
   const [
     profile, posts, comments, likes, saved, socials, sent, received,
-    messages, handovers, reports, verification, notifications, blocks, adds, reviews,
+    messages, handovers, reports, verification, notifications, blocks, adds, reviews, reactions,
   ] = await Promise.all([
     supabase.from("profiles")
       .select("display_name, username, bio, city, tier, status, created_at, campus:campuses!campus_id(name)")
@@ -40,13 +40,15 @@ export async function collectExport(supabase: SupabaseClient, userId: string): P
     own("connections", "to_user_id, created_at", "from_user_id"),
     // Reviews you wrote (migration 28). Reviews of you are their authors' to download.
     own("reviews", "handover_id, reviewee_id, role, rating, body, status, created_at", "reviewer_id"),
+    // Your reactions in chats (migration 29).
+    own("message_reactions", "message_id, emoji, created_at", "user_id"),
   ]);
 
   const results = {
     profile, posts, comments, likes, saved, social_links: socials,
     message_requests_sent: sent, message_requests_received: received, messages_sent: messages,
     handovers, reports_filed: reports, verification, notifications, blocks, people_added: adds,
-    reviews_written: reviews,
+    reviews_written: reviews, chat_reactions: reactions,
   };
   const failed = Object.entries(results).filter(([, r]) => r.error).map(([name]) => name);
   if (failed.length > 0) throw new Error(`export read failed: ${failed.join(", ")}`);

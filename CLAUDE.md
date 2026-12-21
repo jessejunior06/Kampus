@@ -827,6 +827,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Permanent banner below header: "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app." Friends (both added) chatting with no post see instead: "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block." (decided by the user, 2026-12-17)
 - Message list (reverse scroll, newest at bottom)
 - Message input: text, image attach (24h auto-delete), send
+- Chat basics (migration 29, decided by the user 2026-12-21): reply to a message (migration 19); emoji reactions from a fixed six (👍 ❤️ 😂 😮 🙏 ✅, one per person per message, via `react_to_message`); "Seen 14:32" under your newest message once the other person has read past it (`chat_seen`, always on); "Ama is typing…" kept a few seconds in Redis, never in the database. The open chat checks every 3 seconds. The session cookie stays httpOnly, so there's no live Supabase connection from the browser and the CSP is unchanged
 - If the user's `can_send_messages_after > now()`: banner "You can send messages in Xh" and disabled input
 
 ### `/chats/new?post=ID` — send a message request

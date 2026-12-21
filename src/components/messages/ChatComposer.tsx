@@ -14,6 +14,8 @@ type Props = {
   replyTo: MessageView | null;
   onCancelReply: () => void;
   onSent: (message: MessageView) => void;
+  /** Called on each keystroke; the thread throttles what it sends (migration 29). */
+  onTyping?: () => void;
 };
 
 type Photo = { blob: Blob; url: string };
@@ -41,7 +43,7 @@ async function send(conversationId: string, body: string, photo: Photo | null, r
 }
 
 /** §9 message input: text, image attach (24h auto-delete), send. Plus the reply bar. */
-export function ChatComposer({ conversationId, otherName, cooldown, replyTo, onCancelReply, onSent }: Props) {
+export function ChatComposer({ conversationId, otherName, cooldown, replyTo, onCancelReply, onSent, onTyping }: Props) {
   const [body, setBody] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -125,7 +127,7 @@ export function ChatComposer({ conversationId, otherName, cooldown, replyTo, onC
         </button>
         <label className="flex-1">
           <span className="sr-only">Message</span>
-          <textarea ref={textArea} value={body} onChange={(e) => setBody(e.target.value)} maxLength={MESSAGE_MAX} rows={1}
+          <textarea ref={textArea} value={body} onChange={(e) => { setBody(e.target.value); if (e.target.value) onTyping?.(); }} maxLength={MESSAGE_MAX} rows={1}
             disabled={locked} placeholder={locked ? "" : photo ? "Add a caption" : "Write a message"}
             className={`${TEXTAREA_CLASS} max-h-32 min-h-11`} />
         </label>

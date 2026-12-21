@@ -4,6 +4,7 @@ import { serverEnv } from "@/lib/env";
 import { avatarUrl } from "@/lib/profile/avatar";
 import { coverUrl, toPrice } from "@/lib/feed/cards";
 import { chatsBadge, cooldownMessage, memberSince } from "./input";
+import { groupReactions, type ReactionRow, type ReactionView } from "./reactions";
 import {
   MESSAGE_COLUMNS, toChatView, toMessageView, toRequestView,
   type ChatRow, type ChatView, type MessageRow, type MessageView, type RequestRow, type RequestView,
@@ -190,6 +191,34 @@ export async function loadChatsBadge(supabase: SupabaseClient, userId: string): 
   return chatsBadge(
     ((chats.data ?? []) as ChatRow[]).map((row) => Number(row.unread)), requests.count ?? 0, (added.data ?? []).length,
   );
+}
+
+/** Reactions loaded per chat: plenty for 90 days of one conversation. */
+const REACTION_LIMIT = 500;
+
+export type ChatExtras = { reactions: Record<string, ReactionView[]>; seenAt: string | null };
+
+/** Newest reactions in a chat, and when the other person last read it (migration 29). */
+export async function loadChatExtras(supabase: SupabaseClient, userId: string, conversationId: string): Promise<ChatExtras> {
+  const [reactions, seen] = await Promise.all([
+    // SECURITY: reactions_read RLS returns nothing for non-members
+    supabase.from("message_reactions").select("message_id, user_id, emoji")
+      .eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(REACTION_LIMIT),
+    supabase.rpc("chat_seen", { p_conversation: conversationId }),
+  ]);
+  check(reactions.error ?? seen.error, "chat extras");
+  return {
+    reactions: groupReactions((reactions.data ?? []) as ReactionRow[], userId),
+    seenAt: typeof seen.data === "string" ? seen.data : null,
+  };
+}
+
+/** Whether this user is in the chat. cm_read RLS only ever shows your own membership row. */
+export async function isMember(supabase: SupabaseClient, userId: string, conversationId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("conversation_members").select("user_id")
+    .eq("conversation_id", conversationId).eq("user_id", userId).maybeSingle();
+  check(error, "membership");
+  return Boolean(data);
 }
 
 /** Stamps the caller's last_read_at (migration 8 RPC; only ever their own membership). */

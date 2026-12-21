@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { parseMessage } from "@/lib/messages/input";
-import { loadMessagesSince, markRead } from "@/lib/messages/load";
+import { isMember, loadChatExtras, loadMessagesSince, markRead } from "@/lib/messages/load";
+import { clearTyping, otherIsTyping } from "@/lib/messages/typing";
 import { parseReplyTo, sendFailure } from "@/lib/messages/send";
 import { MESSAGE_COLUMNS, toMessageView, type MessageRow } from "@/lib/messages/views";
 import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
@@ -10,7 +11,10 @@ import { createUserClient } from "@/lib/supabase/server";
 
 const LIMIT_ERROR = "You've sent 100 messages in the last hour. Try again later.";
 
-/** Messages newer than ?after=ISO (the 5-second poll). Also marks the chat read. */
+/**
+ * The chat poll: messages newer than ?after=ISO, the chat's reactions, when the other
+ * person last read it, and whether they're typing (migration 29). Also marks the chat read.
+ */
 export async function GET(req: Request, ctx: IdContext) {
   const guard = await guardActiveUser(req, ctx);
   if (!guard.ok) return guard.res;
@@ -19,9 +23,15 @@ export async function GET(req: Request, ctx: IdContext) {
 
   const supabase = await createUserClient();
   // SECURITY: RLS (msg_read) returns nothing for conversations this user isn't in
-  const messages = await loadMessagesSince(supabase, guard.userId, guard.id, new Date(after).toISOString());
+  const [messages, extras, member, typing] = await Promise.all([
+    loadMessagesSince(supabase, guard.userId, guard.id, new Date(after).toISOString()),
+    loadChatExtras(supabase, guard.userId, guard.id),
+    isMember(supabase, guard.userId, guard.id),
+    otherIsTyping(guard.id, guard.userId),
+  ]);
+  if (!member) return fail("Not found.", 404);
   await markRead(supabase, guard.id);
-  return NextResponse.json({ messages });
+  return NextResponse.json({ messages, ...extras, typing });
 }
 
 /** Sends a text message. Rules: migration 8 (membership, blocks, cooldown, links, 100/hour). */
@@ -44,6 +54,9 @@ export async function POST(req: Request, ctx: IdContext) {
     .select(MESSAGE_COLUMNS).single<MessageRow>();
   if (error || !data) return sendFailure(supabase, guard.userId, error);
   await markRead(supabase, guard.id);
-  after(() => notifyNewMessage(guard.id, guard.userId));
+  after(async () => {
+    await clearTyping(guard.id, guard.userId);
+    await notifyNewMessage(guard.id, guard.userId);
+  });
   return NextResponse.json({ message: toMessageView(data, guard.userId, new Date()) }, { status: 201 });
 }

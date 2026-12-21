@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ReportSheet } from "@/components/safety/ReportSheet";
 import { MessageBubble } from "@/components/messages/MessageBubble";
+import { typingLabel, type Reaction, type ReactionView } from "@/lib/messages/reactions";
 import type { MessageView } from "@/lib/messages/views";
 
 const FEEDS = ["Fresh", "Friends", "Popular", "Near me"] as const;
@@ -16,16 +17,26 @@ const CHAT_SAMPLES: MessageView[] = [
   { id: "s3", body: "", mine: false, time: "10 Dec", createdAt: "", photo: "expired", replyTo: null },
 ];
 
-/** Static chat bubbles: a reply quote and an expired photo. Reply shows which bubble was picked. */
+/**
+ * Chat bubbles: a reply quote, an expired photo, reactions (tap the smiley to try them),
+ * "Seen" under your newest message and "typing…" (migration 29). Nothing is saved.
+ */
 export function ChatBubblesDemo() {
   const [picked, setPicked] = useState<string | null>(null);
+  const [reactions, setReactions] = useState<Record<string, ReactionView[]>>({ s2: [{ emoji: "👍", mine: false }] });
+  const react = (id: string, emoji: Reaction | null) => setReactions((prev) => {
+    const others = (prev[id] ?? []).filter((r) => !r.mine);
+    return { ...prev, [id]: emoji ? [...others, { emoji, mine: true }] : others };
+  });
   return (
     <div className="max-w-md space-y-2">
       <ul className="space-y-2">
         {CHAT_SAMPLES.map((m) => (
-          <MessageBubble key={m.id} message={m} otherName="Ama" onReply={(msg) => setPicked(msg.body || "Photo")} />
+          <MessageBubble key={m.id} message={m} otherName="Ama" onReply={(msg) => setPicked(msg.body || "Photo")}
+            reactions={reactions[m.id]} onReact={react} seen={m.id === "s2" ? "Seen 14:06" : null} />
         ))}
       </ul>
+      <p className="text-sm text-ink-soft">{typingLabel("Ama")}</p>
       {picked && <p className="text-sm text-ink-soft">Replying to: {picked}</p>}
     </div>
   );

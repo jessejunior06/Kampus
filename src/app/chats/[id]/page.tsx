@@ -7,7 +7,7 @@ import { ChatThread } from "@/components/messages/ChatThread";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { chatBanner } from "@/lib/messages/input";
-import { loadConversation, loadCooldown, markRead } from "@/lib/messages/load";
+import { loadChatExtras, loadConversation, loadCooldown, markRead } from "@/lib/messages/load";
 import { loadConnection } from "@/lib/people/load";
 import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
@@ -22,7 +22,9 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   if (!isUuid(id)) notFound();
   // SECURITY: user client only — RLS returns nothing unless the viewer is a member (§6, migration 8)
   const supabase = await createUserClient();
-  const [chat, cooldown] = await Promise.all([loadConversation(supabase, user.id, id), loadCooldown(supabase, user.id)]);
+  const [chat, cooldown, extras] = await Promise.all([
+    loadConversation(supabase, user.id, id), loadCooldown(supabase, user.id), loadChatExtras(supabase, user.id, id),
+  ]);
   if (!chat) notFound();
   await markRead(supabase, id);
   const { header, messages } = chat;
@@ -76,7 +78,8 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
         )}
         <p className="text-xs text-ink-soft">{banner}</p>
       </header>
-      <ChatThread conversationId={header.id} otherName={header.otherName} initial={messages} cooldown={cooldown} />
+      <ChatThread conversationId={header.id} otherName={header.otherName} initial={messages} cooldown={cooldown}
+        initialReactions={extras.reactions} initialSeenAt={extras.seenAt} />
     </div>
   );
 }

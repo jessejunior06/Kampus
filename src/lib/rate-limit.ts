@@ -36,6 +36,9 @@ const LIMITS = {
   saleState: { tokens: 30, window: "1 d" },
   // Reviews after a handover (migration 28): one per handover anyway.
   review: { tokens: 20, window: "1 d" },
+  // Chat basics (migration 29). Typing signals are sent at most every 3 seconds.
+  typing: { tokens: 40, window: "1 m" },
+  reaction: { tokens: 200, window: "1 h" },
   // Not in §10: adding people (CLAUDE.md §5 Part 2); add_person() also caps at 50 a day.
   add: { tokens: 50, window: "1 d" },
   // Not in §10: "Download my data" builds a zip from every table; a few a day is plenty.

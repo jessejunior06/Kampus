@@ -3,7 +3,8 @@ export const NOTE_MAX = 200;
 /** Approved 2026-12-05 (not in the spec). Also the messages_body_length constraint. */
 export const MESSAGE_MAX = 1000;
 /** How often an open chat checks for new messages (approved 2026-12-05). */
-export const POLL_MS = 5_000;
+/** The open chat checks for messages, reactions, Seen and typing this often. */
+export const POLL_MS = 3_000;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const HOUR = 3_600_000;
