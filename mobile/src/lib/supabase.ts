@@ -8,7 +8,8 @@ import { secureStorage } from "./secure-storage";
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-export const isConfigured = Boolean(url && anonKey);
+// The website address is needed too: sign-in and Turnstile go through its API.
+export const isConfigured = Boolean(url && anonKey && process.env.EXPO_PUBLIC_API_URL);
 
 export const supabase = createClient(url || "http://localhost", anonKey || "missing", {
   auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },

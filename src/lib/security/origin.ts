@@ -13,6 +13,20 @@ export function isSameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return false;
   // `||` not `??`: a blank `APP_ORIGIN=` line in .env means unset.
-  const expected = process.env.APP_ORIGIN || new URL(req.url).origin;
-  return origin === expected;
+  if (process.env.APP_ORIGIN) return origin === process.env.APP_ORIGIN;
+  if (origin === new URL(req.url).origin) return true;
+  // `next dev` reports its URL as localhost even when a phone on the Wi-Fi calls it by
+  // IP address. The browser sets both Host and Origin and a cross-site page can forge
+  // neither, so an Origin matching the Host the caller used is still same-site
+  // (the same check Next.js uses for Server Actions).
+  const host = req.headers.get("host");
+  return host !== null && hostOf(origin) === host;
+}
+
+function hostOf(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
 }

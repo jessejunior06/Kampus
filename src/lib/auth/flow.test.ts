@@ -96,6 +96,11 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/api/auth/otp")).toBe(true);
   });
 
+  test("the app's human-check page is public (it runs before sign-in)", () => {
+    expect(isPublicPath("/turnstile")).toBe(true);
+    expect(isPublicPath("/turnstiles")).toBe(false);
+  });
+
   test("the Terms and Privacy pages are public", () => {
     expect(isPublicPath("/terms")).toBe(true);
     expect(isPublicPath("/privacy")).toBe(true);

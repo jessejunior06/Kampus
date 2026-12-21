@@ -55,16 +55,16 @@ export async function middleware(req: NextRequest) {
   // this session has entered a code. The database refuses it too (migration 17).
   if (secondFactorDue && !isSecondFactorPath(pathname)) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Enter the code from your authenticator app first." }, { status: 401 });
+      // `code` lets the mobile app open its authenticator-code screen.
+      return NextResponse.json(
+        { error: "Enter the code from your authenticator app first.", code: "second_factor" },
+        { status: 401 },
+      );
     }
     return NextResponse.redirect(new URL("/login/2fa", req.url));
   }
   if (signedIn && pathname === "/login") {
     return NextResponse.redirect(new URL("/", req.url));
-  }
-  // The app gets a plain 401 rather than a redirect to the login page.
-  if (token && !signedIn && !isPublicPath(pathname)) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   }
   if (!signedIn && !isPublicPath(pathname)) {
     const login = new URL("/login", req.url);

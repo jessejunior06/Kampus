@@ -1,36 +1,51 @@
-import { StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useCallback, useEffect, useState } from "react";
+import { router } from "expo-router";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Button } from "~/components/Button";
-import { PriceTag } from "~/components/PriceTag";
+import { Screen } from "~/components/Screen";
+import { loadAccount, screenFor, type AccountState } from "~/lib/account";
 import { isConfigured } from "~/lib/supabase";
-import { colors, fonts } from "~/theme";
-import { budgetLabel } from "@/lib/wanted/budget";
+import { colors } from "~/theme";
 
-/** Phase 0 (docs/mobile-plan.md): proves fonts, tokens and shared rules work. Sign-in is phase 1. */
-export default function Home() {
+/** The front door: sends everyone to the screen their account belongs on. */
+export default function Gate() {
+  const [error, setError] = useState<string | null>(null);
+
+  const go = useCallback((state: AccountState) => {
+    if (state.kind === "signed-out") router.replace("/sign-in");
+    else if (state.kind === "second-factor") router.replace("/two-factor");
+    else if (state.kind === "ready") router.replace(screenFor(state.account.next));
+    else setError(state.error);
+  }, []);
+
+  useEffect(() => {
+    if (isConfigured) void loadAccount().then(go);
+  }, [go]);
+
+  function retry() {
+    setError(null);
+    void loadAccount().then(go);
+  }
+
+  if (!isConfigured) {
+    return (
+      <Screen title="Not connected" sub="Add the Supabase settings and the API address in mobile/.env.local." />
+    );
+  }
+  if (error) {
+    return (
+      <Screen title="Couldn't load Kampus" sub={error}>
+        <Button label="Try again" onPress={retry} />
+      </Screen>
+    );
+  }
   return (
-    <SafeAreaView style={styles.screen}>
-      <Text style={styles.wordmark}>Kampus<Text style={styles.dot}> .</Text></Text>
-      <View style={styles.card}>
-        <Text style={styles.title}>Engineering maths textbook</Text>
-        <PriceTag price={120} />
-        {/* From the website's own rules (src/lib/wanted/budget.ts). */}
-        <Text style={styles.mono}>{budgetLabel(100)}</Text>
-      </View>
-      <Text style={styles.body}>
-        {isConfigured ? "Signing in comes next." : "Add the Supabase settings in mobile/.env.local to connect."}
-      </Text>
-      <Button label="Sign in" disabled />
-    </SafeAreaView>
+    <View style={styles.wait} accessibilityLabel="Loading Kampus">
+      <ActivityIndicator color={colors.ink} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: 20, paddingTop: 24, gap: 20 },
-  wordmark: { fontFamily: fonts.display, fontSize: 32, color: colors.ink, letterSpacing: -0.5 },
-  dot: { color: colors.accent },
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 16, gap: 10 },
-  title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink },
-  mono: { fontFamily: fonts.mono, fontSize: 14, color: colors.ink },
-  body: { fontFamily: fonts.sans, fontSize: 16, color: colors.inkSoft },
+  wait: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.paper },
 });

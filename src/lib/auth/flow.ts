@@ -5,6 +5,8 @@ const CODE_PATTERN = /^\d{6,8}$/;
 // The PWA files hold no user data; browsers fetch them without cookies.
 const PUBLIC_PATHS = [
   "/login", "/style", "/sw.js", "/manifest.webmanifest", "/icons", "/terms", "/privacy",
+  // The mobile app's human check, opened in a web view before sign-in (docs/mobile-plan.md).
+  "/turnstile",
 ] as const;
 // Reachable while a session waits for its authenticator code (besides public pages).
 const SECOND_FACTOR_PATHS = ["/login/2fa", "/api/auth/mfa", "/api/auth/logout"] as const;

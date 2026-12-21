@@ -44,6 +44,7 @@ export async function POST(req: Request) {
     options: { shouldCreateUser: intent === "signup" },
   });
   // Same answer whether or not the account exists, so emails can't be probed.
-  if (error) console.error("signInWithOtp failed", { intent, status: error.status, code: error.code });
+  // Supabase's message is generic ("Error sending confirmation email"), never the address.
+  if (error) console.error("signInWithOtp failed", { intent, status: error.status, code: error.code, message: error.message });
   return NextResponse.json({ ok: true });
 }
