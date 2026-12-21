@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { pushPriceDrop } from "@/lib/push/bell-notify";
 import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
 import { parsePostFields } from "@/lib/posts/input";
 import { allow } from "@/lib/rate-limit";
@@ -38,5 +39,7 @@ export async function PATCH(req: Request, ctx: IdContext) {
     return fail(GENERIC_ERROR, 500);
   }
   if (!data) return fail(NOT_YOURS, 404);
+  // Only sends when the database just wrote a price-drop line (new lowest, once a day).
+  if (priceGhs !== null) after(() => pushPriceDrop(guarded.id));
   return NextResponse.json({ ok: true });
 }

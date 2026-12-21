@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { pushComment } from "@/lib/push/bell-notify";
 import { COMMENT_GENERIC_ERROR, commentErrorMessage, parseComment, toCommentView } from "@/lib/posts/engagement";
 import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
 import { allow } from "@/lib/rate-limit";
@@ -30,6 +31,7 @@ export async function POST(req: Request, ctx: IdContext) {
     if (unexpected) console.error("comment insert failed", { code: error?.code });
     return fail(message, unexpected ? 500 : 400);
   }
+  after(() => pushComment(guard.id, data.id));
   const comment = toCommentView({ ...data, author: { display_name: guard.displayName } }, guard.userId, new Date());
   return NextResponse.json({ comment }, { status: 201 });
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { pushNewPostAlerts } from "@/lib/push/bell-notify";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAccount } from "@/lib/auth/account";
 import { allow } from "@/lib/rate-limit";
@@ -104,6 +105,8 @@ export async function POST(req: Request) {
     return fail("Couldn't post that. Try again.", 500);
   }
 
+  // Held posts aren't published yet, so they match no alerts.
+  if (!prepared.held && kind === "offer") after(() => pushNewPostAlerts(id));
   const remaining = Math.max(0, POSTS_PER_DAY - (await postsToday(admin, user.id, kind)));
   return NextResponse.json({ id, held: prepared.held, remaining });
 }

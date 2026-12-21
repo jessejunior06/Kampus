@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { pushReview } from "@/lib/push/bell-notify";
 import { fail, guardActiveUser, type IdContext } from "@/lib/posts/engagement-route";
 import { allow } from "@/lib/rate-limit";
 import { parseReview, reviewErrorMessage } from "@/lib/reviews/input";
@@ -25,5 +26,6 @@ export async function POST(req: Request, ctx: IdContext) {
     console.error("review failed", { code: error.code });
     return fail(GENERIC_ERROR, 500);
   }
+  after(() => pushReview(guarded.id, guarded.userId));
   return NextResponse.json({ ok: true, revealed: Boolean((data as { revealed?: boolean } | null)?.revealed) });
 }

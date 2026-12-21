@@ -774,6 +774,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - From Kampus: moderation warnings, ID review results, chats about to expire, re-verification reminders
 - Not here: new messages and requests (Chats counts those). Nothing from or to people blocked either way; rows from closed accounts are hidden
 - Empty: "Nothing yet. Likes, comments and adds show up here."
+- Push (decided by the user, 2026-12-21), for people who turned it on in Chats: besides messages, requests, adds, handovers and ID review, these bell lines also buzz the phone: saved-search alerts, price drops, reviews, comments (at most one push per post every 30 minutes) and likes (only when a like starts a new unread line). A push is sent only for a bell row the database just wrote, so blocks and every limit above carry over. Never message or comment text in a push
 
 ### `/explore`
 - Sticky search input (full-width)
@@ -880,7 +881,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - A new item for sale matching an alert puts "New in Printing at KNUST: [title]." in notifications. At most one new line per alert every 6 hours; more matches add to it ("3 new in …"). Never for your own posts, blocked people or "Looking for" requests
 - Alerts pause after 60 days without reading notifications; `/profile/alerts` turns them back on
 - Price drops: people who saved a post hear "Price dropped: [title], now GH₵ 100 (was GH₵ 120)." only when it goes below its lowest price so far, once a day per post, never for sold posts. `lowest_price` and `price_drop_notified_at` are set by the database only
-- In-app notifications only for now (no push). "Download my data" includes your alerts
+- Also sent as push (see /notifications). "Download my data" includes your alerts
 
 ### Reviews after a handover (migration 28, decided by the user 2026-12-21)
 - Only the buyer and seller of a confirmed handover can review each other: 1–5 stars and one optional line (140 characters, no links or phone numbers), once each, within 14 days. Written only through `submit_review`; no edits

@@ -1,5 +1,6 @@
 import "server-only";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { pushLike } from "@/lib/push/bell-notify";
 import { getAccount } from "@/lib/auth/account";
 import { isUuid } from "@/lib/posts/input";
 import { isSameOrigin } from "@/lib/security/origin";
@@ -45,6 +46,8 @@ export function toggleHandlers(table: "post_likes" | "saved_posts") {
     const supabase = await createUserClient();
     // SECURITY: ownership — user_id comes from the session, never the client (§10)
     const { error } = await supabase.from(table).insert({ post_id: guard.id, user_id: guard.userId });
+    // A like that starts a new bell line also buzzes the author's phone (2026-12-21).
+    if (!error && table === "post_likes") after(() => pushLike(guard.id, guard.userId));
     if (!error || error.code === UNIQUE_VIOLATION) return NextResponse.json({ ok: true });
     if (error.message.includes("row-level security")) return fail("This post isn't available.", 404);
     console.error(`${table} insert failed`, { code: error.code });
