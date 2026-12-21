@@ -39,6 +39,8 @@ const LIMITS = {
   // Chat basics (migration 29). Typing signals are sent at most every 3 seconds.
   typing: { tokens: 40, window: "1 m" },
   reaction: { tokens: 200, window: "1 h" },
+  // Saved-search alerts (migration 30): 5 at a time anyway.
+  alerts: { tokens: 20, window: "1 d" },
   // Not in §10: adding people (CLAUDE.md §5 Part 2); add_person() also caps at 50 a day.
   add: { tokens: 50, window: "1 d" },
   // Not in §10: "Download my data" builds a zip from every table; a few a day is plenty.

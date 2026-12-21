@@ -78,10 +78,16 @@ export default async function ProfilePage() {
 
         <section className="flex items-start justify-between gap-4 border-t border-ink/10 pt-6">
           <LogoutButton />
+          <span className="flex">
+          <Link href="/profile/alerts"
+            className="inline-flex h-10 items-center rounded-pill px-4 text-[15px] font-medium hover:bg-ink/[0.06]">
+            Alerts
+          </Link>
           <Link href="/profile/settings"
             className="inline-flex h-10 items-center rounded-pill px-4 text-[15px] font-medium hover:bg-ink/[0.06]">
             Settings
           </Link>
+          </span>
         </section>
       </main>
       <TabBarDock active="profile" chatsBadge={chatsBadge} />

@@ -14,6 +14,8 @@ import { NotificationList } from "@/components/notifications/NotificationList";
 import { NotificationsLink } from "@/components/notifications/NotificationsLink";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
+import { AlertList } from "@/components/alerts/AlertList";
+import { GetAlertsButton } from "@/components/alerts/GetAlertsButton";
 import { HandoverReviews } from "@/components/reviews/HandoverReviews";
 import { ratingLabel } from "@/lib/reviews/input";
 import type { ReviewView } from "@/lib/reviews/load";
@@ -207,6 +209,18 @@ export default function StylePage() {
           </ul>
           {/* On your own post, not live: tap to see what the seller is told. */}
           <SaleControl live={false} postId={SAMPLE_ID} initial="available" />
+        </div>
+      </Block>
+
+      <Block title="Alerts">
+        <div className="max-w-md space-y-4">
+          {/* Saved searches and price drops (migration 30). */}
+          <GetAlertsButton live={false} alert={{ keywords: ["printing"], category: "Printing", campusId: null }} />
+          <AlertList live={false} now="2026-12-21T12:00:00Z" alerts={[
+            { id: "a1", label: "\"colour printing\" in Printing at KNUST", keywords: ["colour", "printing"], category: "Printing", campusId: null, lastUsedAt: "2026-12-20T12:00:00Z" },
+            { id: "a2", label: "Food at UCC", keywords: [], category: "Food", campusId: null, lastUsedAt: "2026-09-01T12:00:00Z" },
+          ]} />
+          <AlertList live={false} now="2026-12-21T12:00:00Z" alerts={[]} />
         </div>
       </Block>
 

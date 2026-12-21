@@ -40,6 +40,17 @@ describe("toNotificationView", () => {
       .toMatchObject({ href: "/posts/p1" });
   });
 
+  test("saved-search alerts and price drops link to the post", () => {
+    expect(view({ type: "search_alert", payload: { actor_id: "a1", post_id: "p1", label: "Printing at KNUST", count: 1 } }))
+      .toMatchObject({ text: "New in Printing at KNUST: Desk lamp.", href: "/posts/p1" });
+    expect(view({ type: "search_alert", payload: { actor_id: "a1", post_id: "p1", label: "Printing at KNUST", count: 3 } }))
+      .toMatchObject({ text: "3 new in Printing at KNUST. Latest: Desk lamp." });
+    expect(view({ type: "price_drop", payload: { actor_id: "a1", post_id: "p1", old_price: 120, new_price: 100 } }))
+      .toMatchObject({ text: "Price dropped: Desk lamp, now GH₵ 100 (was GH₵ 120).", href: "/posts/p1" });
+    expect(view({ type: "price_drop", payload: { actor_id: "a1", post_id: "p1", old_price: "x" } }))
+      .toMatchObject({ text: "Price dropped: Desk lamp." });
+  });
+
   test("reviews link to the receipt", () => {
     expect(view({ type: "review_waiting", payload: { actor_id: "a1", handover_id: "h1" } }))
       .toMatchObject({ text: "Ama reviewed your handover. Write yours to see theirs.", href: "/handover/h1" });

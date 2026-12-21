@@ -9,6 +9,8 @@ import { requireActiveAccount } from "@/lib/auth/account";
 import { loadCampuses, loadExplore, loadPeople } from "@/lib/explore/load";
 import { isPeopleSearch } from "@/lib/explore/people";
 import { parseExploreQuery } from "@/lib/explore/query";
+import { GetAlertsButton } from "@/components/alerts/GetAlertsButton";
+import { alertFromSearch } from "@/lib/alerts/input";
 import { loadChatsBadge } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -36,6 +38,7 @@ export default async function ExplorePage({ searchParams }: Props) {
   const supabase = await createUserClient();
   if (isPeopleSearch(params)) return <PeopleSearch supabase={supabase} userId={user.id} q={query.q} />;
 
+  const alert = alertFromSearch(query);
   const [initial, campuses, chatsBadge] = await Promise.all([
     loadExplore(supabase, user.id, query), loadCampuses(supabase), loadChatsBadge(supabase, user.id),
   ]);
@@ -49,6 +52,7 @@ export default async function ExplorePage({ searchParams }: Props) {
           <SearchBar key={query.q} defaultValue={query.q} keep={{ category: query.category, campus: query.campus }} />
           <ExploreFilters query={query} campuses={campuses} />
         </div>
+        {alert && <div className="pb-3"><GetAlertsButton key={JSON.stringify(alert)} alert={alert} /></div>}
         <ExploreResults key={JSON.stringify(query)} initial={initial} query={query} />
       </main>
       <TabBarDock active="explore" chatsBadge={chatsBadge} />

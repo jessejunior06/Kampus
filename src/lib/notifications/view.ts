@@ -80,6 +80,18 @@ function personLine(row: NotificationRow, name: string): Line | null {
     }
     case "handover_confirmed":
       return { text: `${name} confirmed your handover for ${post}. Leave a review.`, href: receiptHref(p, postHref) };
+    case "search_alert": {
+      const count = Math.max(1, Number(p.count ?? 1));
+      const label = typeof p.label === "string" ? p.label : "a saved search";
+      const text = count === 1 ? `New in ${label}: ${post}.` : `${count} new in ${label}. Latest: ${post}.`;
+      return { text, href: postHref };
+    }
+    case "price_drop": {
+      const was = Number(p.old_price);
+      const now = Number(p.new_price);
+      if (!Number.isFinite(was) || !Number.isFinite(now)) return { text: `Price dropped: ${post}.`, href: postHref };
+      return { text: `Price dropped: ${post}, now GH₵ ${now.toLocaleString("en-GH")} (was GH₵ ${was.toLocaleString("en-GH")}).`, href: postHref };
+    }
     case "review_waiting":
       return { text: `${name} reviewed your handover. Write yours to see theirs.`, href: receiptHref(p, "/notifications") };
     case "reviews_revealed":
