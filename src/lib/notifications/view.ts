@@ -46,6 +46,12 @@ const SYSTEM: Record<string, (payload: Record<string, unknown>) => Line> = {
   },
 };
 
+/** The handover receipt, where reviews are written and shown (migration 28). */
+function receiptHref(payload: Record<string, unknown>, fallback: string): string {
+  const handover = id(payload, "handover_id");
+  return handover ? `/handover/${handover}` : fallback;
+}
+
 function personLine(row: NotificationRow, name: string): Line | null {
   const p = row.payload;
   const post = row.post_title ?? "your post";
@@ -73,7 +79,11 @@ function personLine(row: NotificationRow, name: string): Line | null {
       return { text: `${name} accepted your request${about}.`, href: conv ? `/chats/${conv}` : "/chats" };
     }
     case "handover_confirmed":
-      return { text: `${name} confirmed your handover for ${post}.`, href: postHref };
+      return { text: `${name} confirmed your handover for ${post}. Leave a review.`, href: receiptHref(p, postHref) };
+    case "review_waiting":
+      return { text: `${name} reviewed your handover. Write yours to see theirs.`, href: receiptHref(p, "/notifications") };
+    case "reviews_revealed":
+      return { text: `${name} reviewed you too. See both reviews.`, href: receiptHref(p, "/notifications") };
     default:
       return null;
   }

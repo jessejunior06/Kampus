@@ -35,7 +35,18 @@ describe("toNotificationView", () => {
 
   test("handovers", () => {
     expect(view({ type: "handover_confirmed", payload: { actor_id: "a1", post_id: "p1", handover_id: "h1" } }))
-      .toMatchObject({ text: "Ama confirmed your handover for Desk lamp.", href: "/posts/p1" });
+      .toMatchObject({ text: "Ama confirmed your handover for Desk lamp. Leave a review.", href: "/handover/h1" });
+    expect(view({ type: "handover_confirmed", payload: { actor_id: "a1", post_id: "p1" } }))
+      .toMatchObject({ href: "/posts/p1" });
+  });
+
+  test("reviews link to the receipt", () => {
+    expect(view({ type: "review_waiting", payload: { actor_id: "a1", handover_id: "h1" } }))
+      .toMatchObject({ text: "Ama reviewed your handover. Write yours to see theirs.", href: "/handover/h1" });
+    expect(view({ type: "reviews_revealed", payload: { actor_id: "a1", handover_id: "h1" } }))
+      .toMatchObject({ text: "Ama reviewed you too. See both reviews.", href: "/handover/h1" });
+    expect(view({ type: "reviews_revealed", payload: { actor_id: "a1", handover_id: "../x" } }))
+      .toMatchObject({ href: "/notifications" });
   });
 
   test("a post that's gone reads as 'your post'", () => {

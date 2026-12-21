@@ -14,7 +14,7 @@ export const REPORT_REASONS = [
 
 export type ReportReason = (typeof REPORT_REASONS)[number]["value"];
 
-export const REPORT_TARGETS = ["post", "comment", "message", "user"] as const;
+export const REPORT_TARGETS = ["post", "comment", "message", "user", "review"] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
 export type ReportInput = { targetType: ReportTarget; targetId: string; reason: ReportReason };

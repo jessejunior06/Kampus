@@ -872,6 +872,13 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Or "Enter code manually" (6 digits)
 - On valid scan: "Handover confirmed at [time]" + option to report an issue within 24h
 
+### Reviews after a handover (migration 28, decided by the user 2026-12-21)
+- Only the buyer and seller of a confirmed handover can review each other: 1–5 stars and one optional line (140 characters, no links or phone numbers), once each, within 14 days. Written only through `submit_review`; no edits
+- Blind: neither sees the other's review until both are in or the 14 days end
+- On `/handover/[id]` (the receipt). Notifications: "confirmed your handover… Leave a review", "reviewed your handover. Write yours to see theirs", "reviewed you too"
+- Profiles: "★ 4.8 · 12 reviews" next to the tier badge (an average from 3 reviewers up, otherwise just the count) and a Reviews section with the newest 10. The average counts each reviewer's newest review only, so swapped handovers between two accounts can't stack ratings. Reviews from blocked people or closed accounts don't show
+- Reviews can be reported (`target_type = 'review'`); admins hide or restore them. "Download my data" includes reviews you wrote
+
 ### `/admin` (role-gated, TOTP required)
 - `/admin/reports` — table (id, type, reason, priority, age, status), filter by status + reason, sorted by priority then age. Row → `/admin/reports/[id]`
 - `/admin/reports/[id]` — evidence, actions (hide post, warn, mute, suspend, ban), resolution notes, all logged to `moderation_actions` and `audit_log`

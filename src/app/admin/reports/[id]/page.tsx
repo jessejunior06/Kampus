@@ -50,6 +50,8 @@ function Evidence({ evidence }: { evidence: Record<string, unknown> }) {
   if (text(evidence.title)) fields.push(["Title", evidence.title as string]);
   if (text(evidence.body)) fields.push(["Text", evidence.body as string]);
   if (text(evidence.display_name)) fields.push(["Name", evidence.display_name as string]);
+  // Reviews (migration 28): the stars they gave.
+  if (typeof evidence.rating === "number") fields.push(["Rating", `${evidence.rating} of 5`]);
   if (sentAt) fields.push(["Sent", stamp(sentAt)]);
 
   if (fields.length === 0 && recent.length === 0 && media === 0) {

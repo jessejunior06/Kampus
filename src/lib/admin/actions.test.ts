@@ -7,6 +7,10 @@ describe("actionsFor", () => {
   test("content can be hidden and restored", () => {
     expect(actionsFor("post")).toEqual(["hide", "restore", "warn", "mute", "suspend", "ban", "reinstate", "dismiss"]);
   });
+  test("reviews can be hidden and restored too (migration 28)", () => {
+    expect(actionsFor("review")).toContain("hide");
+    expect(actionsFor("review")).toContain("restore");
+  });
   test("a user report has no hide or restore", () => {
     expect(actionsFor("user")).not.toContain("hide");
     expect(actionsFor("user")).not.toContain("restore");

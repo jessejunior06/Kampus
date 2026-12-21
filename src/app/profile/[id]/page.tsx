@@ -8,12 +8,15 @@ import { PostGrid } from "@/components/profile/PostGrid";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { SafetyMenu } from "@/components/safety/SafetyMenu";
+import { ProfileReviews } from "@/components/reviews/ProfileReviews";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { loadChatsBadge } from "@/lib/messages/load";
 import { loadConnection } from "@/lib/people/load";
 import { isUuid } from "@/lib/posts/input";
 import { isBlockedBetween, loadAuthorPosts, loadProfile, loadSocialLinks } from "@/lib/profile/load";
+import { ratingLabel } from "@/lib/reviews/input";
+import { loadProfileReviews } from "@/lib/reviews/load";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Profile · Kampus" };
@@ -22,6 +25,9 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
 
 /** §9 /profile/[id] — another student's profile. */
+/** Newest reviews shown on a profile (migration 28). */
+const REVIEWS_SHOWN = 10;
+
 export default async function OtherProfilePage({ params }: Props) {
   const { user } = await requireActiveAccount();
   const { id } = await params;
@@ -32,12 +38,13 @@ export default async function OtherProfilePage({ params }: Props) {
 
   // SECURITY: user client only — RLS decides which posts and links this viewer sees (§6 socials_read)
   const supabase = await createUserClient();
-  const [profile, posts, links, chatsBadge, connection] = await Promise.all([
+  const [profile, posts, links, chatsBadge, connection, reviews] = await Promise.all([
     loadProfile(supabase, id),
     loadAuthorPosts(supabase, user.id, id),
     loadSocialLinks(supabase, id),
     loadChatsBadge(supabase, user.id),
     loadConnection(supabase, id),
+    loadProfileReviews(supabase, id, REVIEWS_SHOWN),
   ]);
   if (!profile) notFound();
 
@@ -56,7 +63,7 @@ export default async function OtherProfilePage({ params }: Props) {
           <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
         </Link>
         <div className="space-y-4">
-          <ProfileHeader profile={profile} actions={menu} />
+          <ProfileHeader profile={profile} actions={menu} rating={ratingLabel(reviews.summary.count, reviews.summary.average)} />
           <ConnectButtons person={{ id: profile.id, name: profile.name }} initial={connection}
             requestHref={latest ? `/chats/new?post=${latest.id}` : null} />
         </div>
@@ -67,6 +74,8 @@ export default async function OtherProfilePage({ params }: Props) {
             <SocialLinks links={links} />
           </section>
         )}
+
+        <ProfileReviews reviews={reviews.reviews} viewerId={user.id} />
 
         <section className="space-y-4">
           <SectionHeader title="For sale" sub={posts.length === 1 ? "1 post" : `${posts.length} posts`} />

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/layout/BackLink";
+import { HandoverReviews } from "@/components/reviews/HandoverReviews";
 import { ReportButton } from "@/components/safety/ReportFlow";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { requireActiveAccount } from "@/lib/auth/account";
 import { canReportIssue, receiptTime } from "@/lib/handover/input";
 import { loadReceipt } from "@/lib/handover/load";
 import { isUuid } from "@/lib/posts/input";
+import { canReview, revealDate } from "@/lib/reviews/input";
+import { loadHandoverReviews } from "@/lib/reviews/load";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Handover receipt · Kampus" };
@@ -19,8 +22,12 @@ export default async function HandoverReceiptPage({ params }: Props) {
   const { user } = await requireActiveAccount();
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const receipt = await loadReceipt(await createUserClient(), user.id, id);
+  const supabase = await createUserClient();
+  const receipt = await loadReceipt(supabase, user.id, id);
   if (!receipt) notFound();
+  const reviews = receipt.confirmedAt
+    ? await loadHandoverReviews(supabase, user.id, receipt.id, receipt.other.name)
+    : { mine: null, theirs: null };
 
   const { confirmedAt } = receipt;
   const otherLabel = receipt.role === "buyer" ? "Seller" : "Buyer";
@@ -54,6 +61,13 @@ export default async function HandoverReceiptPage({ params }: Props) {
         </p>
         <p className="font-mono text-xs text-ink-soft">Receipt {receipt.id.slice(0, 8)}</p>
       </section>
+
+      {confirmedAt && (
+        <div className="mt-5">
+          <HandoverReviews handoverId={receipt.id} otherName={receipt.other.name} mine={reviews.mine} theirs={reviews.theirs}
+            open={canReview(confirmedAt, new Date())} revealOn={revealDate(confirmedAt)} />
+        </div>
+      )}
 
       <p className="mt-4 text-sm text-ink-soft">
         Kampus records that the item changed hands. It doesn&apos;t hold or refund money.

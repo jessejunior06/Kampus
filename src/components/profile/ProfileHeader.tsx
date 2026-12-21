@@ -3,10 +3,14 @@ import { Avatar } from "@/components/feed/PostCard";
 import { TierBadge } from "@/components/trust/TierBadge";
 import type { ProfileView } from "@/lib/profile/load";
 
-type Props = { profile: ProfileView; /** Buttons or a ⋯ menu on the right. */ actions?: ReactNode };
+type Props = {
+  profile: ProfileView;
+  /** Buttons or a ⋯ menu on the right. */ actions?: ReactNode;
+  /** "4.8 · 12 reviews" (migration 28), or null with no reviews. */ rating?: string | null;
+};
 
 /** §9 profile top: avatar, name, @username, campus · member since, tier badge, bio. */
-export function ProfileHeader({ profile, actions }: Props) {
+export function ProfileHeader({ profile, actions, rating = null }: Props) {
   return (
     <header className="space-y-3">
       <div className="flex items-start gap-4">
@@ -19,7 +23,10 @@ export function ProfileHeader({ profile, actions }: Props) {
           <p className="text-sm text-ink-soft">
             {profile.campus} · member since {profile.memberSince}
           </p>
-          <TierBadge tier={profile.tier} handovers={profile.handovers} />
+          <div className="flex flex-wrap items-center gap-2">
+            <TierBadge tier={profile.tier} handovers={profile.handovers} />
+            {rating && <a href="#reviews" className="font-mono text-sm text-ink hover:underline"><span aria-hidden>★ </span>{rating}</a>}
+          </div>
         </div>
         {actions && <div className="shrink-0">{actions}</div>}
       </div>

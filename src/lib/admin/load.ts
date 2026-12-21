@@ -88,6 +88,12 @@ async function loadTarget(type: ReportTarget, id: string): Promise<Found> {
     const visible = !data.deleted_at;
     return { personId: data.sender_id, target: { label: visible ? "Message is visible" : "Message is removed", visible } };
   }
+  if (type === "review") {
+    const { data } = await db.from("reviews").select("reviewer_id, status").eq("id", id).maybeSingle();
+    if (!data) return { personId: null, target: null };
+    const visible = data.status === "published";
+    return { personId: data.reviewer_id, target: { label: visible ? "Review is visible" : "Review is hidden", visible } };
+  }
   return { personId: id, target: null };
 }
 

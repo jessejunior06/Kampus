@@ -14,6 +14,10 @@ import { NotificationList } from "@/components/notifications/NotificationList";
 import { NotificationsLink } from "@/components/notifications/NotificationsLink";
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
+import { HandoverReviews } from "@/components/reviews/HandoverReviews";
+import { ratingLabel } from "@/lib/reviews/input";
+import type { ReviewView } from "@/lib/reviews/load";
+import { ProfileReviews } from "@/components/reviews/ProfileReviews";
 import { WantedCard } from "@/components/wanted/WantedCard";
 import { WantedStrip } from "@/components/wanted/WantedStrip";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
@@ -64,6 +68,13 @@ const SAMPLE_POSTS: PostCardData[] = [
   { id: "1", title: "Engineering maths textbook, 3rd ed.", priceGhs: 120, category: "Thrift", campus: "KNUST", sellerName: "Esi Mensah", postedAgo: "2h", likes: 4, liked: true, saved: false,
     imageUrl: SAMPLE_PHOTOS[0], photos: SAMPLE_PHOTOS },
   { id: "2", title: "Braids, any style, Saturday slots", priceGhs: null, category: "Hair", campus: "KNUST", sellerName: "Akua B.", postedAgo: "1d", likes: 11, liked: false, saved: true },
+];
+
+const SAMPLE_REVIEWS: ReviewView[] = [
+  { id: "r1", rating: 5, body: "On time, and the book was exactly as described.", role: "buyer", createdAt: "2026-12-20T10:00:00Z",
+    reviewerId: "r1", reviewerName: "Kojo Asante" },
+  { id: "r2", rating: 4, body: null, role: "seller", createdAt: "2026-12-20T11:00:00Z",
+    reviewerId: "r2", reviewerName: "Efua Mensah", avatarUrl: SAMPLE_PHOTOS[0] },
 ];
 
 const SAMPLE_REQUESTS: PostCardData[] = [
@@ -196,6 +207,17 @@ export default function StylePage() {
           </ul>
           {/* On your own post, not live: tap to see what the seller is told. */}
           <SaleControl live={false} postId={SAMPLE_ID} initial="available" />
+        </div>
+      </Block>
+
+      <Block title="Reviews">
+        <div className="max-w-md space-y-4">
+          {/* Only after a confirmed handover; blind until both are in or 14 days pass (migration 28). */}
+          <ProfileHeader profile={SAMPLE_PROFILE} rating={ratingLabel(12, 4.83)} />
+          <HandoverReviews live={false} handoverId={SAMPLE_ID} otherName="Kojo" mine={null} theirs={null} open revealOn="4 Jan" />
+          <HandoverReviews live={false} handoverId={SAMPLE_ID} otherName="Kojo" mine={SAMPLE_REVIEWS[0]} theirs={null} open revealOn="4 Jan" />
+          <HandoverReviews live={false} handoverId={SAMPLE_ID} otherName="Kojo" mine={SAMPLE_REVIEWS[0]} theirs={SAMPLE_REVIEWS[1]} open revealOn="4 Jan" />
+          <ProfileReviews reviews={SAMPLE_REVIEWS} viewerId="nobody" />
         </div>
       </Block>
 
