@@ -15,6 +15,9 @@ import { NotificationsLink } from "@/components/notifications/NotificationsLink"
 import { SaleChip } from "@/components/posts/SaleChip";
 import { SaleControl } from "@/components/posts/SaleControl";
 import { AlertList } from "@/components/alerts/AlertList";
+import { BoardCard } from "@/components/board/BoardCard";
+import { HomeShortcuts } from "@/components/home/HomeShortcuts";
+import { BOARD_FORM } from "@/lib/board/kinds";
 import { GridPlaceholder, PostCardPlaceholder, ProfilePlaceholder, RowsPlaceholder } from "@/components/loading/Placeholders";
 import { GetAlertsButton } from "@/components/alerts/GetAlertsButton";
 import { HandoverReviews } from "@/components/reviews/HandoverReviews";
@@ -22,7 +25,6 @@ import { ratingLabel } from "@/lib/reviews/input";
 import type { ReviewView } from "@/lib/reviews/load";
 import { ProfileReviews } from "@/components/reviews/ProfileReviews";
 import { WantedCard } from "@/components/wanted/WantedCard";
-import { WantedStrip } from "@/components/wanted/WantedStrip";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
 import { ExploreTabs } from "@/components/explore/ExploreTabs";
 import { PeopleResults } from "@/components/explore/PeopleResults";
@@ -85,6 +87,16 @@ const SAMPLE_REQUESTS: PostCardData[] = [
     postedAgo: "40m", likes: 0, liked: false, saved: false, photos: [SAMPLE_PHOTOS[1]], imageUrl: SAMPLE_PHOTOS[1] },
   { id: "w2", kind: "wanted", title: "Someone to print 40 pages tonight", priceGhs: null, category: "Printing", campus: "UG", sellerName: "Efua Mensah",
     postedAgo: "3h", likes: 0, liked: false, saved: false },
+];
+
+const SAMPLE_BOARD: PostCardData[] = [
+  { id: "b1", kind: "lost", title: "Blue Casio calculator, near the Main Library", priceGhs: null, category: "Other", campus: "KNUST",
+    sellerName: "Ama Owusu", postedAgo: "1h", likes: 0, liked: false, saved: false,
+    body: "Black case with my name on a sticker inside. Last had it on the second floor on Tuesday afternoon. Please message me if you see it, I have a test on Friday and need it back." },
+  { id: "b2", kind: "found", title: "Black umbrella in Hall 3 common room", priceGhs: null, category: "Other", campus: "UG",
+    sellerName: "Kojo Asante", postedAgo: "5h", likes: 0, liked: false, saved: false, photos: [SAMPLE_PHOTOS[1]] },
+  { id: "b3", kind: "notice", title: "Maths study group, Thursdays 6pm", priceGhs: null, category: "Other", campus: "UCC",
+    sellerName: "Efua Mensah", postedAgo: "2d", likes: 0, liked: false, saved: false },
 ];
 
 /** A stand-in profile photo (inline SVG: /style loads nothing from storage). */
@@ -248,11 +260,20 @@ export default function StylePage() {
         </div>
       </Block>
 
+      <Block title="Noticeboard">
+        <div className="max-w-md space-y-4">
+          {/* Lost, found and notices (migration 31): their own section at /board. */}
+          <HomeShortcuts />
+          {SAMPLE_BOARD.map((p) => <BoardCard key={p.id} post={p} />)}
+          <BoardCard post={{ ...SAMPLE_BOARD[0], mine: true }} />
+          <SaleControl live={false} postId={SAMPLE_ID} initial="available" kind="lost" />
+          <p className="rounded-sm border border-ink/20 p-3 text-sm text-ink">{BOARD_FORM.found.note}</p>
+        </div>
+      </Block>
+
       <Block title="Looking for">
         <div className="max-w-md space-y-4">
           {/* Requests have their own section: never mixed into the feed or Explore. */}
-          <WantedStrip requests={SAMPLE_REQUESTS.slice(0, 2)} />
-          <WantedStrip requests={[]} />
           <WantedCard post={SAMPLE_REQUESTS[0]} />
           <WantedCard post={{ ...SAMPLE_REQUESTS[1], mine: true }} />
           <SaleControl live={false} postId={SAMPLE_ID} initial="available" kind="wanted" />

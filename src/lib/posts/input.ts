@@ -52,11 +52,23 @@ export function parsePostFields(raw: Record<string, string | undefined>): Parsed
   return { ok: true, data: { title, body: body || null, priceGhs, category, campusId } };
 }
 
-/** offer = something for sale; wanted = a "Looking for" request (migration 27). */
-export const POST_KINDS = ["offer", "wanted"] as const;
+/**
+ * offer = something for sale; wanted = a "Looking for" request (migration 27);
+ * lost, found, notice = the campus noticeboard (migration 31).
+ */
+export const POST_KINDS = ["offer", "wanted", "lost", "found", "notice"] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 export const isPostKind = (value: unknown): value is PostKind =>
   typeof value === "string" && (POST_KINDS as readonly string[]).includes(value);
+/** Database values, read defensively: anything unexpected is an item for sale. */
+export const toPostKind = (value: unknown): PostKind => (isPostKind(value) ? value : "offer");
+
+export const BOARD_KINDS = ["lost", "found", "notice"] as const;
+export type BoardKind = (typeof BOARD_KINDS)[number];
+export const isBoardKind = (value: unknown): value is BoardKind =>
+  typeof value === "string" && (BOARD_KINDS as readonly string[]).includes(value);
+/** The 3-a-day limit counts the three board kinds together (matches enforce_post_limit). */
+export const kindsCountedWith = (kind: PostKind): readonly PostKind[] => (isBoardKind(kind) ? BOARD_KINDS : [kind]);
 
 /** "Looking for" requests: photos are optional, 2 at most. */
 export const WANTED_MAX_IMAGES = 2;
@@ -66,6 +78,7 @@ export function checkImageCount(count: number, kind: PostKind = "offer"): string
   if (kind === "wanted") {
     return count > WANTED_MAX_IMAGES ? `Up to ${WANTED_MAX_IMAGES} photos per request.` : null;
   }
+  if (isBoardKind(kind)) return count > WANTED_MAX_IMAGES ? `Up to ${WANTED_MAX_IMAGES} photos per notice.` : null;
   if (count < MIN_IMAGES) return "Add at least one photo.";
   if (count > MAX_IMAGES) return `Up to ${MAX_IMAGES} photos per post.`;
   return null;

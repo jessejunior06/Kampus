@@ -5,10 +5,10 @@ import { PostTextFields, type PostTextValues } from "@/components/posts/PostText
 import { Button } from "@/components/ui/Button";
 import { NETWORK_ERROR, postJson } from "@/lib/post-json";
 
-type Props = { postId: string; initial: PostTextValues; campuses: { id: string; name: string }[]; wanted?: boolean };
+type Props = { postId: string; initial: PostTextValues; campuses: { id: string; name: string }[]; wanted?: boolean; board?: boolean };
 
 /** Edit a post's text (migration 24). Photos stay: to change them, delete and post again. */
-export function EditPostForm({ postId, initial, campuses, wanted = false }: Props) {
+export function EditPostForm({ postId, initial, campuses, wanted = false, board = false }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,7 @@ export function EditPostForm({ postId, initial, campuses, wanted = false }: Prop
   const ready = values.title.trim() && values.category && values.campusId;
   return (
     <form onSubmit={submit} className="mt-6 space-y-5">
-      <PostTextFields values={values} onChange={setValues} campuses={campuses} wanted={wanted} />
+      <PostTextFields values={values} onChange={setValues} campuses={campuses} wanted={wanted} board={board} />
       <p className="text-sm text-ink-soft">Photos can&apos;t be changed. Edited posts show &ldquo;Edited&rdquo; next to the time.</p>
       {error && <p role="alert" className="text-sm text-ink">{error}</p>}
       <Button type="submit" size="lg" className="w-full" disabled={busy || !ready || !changed}>

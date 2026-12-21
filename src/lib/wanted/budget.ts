@@ -13,5 +13,3 @@ export function wantedEmptyMessage(myCampusOnly: boolean): string {
 
 /** Requests shown on the Looking for page; older ones drop off. */
 export const WANTED_LIMIT = 50;
-/** Requests previewed on Home. */
-export const WANTED_PREVIEW = 3;

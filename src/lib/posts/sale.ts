@@ -1,5 +1,5 @@
 // Sold / Reserved (migration 24). The seller's own label, separate from moderation status.
-import type { PostKind } from "./input";
+import { isBoardKind, type PostKind } from "./input";
 
 export const SALE_STATES = ["available", "reserved", "sold"] as const;
 export type SaleState = (typeof SALE_STATES)[number];
@@ -12,13 +12,23 @@ export const toSaleState = (value: unknown): SaleState => (isSaleState(value) ? 
 
 /** The chip on cards and the post page. Nothing for available posts. A request that's sold is "Found". */
 export function saleLabel(state: SaleState, kind: PostKind = "offer"): string | null {
-  if (state === "sold") return kind === "wanted" ? "Found" : "Sold";
+  if (state === "sold") {
+    if (kind === "wanted") return "Found";
+    if (kind === "notice") return "Closed";
+    return isBoardKind(kind) ? "Returned" : "Sold";
+  }
   if (state === "reserved") return "Reserved";
   return null;
 }
 
 /** Shown to the seller after they change it. */
 export function saleDoneMessage(state: SaleState, kind: PostKind = "offer"): string {
+  if (isBoardKind(kind)) {
+    if (state !== "sold") return "Open again. It shows on the board until 14 days after you posted it.";
+    return kind === "notice"
+      ? "Marked closed. It's off the board, and no one new can message you about it."
+      : "Marked returned. It's off the board, and no one new can message you about it.";
+  }
   if (kind === "wanted") {
     return state === "sold"
       ? "Marked found. It's off Looking for, and no one new can message you about it."
@@ -32,6 +42,8 @@ export function saleDoneMessage(state: SaleState, kind: PostKind = "offer"): str
 /** The author's choices, in order. Requests are only open or found. */
 export function saleOptions(kind: PostKind = "offer"): { value: SaleState; label: string }[] {
   if (kind === "wanted") return [{ value: "available", label: "Still looking" }, { value: "sold", label: "Found" }];
+  if (kind === "notice") return [{ value: "available", label: "Open" }, { value: "sold", label: "Closed" }];
+  if (isBoardKind(kind)) return [{ value: "available", label: "Still open" }, { value: "sold", label: "Returned" }];
   return [
     { value: "available", label: "For sale" },
     { value: "reserved", label: "Reserved" },

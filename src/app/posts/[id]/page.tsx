@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { isBoardKind } from "@/lib/posts/input";
+import { backHref, boardKindLabel, editLabel, messageLabel } from "@/lib/board/kinds";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -30,10 +32,12 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   if (!detail) notFound();
   const { post, comments } = detail;
   const wanted = post.kind === "wanted";
+  const board = isBoardKind(post.kind) ? post.kind : null;
+  const back = backHref(post.kind);
 
   return (
     <main className="mx-auto max-w-md space-y-5 px-4 pb-16 pt-4">
-      <Link href={wanted ? "/wanted" : "/"} aria-label={wanted ? "Back to Looking for" : "Back to the feed"} className="-ml-2 inline-flex rounded-pill p-2 hover:bg-ink/[0.06]">
+      <Link href={back} aria-label={wanted ? "Back to Looking for" : board ? "Back to the board" : "Back to the feed"} className="-ml-2 inline-flex rounded-pill p-2 hover:bg-ink/[0.06]">
         <ArrowLeft aria-hidden strokeWidth={1.8} className="h-6 w-6" />
       </Link>
       <header className="flex items-center gap-3">
@@ -42,20 +46,22 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <p className="truncate font-medium">
             <Link href={post.mine ? "/profile" : `/profile/${post.authorId}`} className="hover:underline">{post.sellerName}</Link>
           </p>
-          <p className="truncate text-xs text-ink-soft">{post.category} · {post.campus}</p>
+          <p className="truncate text-xs text-ink-soft">{board ? post.campus : `${post.category} · ${post.campus}`}</p>
         </div>
         <span className="ml-auto shrink-0 font-mono text-xs text-ink-soft">{post.postedAgo}{post.edited && " · Edited"}</span>
         {!post.mine && (
           <SafetyMenu report={{ targetType: "post", targetId: post.id }}
-            block={{ userId: post.authorId, name: post.sellerName, after: "/" }} />
+            block={{ userId: post.authorId, name: post.sellerName, after: back }} />
         )}
       </header>
       {post.photos.length > 0 && <PhotoCarousel urls={post.photos} title={post.title} framed />}
       <div className="space-y-3">
-        {wanted && <p className="text-xs font-medium uppercase tracking-[0.1em] text-ink-soft">Looking for</p>}
+        {(wanted || board) && (
+          <p className="text-xs font-medium uppercase tracking-[0.1em] text-ink-soft">{board ? boardKindLabel(board) : "Looking for"}</p>
+        )}
         <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight">{post.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          {wanted
+          {board ? null : wanted
             ? <p className="font-mono text-sm">{budgetLabel(post.priceGhs)}</p>
             : post.priceGhs === null ? <p className="text-sm text-ink-soft">Ask for price</p> : <PriceTag price={post.priceGhs} />}
           <SaleChip state={post.saleState} kind={post.kind} />
@@ -66,12 +72,12 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <section aria-label="Manage your post" className="space-y-3 rounded border border-ink/10 p-4">
           <SaleControl postId={post.id} initial={post.saleState} kind={post.kind} />
           <Link href={`/posts/${post.id}/edit`} className="inline-flex h-9 items-center rounded-pill border border-ink/20 px-4 text-sm font-medium hover:bg-ink/[0.06]">
-            {wanted ? "Edit request" : "Edit post"}
+            {editLabel(post.kind)}
           </Link>
         </section>
       )}
       <PostActions postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} mine={post.mine}
-        sold={post.saleState === "sold"} wanted={wanted} />
+        sold={post.saleState === "sold"} messageLabel={messageLabel(post.kind)} />
       <SectionHeader title="Comments" sub={comments.length === 1 ? "1 comment" : `${comments.length} comments`} />
       <Comments postId={post.id} initial={comments} />
     </main>

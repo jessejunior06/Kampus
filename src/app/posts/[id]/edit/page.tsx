@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { editLabel } from "@/lib/board/kinds";
+import { isBoardKind, toPostKind } from "@/lib/posts/input";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/layout/BackLink";
 import { requireActiveAccount } from "@/lib/auth/account";
@@ -35,8 +37,8 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-4">
       <BackLink href={`/posts/${id}`} label="Back to the post" />
-      <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight">{post.kind === "wanted" ? "Edit request" : "Edit post"}</h1>
-      <EditPostForm postId={id} initial={initial} campuses={campuses ?? []} wanted={post.kind === "wanted"} />
+      <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight">{editLabel(toPostKind(post.kind))}</h1>
+      <EditPostForm postId={id} initial={initial} campuses={campuses ?? []} wanted={post.kind === "wanted"} board={isBoardKind(post.kind)} />
     </main>
   );
 }

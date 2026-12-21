@@ -4,6 +4,8 @@ import { loadCooldown } from "@/lib/messages/load";
 import { fail, guardSession } from "@/lib/posts/engagement-route";
 import { isUuid } from "@/lib/posts/input";
 import { notifyNewRequest } from "@/lib/push/notify";
+import { closedMessage } from "@/lib/board/kinds";
+import { toPostKind } from "@/lib/posts/input";
 import { allow } from "@/lib/rate-limit";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
   const { data: post } = await supabase.from("posts").select("author_id, sale_state, kind")
     .eq("id", payload.postId).eq("status", "published").maybeSingle<{ author_id: string; sale_state: string; kind: string }>();
   if (!post) return fail(GONE_ERROR, 404);
-  if (post.sale_state === "sold") return fail(post.kind === "wanted" ? "They've already found one." : "This has been sold.", 409);
+  if (post.sale_state === "sold") return fail(closedMessage(toPostKind(post.kind)), 409);
   if (post.author_id === session.userId) return fail("This is your own post.", 400);
 
   // SECURITY: ownership — from_user_id comes from the session (§10)

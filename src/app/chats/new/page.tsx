@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { closedMessage } from "@/lib/board/kinds";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -30,11 +31,11 @@ export default async function NewRequestPage({ searchParams }: Props) {
   if (!target) notFound();
   if (target.existing?.conversationId) redirect(`/chats/${target.existing.conversationId}`);
 
-  const { post, seller, mine, sold, wanted, existing } = target;
+  const { post, seller, mine, sold, kind, existing } = target;
   let state: ReactNode = <NewRequestForm postId={post.id} disabled={cooldown !== null} />;
   if (mine) state = <p className="text-ink-soft">This is your post. Buyers message you from here.</p>;
   else if (sold && !existing) {
-    state = <p className="text-ink-soft">{wanted ? "They've already found one." : "This has been sold. Search for something similar on Explore."}</p>;
+    state = <p className="text-ink-soft">{kind === "offer" ? "This has been sold. Search for something similar on Explore." : closedMessage(kind)}</p>;
   }
   else if (existing?.status === "pending") state = <p className="font-medium">{SENT_COPY}</p>;
   else if (existing) state = <p className="text-ink-soft">{seller.name} didn&apos;t accept this request.</p>;

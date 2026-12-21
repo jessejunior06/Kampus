@@ -33,6 +33,8 @@ const LIMITS = {
   avatar: { tokens: 10, window: "1 d" },
   postEdit: { tokens: 20, window: "1 d" },
   wanted: { tokens: 3, window: "1 d" },
+  // Noticeboard and lost and found (migration 31): 3 a day across the three kinds.
+  board: { tokens: 3, window: "1 d" },
   saleState: { tokens: 30, window: "1 d" },
   // Reviews after a handover (migration 28): one per handover anyway.
   review: { tokens: 20, window: "1 d" },

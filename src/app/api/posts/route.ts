@@ -10,13 +10,16 @@ import { createUserClient } from "@/lib/supabase/server";
 import {
   PUBLIC_BUCKET, REVIEW_BUCKET, postsToday, prepareImages, removeImages, uploadImages,
 } from "@/lib/posts/create";
-import { POSTS_PER_DAY, checkImageCount, isPostKind, parsePostFields, type PostFields, type PostKind } from "@/lib/posts/input";
+import { POSTS_PER_DAY, checkImageCount, isBoardKind, isPostKind, parsePostFields, type PostFields, type PostKind } from "@/lib/posts/input";
 
+const BOARD_LIMIT_ERROR = `You've posted ${POSTS_PER_DAY} times on the board in the last 24 hours. Try again tomorrow.`;
 const LIMIT_ERRORS: Record<PostKind, string> = {
   offer: `You've posted ${POSTS_PER_DAY} times in the last 24 hours. Try again tomorrow.`,
   wanted: `You've asked for ${POSTS_PER_DAY} things in the last 24 hours. Try again tomorrow.`,
+  lost: BOARD_LIMIT_ERROR, found: BOARD_LIMIT_ERROR, notice: BOARD_LIMIT_ERROR,
 };
 const WAIT_ERROR = "You can post a request once your account is a day old.";
+const BOARD_WAIT_ERROR = "You can post on the board once your account is a day old.";
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 type NewPost = { id: string; authorId: string; fields: PostFields; kind: PostKind; bucket: string; paths: string[] };
@@ -74,12 +77,17 @@ export async function POST(req: Request) {
   // SECURITY: who may post — selling needs Tier 1; requests need a day-old account (also RLS)
   if (kind === "offer" && profile.tier < 1) return fail("Verify with your student ID to start selling.", 403);
   if (kind === "wanted" && (await inFirstDay(user.id))) return fail(WAIT_ERROR, 403);
+  // SECURITY: the board (migration 31) has the same day-old rule (also RLS)
+  const board = isBoardKind(kind);
+  if (board && (await inFirstDay(user.id))) return fail(BOARD_WAIT_ERROR, 403);
 
   const admin = createAdminClient();
   if ((await postsToday(admin, user.id, kind)) >= POSTS_PER_DAY) return fail(LIMIT_ERRORS[kind], 429);
 
   const parsed = parsePostFields({
-    title: text("title"), body: text("body"), price: text("price"), category: text("category"), campusId: text("campusId"),
+    // Board posts have no price or category (posts_board_no_price; category is always Other).
+    title: text("title"), body: text("body"), price: board ? "" : text("price"),
+    category: board ? "Other" : text("category"), campusId: text("campusId"),
   });
   if (!parsed.ok) return fail(parsed.error, 400);
   const files = form.getAll("images").filter((f): f is File => f instanceof File);
@@ -87,7 +95,7 @@ export async function POST(req: Request) {
   if (countError) return fail(countError, 400);
 
   // SECURITY: rate limit posts per user (§10), also enforced by the DB trigger.
-  if (!(await allow(kind === "offer" ? "post" : "wanted", [`user:${user.id}`]))) return fail(LIMIT_ERRORS[kind], 429);
+  if (!(await allow(kind === "offer" ? "post" : board ? "board" : "wanted", [`user:${user.id}`]))) return fail(LIMIT_ERRORS[kind], 429);
 
   const prepared = files.length > 0 ? await prepareImages(files) : { ok: true as const, images: [], held: false };
   if (!prepared.ok) return fail(prepared.error, 400);

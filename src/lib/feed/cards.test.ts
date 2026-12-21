@@ -90,6 +90,16 @@ describe("toCards", () => {
     expect(card.imageUrl).toBe(card.photos?.[0]);
   });
 
+  test("carries the description for noticeboard cards; none when empty", () => {
+    const [withBody, without] = toCards({
+      order: [{ id: "a", like_count: 0 }, { id: "b", like_count: 0 }],
+      rows: [row("a", { body: "Blue lanyard, KNUST ID. Lost near the library." }), row("b", { body: "  " })],
+      liked: new Set(), saved: new Set(), supabaseUrl: "https://abc.supabase.co", viewerId: "me", now: NOW,
+    });
+    expect(withBody.body).toBe("Blue lanyard, KNUST ID. Lost near the library.");
+    expect(without.body).toBeUndefined();
+  });
+
   test("marks the viewer's own posts", () => {
     const cards = toCards({
       order: [{ id: "a", like_count: 0 }, { id: "b", like_count: 0 }],

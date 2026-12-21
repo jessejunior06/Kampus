@@ -31,6 +31,8 @@ export type PostCardData = {
   mine?: boolean;
   /** Migration 24. Sold posts have no "Message seller". */
   saleState?: SaleState;
+  /** The description, when there is one: shown on noticeboard cards. */
+  body?: string;
   /** Migration 27: "wanted" is a Looking for request; the price is a budget. */
   kind?: PostKind;
 };

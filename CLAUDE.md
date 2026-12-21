@@ -762,6 +762,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - SegmentedControl: Fresh | Friends | Popular | Near me — Fresh = newest, Friends = people you've added, newest first (migration 26, decided by the user 2026-12-20; someone adding you doesn't put their posts here), Popular = most liked last 7 days, Near me = same campus
 - Friends empty state: "No posts from people you've added yet. Find people to add →" with link to `/add`
 - SearchBar (navigates to `/explore?q=`)
+- Two small chips under it (decided by the user 2026-12-21, so the feed stays the main thing): "Looking for" → `/wanted`, "Noticeboard" → `/board`
 - Info line (only if user has an active handover): ★ At a handover? Scan the buyer's code to confirm.
 - SectionHeader "New on campus" / "posted in the last 3 days"
 - PostCard list (infinite scroll, 20 per page)
@@ -797,9 +798,18 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ### `/wanted` — Looking for (migration 27, decided by the user 2026-12-20)
 - "Looking for" requests: "Need a scientific calculator, under GH₵ 100". Stored as posts with `kind = 'wanted'`; `price_ghs` is the budget ("Budget up to GH₵ 100" / "Budget open", mono ink, never the orange PriceTag)
 - Anyone active can post one once their 24h new-account wait is over (no student ID needed; selling still needs Tier 1). 0 to 2 photos, through the §10 pipeline. 3 requests a day, counted apart from posts for sale
-- Their own section only: never in Home's feed, Explore or profile grids. Home shows a "Looking for" strip (newest 3, "See all", "Ask for it →") above "New on campus"; `/wanted` lists open ones newest first, All campuses | My campus
+- Their own section only: never in Home's feed, Explore or profile grids. Home links to it with a small "Looking for" chip under the search bar; `/wanted` lists open ones newest first, All campuses | My campus
 - "I have this" sends a message request about the request. The author marks it Still looking | Found; found ones leave the list and take no new requests
 - `/wanted/new`: "Ask for something" form (the `/create` fields with Budget, optional photos)
+
+### `/board` — noticeboard and lost and found (migration 31, decided by the user 2026-12-21)
+- Posts with `kind` 'lost', 'found' or 'notice': no price (`posts_board_no_price`), category always Other, 0 to 2 photos through the §10 pipeline
+- Anyone active can post once their 24h new-account wait is over (no student ID). 3 board posts a day across the three kinds, counted apart from selling and "Looking for"
+- Its own section only: never in Home's feed, Explore, profile grids or alerts. Home links to it with a small "Noticeboard" chip under the search bar. `/board` lists open posts from the last 14 days, newest first (`board_page`): All | Lost | Found | Notices, All campuses | My campus
+- Buttons send a message request: "I found this" (lost), "This is mine" (found), "Message" (notice). The author marks Still open | Returned (lost, found) or Open | Closed (notice); closed posts leave the board and take no new requests
+- Found form warns: no photos of ID cards, bank cards or phone screens; first name only; say where you'll hand it in. Reports remove posts that break this
+- No handovers on board posts (trigger `handovers_board_guard`): a return isn't a sale and mustn't add to "N handovers"
+- `/board/new`: "Post a notice" with Lost | Found | Notice, title, campus, description, photos
 
 ### `/posts/[id]` and `/posts/[id]/edit` (migration 24)
 - Your own post: For sale | Reserved | Sold control and an "Edit post" link. Sold hides "Message seller" everywhere

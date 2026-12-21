@@ -1,5 +1,6 @@
 import type { PostCardData } from "@/components/feed/PostCard";
 import { avatarUrl } from "@/lib/profile/avatar";
+import { toPostKind } from "@/lib/posts/input";
 import { toSaleState } from "@/lib/posts/sale";
 
 /** The bucket whose photos are public. Anything else (pending-review) never gets a URL. */
@@ -16,6 +17,8 @@ export type FeedOrder = { id: string; like_count: number };
 export type FeedRow = {
   id: string;
   title: string;
+  /** The description: shown on noticeboard cards (migration 31). */
+  body?: string | null;
   price_ghs: number | string | null;
   category: string;
   created_at: string;
@@ -103,7 +106,8 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       saved: saved.has(id),
       mine: row.author_id === viewerId,
       saleState: toSaleState(row.sale_state),
-      kind: row.kind === "wanted" ? "wanted" : "offer",
+      kind: toPostKind(row.kind),
+      body: row.body?.trim() || undefined,
     }];
   });
 }

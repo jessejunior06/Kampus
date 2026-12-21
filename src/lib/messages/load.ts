@@ -1,4 +1,5 @@
 import "server-only";
+import { isBoardKind, toPostKind, type PostKind } from "@/lib/posts/input";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
 import { avatarUrl } from "@/lib/profile/avatar";
@@ -62,6 +63,8 @@ export type RequestTarget = {
   sold: boolean;
   /** A "Looking for" request: you're offering them what they asked for. */
   wanted: boolean;
+  /** Migration 31: the board has its own wording for closed posts. */
+  kind: PostKind;
   /** What already happened between this buyer and seller about this post. */
   existing: { status: string; conversationId: string | null } | null;
 };
@@ -94,6 +97,7 @@ export async function loadRequestTarget(
     mine: post.author_id === userId,
     sold: post.sale_state === "sold",
     wanted: post.kind === "wanted",
+    kind: toPostKind(post.kind),
     existing: request
       ? { status: request.status, conversationId: request.status === "accepted" ? await findChat(supabase, postId, post.author_id) : null }
       : null,
@@ -116,12 +120,13 @@ export type ChatHeader = {
   otherName: string;
   otherUsername: string | null;
   otherAvatarUrl?: string;
-  post: { id: string; title: string; priceGhs: number | null; /** The viewer wrote it: they scan handover codes. */ mine: boolean } | null;
+  post: { id: string; title: string; priceGhs: number | null; /** The viewer wrote it: they scan handover codes. */ mine: boolean;
+    /** Board posts (migration 31) have no handover. */ board: boolean } | null;
 };
 
 type ConversationRow = {
   id: string;
-  post: { id: string; title: string; price_ghs: number | string | null; author_id: string } | null;
+  post: { id: string; title: string; price_ghs: number | string | null; author_id: string; kind: string } | null;
 };
 
 /** One conversation and its latest messages. Null when this user isn't a member. */
@@ -129,7 +134,7 @@ export async function loadConversation(
   supabase: SupabaseClient, userId: string, conversationId: string,
 ): Promise<{ header: ChatHeader; messages: MessageView[] } | null> {
   const { data: conv, error } = await supabase.from("conversations")
-    .select("id, post:posts!post_id(id, title, price_ghs, author_id)").eq("id", conversationId)
+    .select("id, post:posts!post_id(id, title, price_ghs, author_id, kind)").eq("id", conversationId)
     .maybeSingle<ConversationRow>();
   check(error, "conversation");
   if (!conv) return null;
@@ -152,7 +157,7 @@ export async function loadConversation(
       otherUsername: other.data?.profile?.username ?? null,
       otherAvatarUrl: avatarUrl(serverEnv.supabaseUrl(), other.data?.profile?.avatar_path),
       post: conv.post
-        ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs), mine: conv.post.author_id === userId }
+        ? { id: conv.post.id, title: conv.post.title, priceGhs: toPrice(conv.post.price_ghs), mine: conv.post.author_id === userId, board: isBoardKind(conv.post.kind) }
         : null,
     },
     messages: [...(messages.data ?? [])].reverse().map((row) => toMessageView(row, userId, now)),

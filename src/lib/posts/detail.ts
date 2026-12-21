@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
 import { avatarUrl } from "@/lib/profile/avatar";
-import type { PostKind } from "@/lib/posts/input";
+import { toPostKind, type PostKind } from "@/lib/posts/input";
 import { toSaleState, type SaleState } from "@/lib/posts/sale";
 import { photoUrls, timeAgo, toPrice, type FeedRow } from "@/lib/feed/cards";
 import { toCommentView, type CommentRow, type CommentView } from "./engagement";
@@ -79,7 +79,7 @@ export async function loadPostDetail(
       saved: Boolean(saved.data),
       mine: row.author_id === userId,
       saleState: toSaleState(row.sale_state),
-      kind: row.kind === "wanted" ? "wanted" : "offer",
+      kind: toPostKind(row.kind),
       edited: row.edited_at !== null,
     },
     comments: (comments.data ?? []).map((c) => toCommentView(c, userId, now)),
