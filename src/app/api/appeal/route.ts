@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isSameOrigin } from "@/lib/security/origin";
 import { allow } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createUserClient } from "@/lib/supabase/server";
+import { createUserClient, getRequestUser } from "@/lib/supabase/server";
 import { buildAppealReport } from "@/lib/signup/guards";
 
 const Body = z.object({ text: z.string().max(4000) });
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   // SECURITY: auth required — resolve the user before anything else (§10)
   const supabase = await createUserClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(supabase);
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

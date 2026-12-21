@@ -12,7 +12,6 @@ behavior, follow this document.
 **DO NOT build, suggest, or add:**
 - Dating features, swipe/match flows, gender fields, age-range preferences
 - Payments, escrow, holding of any money, Stripe/Paystack/Flutterwave integration
-- Native iOS/Android apps (PWA only for now)
 - IP-based rate limiting or IP-based account limits
 - University email verification, `.edu.gh` domains, or SSO
 - End-to-end encryption (server-side encryption + RLS only)
@@ -76,6 +75,7 @@ an anonymous classifieds board.
 | Error tracking | **Sentry** | Free tier |
 | Deploy | **Cloudflare Pages** or **Railway** | NOT Vercel free tier (commercial use forbidden) |
 | Cron | **Supabase pg_cron** | Media deletion, message retention, request expiry |
+| Mobile apps | **React Native + Expo** | iOS and Android from one codebase, in this repo under mobile/ (decided by the user, 2026-12-21). Plan: `docs/mobile-plan.md` (approved 2026-12-21): token sign-in alongside the cookie, Turnstile in a web view, random install ID as the §4 device signal, iPhone first, Expo EAS Build |
 
 **Never** put `SUPABASE_SERVICE_ROLE_KEY` in client code. Only in `app/api/*/route.ts` and server-side helpers.
 

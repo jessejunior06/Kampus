@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isSameOrigin } from "@/lib/security/origin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createUserClient } from "@/lib/supabase/server";
+import { createUserClient, getRequestUser } from "@/lib/supabase/server";
 import { checkAge } from "@/lib/signup/age";
 import { checkEmail, hashFingerprint } from "@/lib/signup/guards";
 import { checkUsername, usernameDbError } from "@/lib/profile/username";
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   // SECURITY: auth required — resolve the user before anything else (§10)
   const supabase = await createUserClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getRequestUser(supabase);
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

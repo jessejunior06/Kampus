@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // The Expo app has its own lint and typecheck (docs/mobile-plan.md).
+      "mobile/**",
     ],
   },
 ];

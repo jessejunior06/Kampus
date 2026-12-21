@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { bearerAssurance, readBearer } from "@/lib/auth/bearer";
 import { hardenCookieOptions, isPublicPath, isSecondFactorPath, needsSecondFactor } from "@/lib/auth/flow";
 
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
@@ -14,8 +16,20 @@ export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   let signedIn = false;
   let secondFactorDue = false;
+  const { pathname } = req.nextUrl;
+  // The mobile app signs in by bearer token, on API routes only (docs/mobile-plan.md).
+  // Pages stay cookie-only. A request with a token ignores its cookies.
+  const token = pathname.startsWith("/api/") ? readBearer(req.headers) : null;
 
-  if (url && anonKey) {
+  if (url && anonKey && token) {
+    // SECURITY: the token is verified by Supabase here, and again by each route.
+    const supabase = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data } = await supabase.auth.getUser(token);
+    signedIn = Boolean(data.user);
+    if (data.user) secondFactorDue = needsSecondFactor(bearerAssurance(token, data.user.factors));
+  } else if (url && anonKey) {
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll: () => req.cookies.getAll(),
@@ -37,7 +51,6 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  const { pathname } = req.nextUrl;
   // SECURITY: 2FA (§9, §10) — an account with an authenticator can't use the app until
   // this session has entered a code. The database refuses it too (migration 17).
   if (secondFactorDue && !isSecondFactorPath(pathname)) {
@@ -48,6 +61,10 @@ export async function middleware(req: NextRequest) {
   }
   if (signedIn && pathname === "/login") {
     return NextResponse.redirect(new URL("/", req.url));
+  }
+  // The app gets a plain 401 rather than a redirect to the login page.
+  if (token && !signedIn && !isPublicPath(pathname)) {
+    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   }
   if (!signedIn && !isPublicPath(pathname)) {
     const login = new URL("/login", req.url);
