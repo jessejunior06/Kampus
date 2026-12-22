@@ -26,7 +26,8 @@
       "expo-status-bar",
       "expo-font",
       "expo-secure-store",
-      "expo-splash-screen"
+      "expo-splash-screen",
+      "expo-image"
     ],
     "scheme": "kampus",
     "backgroundColor": "#F6F1E7",
