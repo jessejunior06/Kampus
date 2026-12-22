@@ -76,6 +76,14 @@ function Thread({ chat, typing, onSent, onTyping, onReact }: ThreadProps) {
             </Text>
           </Pressable>
         )}
+        {header.post && header.otherId && !header.post.board && (
+          // §9: the buyer shows a QR at the handover; the seller scans it.
+          <Pressable style={styles.handover} accessibilityRole="link"
+            onPress={() => header.post!.mine ? router.push("/handover/scan")
+              : router.push({ pathname: "/handover/new", params: { post: header.post!.id } })}>
+            <Text style={styles.aboutText}>{header.post.mine ? "Scan code" : "Handover code"}</Text>
+          </Pressable>
+        )}
         <Text style={styles.small}>{banner}</Text>
       </View>
       <FlatList
@@ -114,6 +122,7 @@ const styles = StyleSheet.create({
   about: { alignSelf: "flex-start", maxWidth: "100%", borderWidth: 1, borderColor: "rgba(232, 93, 63, 0.5)", borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
   aboutText: { fontFamily: fonts.sans, fontSize: 12, color: colors.ink },
   mono: { fontFamily: fonts.mono },
+  handover: { alignSelf: "flex-start", borderWidth: 1, borderColor: "rgba(28, 25, 23, 0.2)", borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 2 },
   messages: { padding: 16, gap: 10, flexGrow: 1 },
   note: { fontFamily: fonts.sans, fontSize: 15, color: colors.inkSoft },
   center: { textAlign: "center" },

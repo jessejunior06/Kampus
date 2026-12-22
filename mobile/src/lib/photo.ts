@@ -25,10 +25,10 @@ async function allowed(source: Source): Promise<string | null> {
 }
 
 /** Shrink one picked photo to a JPEG the server accepts. */
-async function toJpeg(asset: ImagePicker.ImagePickerAsset): Promise<string> {
+async function toJpeg(asset: ImagePicker.ImagePickerAsset, edge: number): Promise<string> {
   const context = ImageManipulator.manipulate(asset.uri);
-  if (Math.max(asset.width, asset.height) > MAX_EDGE) {
-    context.resize(asset.width >= asset.height ? { width: MAX_EDGE } : { height: MAX_EDGE });
+  if (Math.max(asset.width, asset.height) > edge) {
+    context.resize(asset.width >= asset.height ? { width: edge } : { height: edge });
   }
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: QUALITY });
@@ -38,7 +38,7 @@ async function toJpeg(asset: ImagePicker.ImagePickerAsset): Promise<string> {
 export type PickedMany = { uris: string[] } | { error: string } | null;
 
 /** Up to `max` photos from the gallery, or one from the camera, each shrunk to JPEG. Null when cancelled. */
-export async function pickPhotos(source: Source, max: number): Promise<PickedMany> {
+export async function pickPhotos(source: Source, max: number, edge = MAX_EDGE): Promise<PickedMany> {
   const denied = await allowed(source);
   if (denied) return { error: denied };
   const options: ImagePicker.ImagePickerOptions = {
@@ -48,15 +48,15 @@ export async function pickPhotos(source: Source, max: number): Promise<PickedMan
   const result = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   if (result.canceled || result.assets.length === 0) return null;
   try {
-    return { uris: await Promise.all(result.assets.slice(0, max).map(toJpeg)) };
+    return { uris: await Promise.all(result.assets.slice(0, max).map((a) => toJpeg(a, edge))) };
   } catch {
     return { error: "Couldn't read that photo. Try a different one." };
   }
 }
 
-/** One photo (chats). */
-export async function pickPhoto(source: Source): Promise<Picked> {
-  const picked = await pickPhotos(source, 1);
+/** One photo (chats; profile photos pass 512, as the website does). */
+export async function pickPhoto(source: Source, edge = MAX_EDGE): Promise<Picked> {
+  const picked = await pickPhotos(source, 1, edge);
   if (!picked) return null;
   return "error" in picked ? picked : { uri: picked.uris[0] };
 }

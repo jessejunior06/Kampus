@@ -1,8 +1,8 @@
-import { Linking, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
+import { router } from "expo-router";
 import { Button } from "~/components/Button";
 import { Placeholder } from "~/components/Placeholder";
 import { LIMIT_COPY, PostForm, PostGate } from "~/components/PostForm";
-import { API_BASE } from "~/lib/api";
 import { useCompose } from "~/lib/use-compose";
 import { colors, fonts } from "~/theme";
 
@@ -17,9 +17,9 @@ export default function Sell() {
     return (
       <PostGate title={TITLE}>
         <Text style={styles.note}>
-          Kampus sellers are confirmed students. Verifying with your student ID comes to the app in the next update. For now, verify on the Kampus website.
+          To start selling, verify with your student ID. We review it, then delete the file within 24 hours.
         </Text>
-        <Button label="Verify on the website" variant="outline" onPress={() => void Linking.openURL(`${API_BASE}/verify`)} />
+        <Button label="Verify with your student ID" onPress={() => router.push("/verify")} />
       </PostGate>
     );
   }

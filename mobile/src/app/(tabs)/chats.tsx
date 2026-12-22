@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { UserPlus } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ChatRow } from "~/components/ChatRow";
 import { Placeholder } from "~/components/Placeholder";
 import { RequestCard } from "~/components/RequestCard";
 import { SegmentedControl } from "~/components/SegmentedControl";
 import { loadInbox, type Inbox } from "~/lib/chats";
-import { colors, fonts } from "~/theme";
+import { colors, fonts, radius } from "~/theme";
 
 type Tab = "Requests" | "Chats";
 
@@ -35,7 +36,10 @@ export default function Chats() {
 
   const header = (
     <View style={styles.header}>
-      <Text style={styles.title} accessibilityRole="header">Chats</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title} accessibilityRole="header">Chats</Text>
+        <AddFriendsIcon count={inbox?.addedYouCount ?? 0} />
+      </View>
       <SegmentedControl options={["Requests", "Chats"] as const} value={tab ?? "Chats"} onChange={setTab} />
     </View>
   );
@@ -63,7 +67,25 @@ export default function Chats() {
   );
 }
 
+/** §9: Add friends, with a badge counting people who added you and you haven't added back (max "9+"). */
+function AddFriendsIcon({ count }: { count: number }) {
+  const badge = count > 9 ? "9+" : count > 0 ? String(count) : null;
+  return (
+    <Pressable onPress={() => router.push("/add")} hitSlop={8} accessibilityRole="button"
+      accessibilityLabel={badge ? `Add friends, ${badge} added you` : "Add friends"}>
+      <UserPlus size={24} color={colors.ink} strokeWidth={1.8} />
+      {badge && <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View>}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  badge: {
+    position: "absolute", top: -6, right: -10, minWidth: 18, height: 18, borderRadius: radius.pill,
+    backgroundColor: colors.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 5,
+  },
+  badgeText: { fontFamily: fonts.sansBold, fontSize: 10, color: colors.paper },
   safe: { flex: 1, backgroundColor: colors.paper },
   pad: { paddingHorizontal: 16, paddingBottom: 32 },
   header: { gap: 14, paddingTop: 8, paddingBottom: 12 },

@@ -32,8 +32,16 @@
         "expo-image-picker",
         {
           "photosPermission": "Kampus uses your photos so you can send them in chats and add them to posts.",
-          "cameraPermission": "Kampus uses the camera so you can take photos to send in chats and add to posts.",
+          "cameraPermission": "Kampus uses the camera to scan handover codes and to take photos for posts and chats.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kampus uses the camera to scan handover codes and to take photos for posts and chats.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

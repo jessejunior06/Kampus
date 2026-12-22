@@ -6,11 +6,13 @@ import { colors, fonts, radius } from "~/theme";
 
 type Props = {
   photos: string[]; max: number; onChange: (photos: string[]) => void;
+  /** Defaults to "Photos", or "Photos (optional)" when 2 or fewer. */
+  label?: string;
   hint: string; error: string | null; onError: (error: string | null) => void;
 };
 
 /** Up to `max` photos; the first is the cover. Each is shrunk on the phone and scanned on the server (§10). */
-export function PhotoPicker({ photos, max, onChange, hint, error, onError }: Props) {
+export function PhotoPicker({ photos, max, onChange, label, hint, error, onError }: Props) {
   const left = max - photos.length;
 
   async function choose(source: "library" | "camera") {
@@ -30,7 +32,7 @@ export function PhotoPicker({ photos, max, onChange, hint, error, onError }: Pro
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{max > 2 ? "Photos" : "Photos (optional)"}</Text>
+      <Text style={styles.label}>{label ?? (max > 2 ? "Photos" : "Photos (optional)")}</Text>
       <View style={styles.row}>
         {photos.map((uri, i) => (
           <View key={uri}>

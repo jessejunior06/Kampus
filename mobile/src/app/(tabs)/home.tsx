@@ -9,7 +9,7 @@ import { Placeholder } from "~/components/Placeholder";
 import { SearchBar } from "~/components/SearchBar";
 import { SectionHeader } from "~/components/SectionHeader";
 import { SegmentedControl } from "~/components/SegmentedControl";
-import { Wordmark } from "~/components/Screen";
+import { HomeHeader } from "~/components/HomeHeader";
 import { loadFeed } from "~/lib/browse";
 import { usePages } from "~/lib/use-pages";
 import { colors, fonts } from "~/theme";
@@ -21,10 +21,11 @@ const modeFor = (label: string): FeedMode => FEED_MODES.find((m) => MODE_LABELS[
 export default function Home() {
   const [mode, setMode] = useState<FeedMode>("fresh");
   const feed = usePages(mode, (offset) => loadFeed(mode, offset));
+  const [atHandover, setAtHandover] = useState(false);
 
   const header = (
     <View style={styles.header}>
-      <Wordmark />
+      <HomeHeader onHandover={setAtHandover} />
       <SegmentedControl options={LABELS} value={MODE_LABELS[mode]} onChange={(label) => setMode(modeFor(label))} />
       <SearchBar onSubmit={(q) => router.push({ pathname: "/explore", params: { q } })} />
       {/* Two small chips, so the feed stays the main thing (decided 2026-12-21). */}
@@ -32,6 +33,11 @@ export default function Home() {
         <Chip label="Looking for" onPress={() => router.push("/wanted")} />
         <Chip label="Noticeboard" onPress={() => router.push("/board")} />
       </View>
+      {atHandover && (
+        <Pressable onPress={() => router.push("/handover/scan")} accessibilityRole="link">
+          <Text style={styles.note}>★ At a handover? <Text style={styles.link}>Scan the buyer&apos;s code to confirm.</Text></Text>
+        </Pressable>
+      )}
       <SectionHeader title="New on campus" sub="posted in the last 3 days" />
     </View>
   );

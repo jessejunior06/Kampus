@@ -1,12 +1,31 @@
 import { NextResponse } from "next/server";
 import { newHandoverSecret } from "@/lib/handover/codes";
 import { createError } from "@/lib/handover/input";
+import { loadHandoverTarget } from "@/lib/handover/load";
 import { fail, guardSession } from "@/lib/posts/engagement-route";
 import { isUuid } from "@/lib/posts/input";
 import { allow } from "@/lib/rate-limit";
 import { createUserClient } from "@/lib/supabase/server";
 
 const GENERIC_ERROR = "Couldn't make a code. Check your connection and try again.";
+
+/** The mobile app's /handover/new?post=ID: the post, its seller, and whether you can make a code. */
+export async function GET(req: Request) {
+  // SECURITY: auth required — resolve the user before anything else (§10)
+  const guard = await guardSession(req);
+  if (!guard.ok) return guard.res;
+  const postId = new URL(req.url).searchParams.get("post");
+  if (!isUuid(postId)) return fail("Not found.", 404);
+  try {
+    // SECURITY: user client only — RLS hides posts and requests this viewer can't see (§6)
+    const target = await loadHandoverTarget(await createUserClient(), guard.userId, postId);
+    if (!target) return fail("Not found.", 404);
+    return NextResponse.json(target, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (err) {
+    console.error("handover target failed", { error: err instanceof Error ? err.message : "unknown" });
+    return fail("Couldn't load that. Check your connection and try again.", 500);
+  }
+}
 
 /**
  * §9 /handover/new: the buyer's QR (raw token) and 6-digit fallback, valid 15 minutes.
