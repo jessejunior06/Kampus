@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { boardKindLabel, messageLabel } from "@/lib/board/kinds";
 import { isBoardKind } from "@/lib/posts/input";
@@ -8,6 +8,7 @@ import { Avatar } from "~/components/Avatar";
 import { BackButton } from "~/components/BackButton";
 import { Comments } from "~/components/Comments";
 import { EngagementBar } from "~/components/EngagementBar";
+import { OwnerControls } from "~/components/OwnerControls";
 import { PhotoCarousel } from "~/components/PhotoCarousel";
 import { Placeholder } from "~/components/Placeholder";
 import { PriceLine } from "~/components/PriceLine";
@@ -26,12 +27,13 @@ export default function PostScreen() {
   const [data, setData] = useState<{ post: PostDetail; comments: Comment[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Loads again on return from editing, so the new text shows.
+  useFocusEffect(useCallback(() => {
     void loadPost(id).then((res) => {
       if (res.ok) setData(res.data);
       else setError(res.status === 404 ? "This post isn't available. It may have been removed." : res.error);
     });
-  }, [id]);
+  }, [id]));
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -47,7 +49,12 @@ export default function PostScreen() {
   );
 }
 
-function Post({ post, comments }: { post: PostDetail; comments: Comment[] }) {
+function Post({ post: initial, comments }: { post: PostDetail; comments: Comment[] }) {
+  const [saleState, setSaleState] = useState(initial.saleState);
+  // A fresh load (after editing) brings its own state.
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) { setSeen(initial); setSaleState(initial.saleState); }
+  const post = { ...initial, saleState };
   const board = isBoardKind(post.kind) ? post.kind : null;
   const kindLabel = board ? boardKindLabel(board) : post.kind === "wanted" ? "Looking for" : null;
   const openSeller = () => router.push(post.mine ? "/profile" : { pathname: "/profile/[id]", params: { id: post.authorId } });
@@ -77,6 +84,7 @@ function Post({ post, comments }: { post: PostDetail; comments: Comment[] }) {
         </View>
         {post.body && <Text style={styles.body}>{post.body}</Text>}
       </View>
+      {post.mine && <OwnerControls postId={post.id} kind={post.kind} state={saleState} onChange={setSaleState} />}
       <EngagementBar postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved}
         messageLabel={post.mine || post.saleState === "sold" ? null : messageLabel(post.kind)} />
       <SectionHeader title="Comments" sub={comments.length === 1 ? "1 comment" : `${comments.length} comments`} />

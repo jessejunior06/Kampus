@@ -1,6 +1,7 @@
 import type { PostKind } from "@/lib/posts/input";
 import type { Reaction, ReactionView } from "@/lib/messages/reactions";
 import { api, postJson } from "./api";
+import { photoFile } from "./photo";
 
 // The JSON the website's chat routes return (src/lib/messages/views.ts, load.ts, app.ts).
 // Those files import web-only types, so the app mirrors the shapes here.
@@ -45,8 +46,7 @@ export const sendMessage = (chatId: string, body: string, replyTo: string | null
 /** A photo, already resized to JPEG on the phone. The server scans it and strips its details (§10). */
 export function sendPhoto(chatId: string, uri: string, caption: string, replyTo: string | null) {
   const form = new FormData();
-  // React Native's FormData takes a file as { uri, name, type }.
-  form.append("photo", { uri, name: "photo.jpg", type: "image/jpeg" } as unknown as Blob);
+  form.append("photo", photoFile(uri));
   if (caption) form.append("body", caption);
   if (replyTo) form.append("replyTo", replyTo);
   return api<{ message: Message }>(`/api/chats/${id(chatId)}/photos`, { method: "POST", body: form });

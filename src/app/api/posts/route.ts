@@ -4,6 +4,7 @@ import { pushNewPostAlerts } from "@/lib/push/bell-notify";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAccount } from "@/lib/auth/account";
 import { allow } from "@/lib/rate-limit";
+import { loadComposeInfo } from "@/lib/posts/compose";
 import { isSameOrigin } from "@/lib/security/origin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
@@ -21,6 +22,23 @@ const LIMIT_ERRORS: Record<PostKind, string> = {
 const WAIT_ERROR = "You can post a request once your account is a day old.";
 const BOARD_WAIT_ERROR = "You can post on the board once your account is a day old.";
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
+
+/** The mobile app's posting screens: tier, campus, the first-day wait and posts left today. */
+export async function GET() {
+  // SECURITY: auth required — resolve the user before anything else (§10)
+  const { user, profile } = await getAccount();
+  if (!user) return fail("Sign in first.", 401);
+  if (profile?.status !== "active") return fail("Your account can't post right now.", 403);
+  try {
+    // SECURITY: the admin client only counts this user's own posts (same as /create)
+    const info = await loadComposeInfo(await createUserClient(), createAdminClient(), user.id);
+    if (!info) return fail("Sign in first.", 401);
+    return NextResponse.json(info, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (err) {
+    console.error("compose info failed", { error: err instanceof Error ? err.message : "unknown" });
+    return fail("Couldn't load that. Check your connection and try again.", 500);
+  }
+}
 
 type NewPost = { id: string; authorId: string; fields: PostFields; kind: PostKind; bucket: string; paths: string[] };
 

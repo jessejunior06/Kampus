@@ -3,6 +3,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "rea
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FEED_MODES, MODE_LABELS, type FeedMode } from "@/lib/feed/query";
+import { Chip } from "~/components/Chip";
 import { CARD_INSET, PostCard } from "~/components/PostCard";
 import { Placeholder } from "~/components/Placeholder";
 import { SearchBar } from "~/components/SearchBar";
@@ -26,6 +27,11 @@ export default function Home() {
       <Wordmark />
       <SegmentedControl options={LABELS} value={MODE_LABELS[mode]} onChange={(label) => setMode(modeFor(label))} />
       <SearchBar onSubmit={(q) => router.push({ pathname: "/explore", params: { q } })} />
+      {/* Two small chips, so the feed stays the main thing (decided 2026-12-21). */}
+      <View style={styles.chips}>
+        <Chip label="Looking for" onPress={() => router.push("/wanted")} />
+        <Chip label="Noticeboard" onPress={() => router.push("/board")} />
+      </View>
       <SectionHeader title="New on campus" sub="posted in the last 3 days" />
     </View>
   );
@@ -57,9 +63,13 @@ function Empty({ mode, error, onRetry }: { mode: FeedMode; error: string | null;
       </Pressable>
     );
   }
-  // §9 empty states. Adding people and posting come to the app in later phases.
-  const text = mode === "friends" ? "No posts from people you've added yet." : "No posts yet. Be the first to post.";
-  return <Text style={styles.note}>{text}</Text>;
+  // §9 empty states. Adding people from the app comes in a later phase.
+  if (mode === "friends") return <Text style={styles.note}>No posts from people you&apos;ve added yet.</Text>;
+  return (
+    <Pressable onPress={() => router.navigate("/sell")} accessibilityRole="link">
+      <Text style={styles.note}>No posts yet. <Text style={styles.link}>Be the first to post. →</Text></Text>
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -67,6 +77,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: CARD_INSET, paddingBottom: 32 },
   header: { gap: 16, paddingTop: 8, paddingBottom: 20 },
   gap: { height: 20 },
+  chips: { flexDirection: "row", gap: 8, marginTop: -6 },
   note: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
   link: { color: colors.indigo, textDecorationLine: "underline" },
 });
