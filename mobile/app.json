@@ -27,7 +27,15 @@
       "expo-font",
       "expo-secure-store",
       "expo-splash-screen",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kampus uses your photos so you can send them in chats and add them to posts.",
+          "cameraPermission": "Kampus uses the camera so you can take photos to send in chats and add to posts.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "kampus",
     "backgroundColor": "#F6F1E7",

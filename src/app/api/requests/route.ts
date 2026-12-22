@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { MESSAGE_GENERIC_ERROR, messageErrorMessage, parseNote } from "@/lib/messages/input";
-import { loadCooldown } from "@/lib/messages/load";
+import { loadCooldown, loadRequestTarget } from "@/lib/messages/load";
 import { fail, guardSession } from "@/lib/posts/engagement-route";
 import { isUuid } from "@/lib/posts/input";
 import { notifyNewRequest } from "@/lib/push/notify";
@@ -11,6 +11,25 @@ import { createUserClient } from "@/lib/supabase/server";
 
 const LIMIT_ERROR = "You've sent 20 requests today. Try again tomorrow.";
 const GONE_ERROR = "This post isn't available.";
+
+/** The mobile app's "send a request" screen (§9 /chats/new?post=ID): the post, its seller, and any earlier request. */
+export async function GET(req: Request) {
+  // SECURITY: auth required — resolve the user before anything else (§10)
+  const session = await guardSession(req);
+  if (!session.ok) return session.res;
+  const postId = new URL(req.url).searchParams.get("post");
+  if (!isUuid(postId)) return fail(GONE_ERROR, 404);
+  try {
+    // SECURITY: user client only — RLS hides posts this viewer can't see (§6)
+    const supabase = await createUserClient();
+    const [target, cooldown] = await Promise.all([loadRequestTarget(supabase, session.userId, postId), loadCooldown(supabase, session.userId)]);
+    if (!target) return fail(GONE_ERROR, 404);
+    return NextResponse.json({ target, cooldown }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (err) {
+    console.error("request target failed", { error: err instanceof Error ? err.message : "unknown" });
+    return fail("Couldn't load that. Check your connection and try again.", 500);
+  }
+}
 
 /** Sends a message request to the author of a post. Rules: §7 cooldown, migration 8. */
 export async function POST(req: Request) {

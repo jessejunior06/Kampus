@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
   },
   sendRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   count: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
-  error: { fontFamily: fonts.sans, fontSize: 14, color: colors.accent },
+  error: { fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink },
 });

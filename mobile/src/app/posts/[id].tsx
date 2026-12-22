@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { boardKindLabel } from "@/lib/board/kinds";
+import { boardKindLabel, messageLabel } from "@/lib/board/kinds";
 import { isBoardKind } from "@/lib/posts/input";
 import { Avatar } from "~/components/Avatar";
 import { BackButton } from "~/components/BackButton";
@@ -77,7 +77,8 @@ function Post({ post, comments }: { post: PostDetail; comments: Comment[] }) {
         </View>
         {post.body && <Text style={styles.body}>{post.body}</Text>}
       </View>
-      <EngagementBar postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} />
+      <EngagementBar postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved}
+        messageLabel={post.mine || post.saleState === "sold" ? null : messageLabel(post.kind)} />
       <SectionHeader title="Comments" sub={comments.length === 1 ? "1 comment" : `${comments.length} comments`} />
       <Comments postId={post.id} initial={comments} />
     </View>

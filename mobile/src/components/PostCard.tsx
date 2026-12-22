@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { messageLabel } from "@/lib/board/kinds";
 import type { PostCard as Card } from "~/lib/types";
 import { colors, fonts } from "~/theme";
 import { Avatar } from "./Avatar";
@@ -35,7 +36,8 @@ export function PostCard({ post }: { post: Card }) {
           </View>
         </View>
       </Pressable>
-      <EngagementBar postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved} />
+      <EngagementBar postId={post.id} liked={post.liked} likes={post.likes} saved={post.saved}
+        messageLabel={post.mine || post.saleState === "sold" ? null : messageLabel(post.kind ?? "offer")} />
     </View>
   );
 }

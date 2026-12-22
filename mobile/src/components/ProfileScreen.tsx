@@ -94,7 +94,7 @@ function Theirs({ data, viewerId }: { data: ProfileBundle; viewerId: string | nu
     <View style={styles.sections}>
       <View style={styles.section}>
         <ProfileHeader profile={profile} actions={menu} rating={ratingLabel(reviews.summary.count, reviews.summary.average)} />
-        {connection && <AddButton person={{ id: profile.id, name: profile.name }} initial={connection} />}
+        {connection && <AddButton person={{ id: profile.id, name: profile.name }} initial={connection} latestPostId={posts[0]?.id ?? null} />}
       </View>
       {links.length > 0 && (
         <View style={styles.section}>
