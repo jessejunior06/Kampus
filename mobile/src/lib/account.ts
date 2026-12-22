@@ -1,6 +1,7 @@
 import type { Href } from "expo-router";
 import type { AccountSummary } from "@/lib/auth/app-session";
 import { api } from "./api";
+import { stopPush } from "./push";
 import { supabase } from "./supabase";
 
 export type AccountState =
@@ -36,7 +37,8 @@ export async function loadAccount(): Promise<AccountState> {
   return { kind: "error", error: res.error };
 }
 
-/** Signs this phone out only (other devices stay signed in). */
+/** Signs this phone out only (other devices stay signed in), and stops its pushes first. */
 export async function signOut(): Promise<void> {
+  await stopPush().catch(() => {});
   await supabase.auth.signOut({ scope: "local" }).catch(() => {});
 }

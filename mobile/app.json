@@ -43,6 +43,13 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E85D3F",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "scheme": "kampus",

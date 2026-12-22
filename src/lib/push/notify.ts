@@ -4,7 +4,7 @@ import {
   pushForAccepted, pushForAdded, pushForFriends, pushForHandover, pushForMessage, pushForRequest, pushForVerification,
   type PushPayload,
 } from "./copy";
-import { sendPush, vapidFromEnv } from "./send";
+import { pushEverywhere } from "./deliver";
 
 // Every id here comes from a row the route just wrote or read under RLS, never
 // from the client. Each function swallows its own errors: a push that fails
@@ -13,11 +13,10 @@ import { sendPush, vapidFromEnv } from "./send";
 type Admin = ReturnType<typeof createAdminClient>;
 
 async function run(label: string, work: (admin: Admin) => Promise<{ to: string[]; payload: PushPayload } | null>) {
-  if (!vapidFromEnv()) return;
   try {
     const admin = createAdminClient();
     const job = await work(admin);
-    if (job) await sendPush(admin, job.to, job.payload);
+    if (job) await pushEverywhere(admin, job.to, job.payload);
   } catch (err) {
     console.error("push notify failed", { label, error: err instanceof Error ? err.name : "unknown" });
   }

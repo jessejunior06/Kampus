@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { checkUsername, USERNAME_CHANGE_DAYS, USERNAME_HINT } from "@/lib/profile/username";
 import { changeUsername, logoutAll, revokeSession, type Settings } from "~/lib/settings";
+import { stopPush } from "~/lib/push";
 import { supabase } from "~/lib/supabase";
 import { colors, fonts } from "~/theme";
 import { Button } from "./Button";
@@ -55,6 +56,8 @@ export function SessionsBlock({ sessions, onChange }: { sessions: Settings["sess
 
   async function everywhere() {
     setBusy(true); setError(null);
+    // Stop this phone's pushes while the session still works.
+    await stopPush().catch(() => undefined);
     const res = await logoutAll();
     setBusy(false);
     if (!res.ok) return setError(res.error);

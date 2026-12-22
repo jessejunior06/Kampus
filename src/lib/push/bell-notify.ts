@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushForBell, type BellPushType } from "./bell";
-import { sendPush, vapidFromEnv } from "./send";
+import { pushEverywhere } from "./deliver";
 
 // Sends pushes for bell rows the database wrote moments ago (decided by the user,
 // 2026-12-21). Every id comes from a row the route just wrote under RLS, never the
@@ -44,12 +44,11 @@ async function pushRows(admin: Admin, rows: Row[]) {
     const payload = pushForBell(row, {
       actorName: await nameOf(admin, row.payload.actor_id), postTitle: await titleOf(admin, row.payload.post_id),
     });
-    if (payload) await sendPush(admin, [row.user_id], payload);
+    if (payload) await pushEverywhere(admin, [row.user_id], payload);
   }
 }
 
 async function run(label: string, work: (admin: Admin) => Promise<Row[]>) {
-  if (!vapidFromEnv()) return;
   try {
     const admin = createAdminClient();
     await pushRows(admin, await work(admin));
