@@ -139,6 +139,6 @@ describe("toCards", () => {
       now: NOW,
     });
     expect(cards).toHaveLength(1);
-    expect(cards[0]).toMatchObject({ priceGhs: null, campus: "Any campus", sellerName: "Kampus seller" });
+    expect(cards[0]).toMatchObject({ priceGhs: null, campus: "Any campus", sellerName: "SlydThru seller" });
   });
 });

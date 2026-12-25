@@ -6,7 +6,7 @@ import { requireActiveAccount } from "@/lib/auth/account";
 import { loadAddedYou, loadSuggestions } from "@/lib/people/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Add friends · Kampus" };
+export const metadata: Metadata = { title: "Add friends · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** Add friends (CLAUDE.md §5 Part 2): search, people who added you, people you may know. */

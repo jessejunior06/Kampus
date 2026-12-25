@@ -21,11 +21,11 @@ const COPY: Record<Exclude<PushCardState, "hidden">, { title: string; body: stri
   },
   homescreen: {
     title: "Notifications on iPhone",
-    body: "Tap Share, then Add to Home Screen. Open Kampus from there and turn them on.",
+    body: "Tap Share, then Add to Home Screen. Open SlydThru from there and turn them on.",
   },
   blocked: {
     title: "Notifications are blocked",
-    body: "Allow them for Kampus in your browser's site settings, then come back.",
+    body: "Allow them for SlydThru in your browser's site settings, then come back.",
   },
 };
 

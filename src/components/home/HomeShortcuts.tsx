@@ -9,7 +9,7 @@ const CHIP = "inline-flex h-9 items-center gap-1.5 rounded-sm border border-ink/
  */
 export function HomeShortcuts() {
   return (
-    <nav aria-label="More on Kampus" className="flex gap-2">
+    <nav aria-label="More on SlydThru" className="flex gap-2">
       <Link href="/wanted" className={CHIP}>
         <Search aria-hidden strokeWidth={1.8} className="h-4 w-4" />
         Looking for

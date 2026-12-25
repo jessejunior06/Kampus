@@ -50,7 +50,7 @@ describe("adminErrorMessage", () => {
 
 describe("confirmPrompt", () => {
   test("names the person and says what happens", () => {
-    expect(confirmPrompt("ban", "Nana")).toBe("Ban Nana? They won't be able to use Kampus.");
+    expect(confirmPrompt("ban", "Nana")).toBe("Ban Nana? They won't be able to use SlydThru.");
     expect(confirmPrompt("hide", "Nana")).toBe("Hide this from everyone? Nana can still see it.");
     expect(confirmPrompt("dismiss", null)).toBe("Close this report without action?");
   });

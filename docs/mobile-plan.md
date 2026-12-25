@@ -1,4 +1,4 @@
-# Kampus mobile app — plan for approval
+# SlydThru mobile app — plan for approval
 
 React Native + Expo, iOS and Android from one codebase, in this repo under `mobile/`
 (CLAUDE.md §2, decided by the user 2026-12-21). Nothing here is built until this plan is approved.
@@ -70,11 +70,11 @@ Each phase is its own commit, reviewed by you before the next starts.
 
 ## What the stores require (handled in phase 6)
 
-- In-app account deletion (Apple). Kampus already has "Delete my account"; the app needs the same screen.
+- In-app account deletion (Apple). SlydThru already has "Delete my account"; the app needs the same screen.
 - Privacy labels: email, name, photos, messages, user content, and the install ID marked "fraud prevention, not tracking". No tracking, so no tracking prompt.
 - The 18+ rule stays: rated 17+ on the App Store (user content and chat).
 - Report and block on every post, profile and chat (already in the design).
-- No "Sign in with Apple" needed: Kampus offers no third-party login (§0).
+- No "Sign in with Apple" needed: SlydThru offers no third-party login (§0).
 
 ## Not in this plan
 

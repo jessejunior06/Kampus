@@ -59,7 +59,7 @@ export function confirmPrompt(action: AdminAction, name: string | null): string 
     case "warn": return `Warn ${who}? They'll get a notification with your notes.`;
     case "mute": return `Mute ${who} for 7 days? They can't send messages or requests.`;
     case "suspend": return `Suspend ${who}? They can sign in but can't do anything until reinstated.`;
-    case "ban": return `Ban ${who}? They won't be able to use Kampus.`;
+    case "ban": return `Ban ${who}? They won't be able to use SlydThru.`;
     case "reinstate": return `Reinstate ${who}? Their account goes back to normal.`;
     case "dismiss": return "Close this report without action?";
   }

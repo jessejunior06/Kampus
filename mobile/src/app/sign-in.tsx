@@ -70,10 +70,10 @@ export default function SignIn() {
   }
 
   return (
-    <Screen>
+    <Screen sub="Slide thru campus.">
       <SegmentedControl options={MODES} value={mode} onChange={setMode} />
       <View style={styles.heading}>
-        <Text style={styles.title}>{mode === "Sign in" ? "Sign in" : "Join Kampus"}</Text>
+        <Text style={styles.title}>{mode === "Sign in" ? "Sign in" : "Join SlydThru"}</Text>
         <Text style={styles.note}>
           {mode === "Sign in"
             ? "We'll email you a code. No passwords."

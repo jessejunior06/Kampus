@@ -1,7 +1,7 @@
 import type { RequestCardData } from "@/components/messages/RequestCard";
 import { memberSince, messageTime, unreadLabel } from "./input";
 
-const FALLBACK_NAME = "Kampus student";
+const FALLBACK_NAME = "SlydThru student";
 const GONE_POST = "a post that's no longer up";
 
 /** Columns every message read selects. reply_to_id embeds the quoted message (migration 19). */

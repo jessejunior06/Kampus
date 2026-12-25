@@ -80,7 +80,7 @@ export function OnboardingForm({ campuses, maxDob }: Props) {
           ))}
         </select>
       </Field>
-      <Field label="Date of birth" hint="Kampus is for students 18 and over. We check it and don't store it.">
+      <Field label="Date of birth" hint="SlydThru is for students 18 and over. We check it and don't store it.">
         <input
           type="date"
           value={dateOfBirth}

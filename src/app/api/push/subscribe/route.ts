@@ -7,7 +7,7 @@ import { createUserClient } from "@/lib/supabase/server";
 
 /** Newest devices win; older ones beyond this are dropped. */
 const MAX_DEVICES = 10;
-const BAD_SUBSCRIPTION = "This browser can't receive Kampus notifications.";
+const BAD_SUBSCRIPTION = "This browser can't receive SlydThru notifications.";
 
 /** Saves this browser's push subscription for the signed-in student. */
 export async function POST(req: Request) {

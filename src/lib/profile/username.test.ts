@@ -33,7 +33,7 @@ describe("checkUsername", () => {
   });
 
   test("refuses reserved names", () => {
-    for (const bad of ["admin", "Kampus", "@support", "settings"]) {
+    for (const bad of ["admin", "Kampus", "SlydThru", "slydethru", "@slidethru", "@support", "settings"]) {
       expect(checkUsername(bad)).toMatchObject({ ok: false, error: "That username isn't available." });
     }
   });

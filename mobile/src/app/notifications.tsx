@@ -9,7 +9,7 @@ import { openHref } from "~/lib/links";
 import { loadNotifications, type NotificationItem } from "~/lib/notifications";
 import { colors, fonts } from "~/theme";
 
-/** §9 /notifications: likes, comments, adds, accepted requests, handovers and notices from Kampus. */
+/** §9 /notifications: likes, comments, adds, accepted requests, handovers and notices from SlydThru. */
 export default function Notifications() {
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);

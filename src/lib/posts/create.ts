@@ -9,7 +9,7 @@ import { MAX_IMAGE_BYTES, kindsCountedWith, type PostKind } from "@/lib/posts/in
 export const PUBLIC_BUCKET = "post-media";
 export const REVIEW_BUCKET = "pending-review";
 
-export const NUDITY_ERROR = "One of your photos can't be posted. Kampus doesn't allow nudity.";
+export const NUDITY_ERROR = "One of your photos can't be posted. SlydThru doesn't allow nudity.";
 const UNREADABLE_ERROR = "Couldn't read one of your photos. Try a different one.";
 const TOO_BIG_ERROR = "Each photo must be under 5 MB.";
 const DAY_MS = 24 * 60 * 60 * 1000;

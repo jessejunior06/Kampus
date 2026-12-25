@@ -27,7 +27,7 @@ export async function startTwoFactor(): Promise<TotpSetup | { error: string }> {
   if (factors.totp.length > 0) return { error: "Two-factor is already on." };
   const stale = factors.all.filter((f) => f.factor_type === "totp" && f.status === "unverified");
   await Promise.all(stale.map((f) => supabase.auth.mfa.unenroll({ factorId: f.id })));
-  const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Kampus" });
+  const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SlydThru" });
   if (enrollError || !data) return { error: GENERIC };
   return { factorId: data.id, secret: data.totp.secret, uri: data.totp.uri };
 }

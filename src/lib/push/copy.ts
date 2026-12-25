@@ -52,7 +52,7 @@ export function pushForHandover(postTitle: string | null, handoverId: string): P
 
 export function pushForVerification(decision: "approve" | "reject"): PushPayload {
   return decision === "approve"
-    ? { title: "You're a confirmed student", body: "You can post on Kampus now.", url: "/create", tag: "verification" }
+    ? { title: "You're a confirmed student", body: "You can post on SlydThru now.", url: "/create", tag: "verification" }
     : { title: "Your student ID wasn't approved", body: "See why, then upload it again.", url: "/verify", tag: "verification" };
 }
 

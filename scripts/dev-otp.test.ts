@@ -15,7 +15,7 @@ describe("dev-otp refusalReason", () => {
   });
 
   test("refuses when the app origin isn't localhost", () => {
-    expect(refusalReason({ ...local, APP_ORIGIN: "https://kampus.app" }, "a@b.co")).toMatch(/not localhost/);
+    expect(refusalReason({ ...local, APP_ORIGIN: "https://slydthru.app" }, "a@b.co")).toMatch(/not localhost/);
     expect(refusalReason({ ...local, APP_ORIGIN: "http://localhost.evil.com" }, "a@b.co")).toMatch(/not localhost/);
     expect(refusalReason({ ...local, APP_ORIGIN: "nonsense" }, "a@b.co")).toMatch(/valid URL/);
   });

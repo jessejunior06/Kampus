@@ -1,4 +1,4 @@
-// web-push 4 ships no types. Only the parts Kampus calls.
+// web-push 4 ships no types. Only the parts SlydThru calls.
 declare module "web-push" {
   export type PushSubscription = { endpoint: string; keys: { p256dh: string; auth: string } };
   export type VapidDetails = { subject: string; publicKey: string; privateKey: string };

@@ -18,7 +18,7 @@ import { ratingLabel } from "@/lib/reviews/input";
 import { loadProfileReviews } from "@/lib/reviews/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Profile · Kampus" };
+export const metadata: Metadata = { title: "Profile · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** §9 /profile — your own profile: posts, saved, social links, log out. */

@@ -1,4 +1,4 @@
-/** What a Kampus handover QR holds: 24 random bytes as base64url (§10). */
+/** What a SlydThru handover QR holds: 24 random bytes as base64url (§10). */
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{32}$/;
 const CODE_PATTERN = /^\d{6}$/;
 
@@ -47,7 +47,7 @@ export function formatCode(code: string): string {
 export type ConfirmStatus = "confirmed" | "already" | "expired" | "not_found" | "invalid" | "too_many";
 
 const CONFIRM_ERRORS: Record<Exclude<ConfirmStatus, "confirmed">, string> = {
-  not_found: "That isn't a Kampus code for one of your posts. Ask the buyer to show it again.",
+  not_found: "That isn't a SlydThru code for one of your posts. Ask the buyer to show it again.",
   expired: "That code has expired. Ask the buyer to tap Regenerate.",
   already: "This handover is already confirmed.",
   invalid: "That code didn't match. Check the 6 digits with the buyer.",

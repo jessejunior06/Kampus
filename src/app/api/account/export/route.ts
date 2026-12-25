@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     return new Response(new Uint8Array(zip), {
       headers: {
         "content-type": "application/zip",
-        "content-disposition": `attachment; filename="kampus-data-${now.toISOString().slice(0, 10)}.zip"`,
+        "content-disposition": `attachment; filename="slydthru-data-${now.toISOString().slice(0, 10)}.zip"`,
         "cache-control": "no-store",
       },
     });

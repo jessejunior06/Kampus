@@ -38,7 +38,7 @@ export default function ScanHandover() {
     // The camera reports the same code many times a second: act once per code.
     if (data === lastSeen.current || inFlight.current) return;
     lastSeen.current = data;
-    if (!TOKEN_PATTERN.test(data)) return setError("That isn't a Kampus handover code.");
+    if (!TOKEN_PATTERN.test(data)) return setError("That isn't a SlydThru handover code.");
     void confirm({ token: data });
   }
 
@@ -58,7 +58,7 @@ export default function ScanHandover() {
               <View style={styles.cameraOff}>
                 <Text style={styles.note}>
                   {permission && !permission.canAskAgain && !granted
-                    ? "Camera is blocked. Allow it for Kampus in Settings, or type the code below."
+                    ? "Camera is blocked. Allow it for SlydThru in Settings, or type the code below."
                     : "Point your camera at the buyer's QR."}
                 </Text>
                 {!granted && permission?.canAskAgain !== false && <Button label="Start camera" onPress={() => void requestPermission()} />}

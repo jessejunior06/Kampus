@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 // in the Authorization header, which the server verifies (src/lib/auth/bearer.ts).
 
 const BASE = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-export const NETWORK_ERROR = "Couldn't reach Kampus. Check your connection and try again.";
+export const NETWORK_ERROR = "Couldn't reach SlydThru. Check your connection and try again.";
 
 export type ApiResult<T> =
   | { ok: true; data: T }

@@ -7,10 +7,10 @@ import { loadChatsBadge } from "@/lib/messages/load";
 import { loadNotifications, markNotificationsRead } from "@/lib/notifications/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Notifications · Kampus" };
+export const metadata: Metadata = { title: "Notifications · SlydThru" };
 export const dynamic = "force-dynamic";
 
-/** Likes, comments, adds, accepted requests, handovers and notices from Kampus (migration 25). */
+/** Likes, comments, adds, accepted requests, handovers and notices from SlydThru (migration 25). */
 export default async function NotificationsPage() {
   const { user } = await requireActiveAccount();
   // SECURITY: user client only — each person sees only their own notifications (RLS)

@@ -62,7 +62,7 @@ describe("parseMessage", () => {
 });
 
 describe("messageErrorMessage", () => {
-  test("maps each database refusal to Kampus copy", () => {
+  test("maps each database refusal to SlydThru copy", () => {
     expect(messageErrorMessage("links and phone numbers are blocked for new accounts")).toMatch(/first 24 hours/);
     expect(messageErrorMessage("request limit reached (20 per day)")).toMatch(/20 requests/);
     expect(messageErrorMessage("message limit reached (100 per hour)")).toMatch(/100 messages/);

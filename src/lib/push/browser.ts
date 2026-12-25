@@ -12,7 +12,7 @@ export function applicationServerKey(base64url: string): Uint8Array<ArrayBuffer>
   return bytes;
 }
 
-/** iPhones and iPads only allow web push once Kampus is on the Home Screen. */
+/** iPhones and iPads only allow web push once SlydThru is on the Home Screen. */
 export function needsHomeScreen(userAgent: string, standalone: boolean): boolean {
   return /iPhone|iPad|iPod/.test(userAgent) && !standalone;
 }

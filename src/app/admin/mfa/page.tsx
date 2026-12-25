@@ -5,7 +5,7 @@ import { TotpForm } from "@/components/auth/TotpForm";
 import { getAdminState } from "@/lib/admin/guard";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Confirm it's you · Kampus admin" };
+export const metadata: Metadata = { title: "Confirm it's you · SlydThru admin" };
 
 /** TOTP gate for admins (§9). Non-admins get a 404, like every /admin page. */
 export default async function AdminMfaPage() {

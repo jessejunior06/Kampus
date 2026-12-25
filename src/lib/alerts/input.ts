@@ -51,7 +51,7 @@ const ERRORS: [string, string][] = [
   ["each keyword is", "Alerts use words of 2 to 30 letters or numbers."],
   ["up to 3 keywords", `Alerts use up to ${MAX_KEYWORDS} words.`],
   ["pick a keyword or a category", "Search for something or pick a category first."],
-  ["unknown campus", "That campus isn't on Kampus."],
+  ["unknown campus", "That campus isn't on SlydThru."],
 ];
 
 export function alertErrorMessage(dbMessage: string): string | null {

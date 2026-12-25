@@ -3,7 +3,7 @@ import { LogoutButton } from "@/components/auth/LogoutButton";
 import { requireAccountPath } from "@/lib/auth/account";
 import { AppealForm } from "./AppealForm";
 
-export const metadata: Metadata = { title: "Account on hold · Kampus" };
+export const metadata: Metadata = { title: "Account on hold · SlydThru" };
 
 const COPY: Record<string, { title: string; body: string }> = {
   suspended: {
@@ -12,7 +12,7 @@ const COPY: Record<string, { title: string; body: string }> = {
   },
   banned: {
     title: "Your account has been banned",
-    body: "You can no longer use Kampus with this account.",
+    body: "You can no longer use SlydThru with this account.",
   },
   deleted: {
     title: "This account was deleted",
@@ -29,7 +29,7 @@ export default async function SuspendedPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-14">
       <p className="font-display text-[32px] font-extrabold tracking-tight">
-        Kampus<span className="text-accent">.</span>
+        SlydThru<span className="text-accent">.</span>
       </p>
       <div className="mt-10 space-y-2">
         <h1 className="font-display text-[28px] font-extrabold tracking-tight">{copy.title}</h1>

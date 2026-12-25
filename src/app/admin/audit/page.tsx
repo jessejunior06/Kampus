@@ -5,7 +5,7 @@ import { ACTION_LABELS, ADMIN_ACTIONS, type AdminAction } from "@/lib/admin/acti
 import { requireAdminPage } from "@/lib/admin/guard";
 import { loadAudit } from "@/lib/admin/load";
 
-export const metadata: Metadata = { title: "Audit log · Kampus admin" };
+export const metadata: Metadata = { title: "Audit log · SlydThru admin" };
 
 const OTHER_LABELS: Record<string, string> = {
   "verification.approve": "Approved student ID",

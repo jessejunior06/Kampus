@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 /** PWA manifest. iPhones only deliver web push to apps added to the Home Screen. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kampus",
-    short_name: "Kampus",
-    description: "Buy and sell with verified students on campus.",
+    name: "SlydThru",
+    short_name: "SlydThru",
+    description: "Slide thru campus. Buy, sell and link up with verified students.",
     start_url: "/",
     scope: "/",
     display: "standalone",

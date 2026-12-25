@@ -10,7 +10,7 @@ import { loadReportDetail } from "@/lib/admin/load";
 import { isUuid } from "@/lib/posts/input";
 import { REPORT_REASONS } from "@/lib/safety/input";
 
-export const metadata: Metadata = { title: "Report · Kampus admin" };
+export const metadata: Metadata = { title: "Report · SlydThru admin" };
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -109,7 +109,7 @@ export default async function ReportDetailPage({ params }: Props) {
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <Card title="Report">
           <dl>
-            <Row label="Filed by">{report.reporter?.display_name ?? "Kampus (automatic)"}</Row>
+            <Row label="Filed by">{report.reporter?.display_name ?? "SlydThru (automatic)"}</Row>
             <Row label="Filed">{stamp(report.created_at)}</Row>
             {report.details && <Row label="Details"><span className="whitespace-pre-wrap">{report.details}</span></Row>}
             <Row label="Other reports">{otherReports === 0 ? "None" : `${otherReports} on the same ${report.target_type}`}</Row>

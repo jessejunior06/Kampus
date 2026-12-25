@@ -9,7 +9,7 @@ import { loadHandoverTarget } from "@/lib/handover/load";
 import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Handover code · Kampus" };
+export const metadata: Metadata = { title: "Handover code · SlydThru" };
 
 const LINK = "inline-flex h-10 items-center rounded-pill bg-ink px-5 text-[15px] font-medium text-paper";
 

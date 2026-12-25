@@ -68,7 +68,7 @@ describe("copy", () => {
   });
 
   test("explains every failed confirm without saying whose code it was", () => {
-    expect(confirmError("not_found")).toMatch(/isn't a Kampus code for one of your posts/);
+    expect(confirmError("not_found")).toMatch(/isn't a SlydThru code for one of your posts/);
     expect(confirmError("expired")).toMatch(/expired/);
     expect(confirmError("already")).toMatch(/already confirmed/);
     expect(confirmError("invalid")).toMatch(/didn't match/);

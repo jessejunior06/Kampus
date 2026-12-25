@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const session = await guardSession(req);
   if (!session.ok) return session.res;
   const reg = parseExpoRegistration(await req.json().catch(() => null));
-  if (!reg) return fail("This phone can't receive Kampus notifications.", 400);
+  if (!reg) return fail("This phone can't receive SlydThru notifications.", 400);
   if (!(await allow("push", [session.userId]))) return fail("Too many tries today. Try again tomorrow.", 429);
 
   // SECURITY: ownership — user_id comes from the session. Service role because a phone

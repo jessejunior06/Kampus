@@ -1,4 +1,4 @@
-// §12: Kampus is 18+ (confirmed with the user, 2026-12-04). The date of birth
+// §12: SlydThru is 18+ (confirmed with the user, 2026-12-04). The date of birth
 // is checked at signup and never stored: a profile row existing means the
 // check passed.
 
@@ -6,7 +6,7 @@ export const MIN_AGE = 18;
 const MAX_AGE = 100;
 const DOB_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export const UNDER_AGE_ERROR = "Kampus is for students 18 and over.";
+export const UNDER_AGE_ERROR = "SlydThru is for students 18 and over.";
 export const INVALID_DOB_ERROR = "Enter your date of birth.";
 
 export type AgeCheck = { ok: true } | { ok: false; error: string };

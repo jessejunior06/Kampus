@@ -12,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 
 const BUCKET = "chat-media";
-const NUDITY = "That photo can't be sent. Kampus doesn't allow nudity.";
+const NUDITY = "That photo can't be sent. SlydThru doesn't allow nudity.";
 const SCAN_DOWN = "Couldn't check that photo right now, so it wasn't sent. Try again in a few minutes.";
 const UPLOAD_FAILED = "Couldn't send that photo. Check your connection and try again.";
 const LIMIT_ERROR = "You've sent 20 photos in the last hour. Try again later.";

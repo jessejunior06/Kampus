@@ -4,7 +4,7 @@ import { MIN_AGE } from "@/lib/signup/age";
 import { createUserClient } from "@/lib/supabase/server";
 import { OnboardingForm } from "./OnboardingForm";
 
-export const metadata: Metadata = { title: "Set up your profile · Kampus" };
+export const metadata: Metadata = { title: "Set up your profile · SlydThru" };
 
 /** Latest birth date that is 18+ today, as YYYY-MM-DD (for the date picker). */
 function latestAdultDob(today: Date): string {
@@ -24,7 +24,7 @@ export default async function OnboardingPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-14">
       <p className="font-display text-[32px] font-extrabold tracking-tight">
-        Kampus<span className="text-accent">.</span>
+        SlydThru<span className="text-accent">.</span>
       </p>
       <div className="mt-10 space-y-2">
         <h1 className="font-display text-[28px] font-extrabold tracking-tight">Set up your profile</h1>

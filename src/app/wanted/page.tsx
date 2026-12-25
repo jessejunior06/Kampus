@@ -9,7 +9,7 @@ import { createUserClient } from "@/lib/supabase/server";
 import { WANTED_LIMIT, wantedEmptyMessage } from "@/lib/wanted/budget";
 import { loadWanted } from "@/lib/wanted/load";
 
-export const metadata: Metadata = { title: "Looking for · Kampus" };
+export const metadata: Metadata = { title: "Looking for · SlydThru" };
 export const dynamic = "force-dynamic";
 
 const TAB_CLASS = "rounded-pill px-4 py-1.5 text-sm";

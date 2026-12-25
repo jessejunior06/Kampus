@@ -10,8 +10,8 @@ import { pushState, startPush, stopPush, type PushState } from "~/lib/push";
 const STATUS: Record<PushState, string> = {
   on: "On for this phone.",
   off: "Off for this phone.",
-  blocked: "Notifications are blocked. Allow them for Kampus in your phone's Settings, then come back.",
-  unavailable: "Notifications arrive in the installed Kampus app. The Expo Go test app can't receive them.",
+  blocked: "Notifications are blocked. Allow them for SlydThru in your phone's Settings, then come back.",
+  unavailable: "Notifications arrive in the installed SlydThru app. The Expo Go test app can't receive them.",
 };
 
 /**

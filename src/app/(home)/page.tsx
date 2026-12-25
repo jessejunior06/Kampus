@@ -32,7 +32,7 @@ export default async function Home() {
       <main className="mx-auto max-w-md px-4 pt-6">
         <header className="mb-5 flex items-center justify-between">
           <h1 className="font-display text-[32px] font-extrabold tracking-tight">
-            Kampus<span className="text-accent"> .</span>
+            SlydThru<span className="text-accent"> .</span>
           </h1>
           <div className="flex items-center">
             <NotificationsLink count={unreadNotifications} />

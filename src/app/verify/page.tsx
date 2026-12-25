@@ -5,7 +5,7 @@ import { requireActiveAccount } from "@/lib/auth/account";
 import { createUserClient } from "@/lib/supabase/server";
 import { VerifyForm } from "./VerifyForm";
 
-export const metadata: Metadata = { title: "Verify you're a student · Kampus" };
+export const metadata: Metadata = { title: "Verify you're a student · SlydThru" };
 
 type Latest = { status: "pending" | "approved" | "rejected"; review_notes: string | null } | null;
 
@@ -34,7 +34,7 @@ function Status({ tier, latest }: { tier: number; latest: Latest }) {
   if (tier >= 1) {
     return (
       <div className="mt-4 space-y-5">
-        <p className="text-ink">You&apos;re a confirmed student. You can sell on Kampus.</p>
+        <p className="text-ink">You&apos;re a confirmed student. You can sell on SlydThru.</p>
         <Link href="/create" className={LINK}>Sell something</Link>
       </div>
     );

@@ -12,7 +12,7 @@ import { loadCooldown, loadRequestTarget } from "@/lib/messages/load";
 import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Message seller · Kampus" };
+export const metadata: Metadata = { title: "Message seller · SlydThru" };
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ post?: string }> };

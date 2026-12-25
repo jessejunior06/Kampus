@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 import { BoardForm } from "./BoardForm";
 
-export const metadata: Metadata = { title: "Post a notice · Kampus" };
+export const metadata: Metadata = { title: "Post a notice · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** Post on the noticeboard (migration 31): anyone past their first day, 3 a day across the board. */

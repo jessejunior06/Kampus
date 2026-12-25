@@ -20,7 +20,7 @@ export function parseComment(raw: unknown): ParsedComment {
   return { ok: true, body };
 }
 
-/** Maps a database refusal (migration 7 guard, RLS) to Kampus copy. */
+/** Maps a database refusal (migration 7 guard, RLS) to SlydThru copy. */
 export function commentErrorMessage(dbMessage: string): string {
   if (dbMessage.includes("links and phone numbers")) return LINK_ERROR;
   if (dbMessage.includes("comment limit reached")) return LIMIT_ERROR;
@@ -41,7 +41,7 @@ export function toCommentView(row: CommentRow, viewerId: string, now: Date): Com
   return {
     id: row.id,
     body: row.body,
-    authorName: row.author?.display_name ?? "Kampus student",
+    authorName: row.author?.display_name ?? "SlydThru student",
     postedAgo: timeAgo(row.created_at, now),
     mine: row.author_id === viewerId,
   };

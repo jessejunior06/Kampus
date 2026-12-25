@@ -35,7 +35,7 @@ export default function TwoFactor() {
   }
 
   return (
-    <Screen title="Enter your code" sub="Open your authenticator app and type the 6-digit code for Kampus.">
+    <Screen title="Enter your code" sub="Open your authenticator app and type the 6-digit code for SlydThru.">
       <TextField label="Code" value={code} onChangeText={setCode} keyboardType="number-pad"
         textContentType="oneTimeCode" maxLength={8} mono />
       <ErrorText>{error}</ErrorText>

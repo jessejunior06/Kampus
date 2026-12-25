@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     // Drop half-finished setups so only one QR is ever live.
     const stale = factors.all.filter((f) => f.factor_type === "totp" && f.status === "unverified");
     await Promise.all(stale.map((f) => supabase.auth.mfa.unenroll({ factorId: f.id })));
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Kampus admin" });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "SlydThru admin" });
     if (error || !data) {
       console.error("mfa enroll failed", { code: error?.code });
       return fail(GENERIC_ERROR, 500);

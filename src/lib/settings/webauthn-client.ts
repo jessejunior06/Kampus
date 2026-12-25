@@ -12,7 +12,7 @@ type PkcStatic = typeof PublicKeyCredential & {
 const pkc = (): PkcStatic | null =>
   typeof window !== "undefined" && "PublicKeyCredential" in window ? (window.PublicKeyCredential as PkcStatic) : null;
 
-/** True when this browser can create and use passkeys the way Kampus asks for them. */
+/** True when this browser can create and use passkeys the way SlydThru asks for them. */
 export function supportsPasskeys(): boolean {
   const api = pkc();
   return Boolean(api?.parseCreationOptionsFromJSON && api.parseRequestOptionsFromJSON);

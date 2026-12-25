@@ -12,7 +12,7 @@ export function OfflineBar() {
   if (!offline) return null;
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 6 }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Text style={styles.text}>You&apos;re offline. Kampus will catch up when you reconnect.</Text>
+      <Text style={styles.text}>You&apos;re offline. SlydThru will catch up when you reconnect.</Text>
     </View>
   );
 }

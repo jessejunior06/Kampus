@@ -53,7 +53,7 @@ export default function Onboarding() {
       <TextField label="Username" hint={USERNAME_HINT} value={username} onChangeText={setUsername}
         autoCapitalize="none" autoCorrect={false} maxLength={20} />
       <ChoiceList label="Campus" choices={campuses.map((c) => ({ id: c.id, label: c.name }))} value={campusId} onChange={setCampusId} />
-      <TextField label="Date of birth" hint="DD/MM/YYYY. Kampus is for students 18 and over. We check it and don't store it."
+      <TextField label="Date of birth" hint="DD/MM/YYYY. SlydThru is for students 18 and over. We check it and don't store it."
         value={dob} onChangeText={setDob} keyboardType="numbers-and-punctuation" placeholder="DD/MM/YYYY" maxLength={10} mono />
       <ErrorText>{error}</ErrorText>
       <Button label={busy ? "Setting up" : "Continue"} disabled={busy || !ready} onPress={submit} />

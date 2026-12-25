@@ -2,7 +2,7 @@ import { api } from "./api";
 
 export type NotificationItem = {
   id: string; text: string; href: string; time: string; unread: boolean;
-  /** Null for notices from Kampus. */
+  /** Null for notices from SlydThru. */
   actorName: string | null; avatarUrl?: string;
 };
 

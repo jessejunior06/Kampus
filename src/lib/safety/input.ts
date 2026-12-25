@@ -35,7 +35,7 @@ export function parseReport(payload: unknown): { ok: true; report: ReportInput }
   return { ok: true, report: { targetType, targetId, reason } };
 }
 
-/** Maps a database error (migration 9) to Kampus copy. */
+/** Maps a database error (migration 9) to SlydThru copy. */
 export function reportErrorMessage(dbMessage: string): string {
   if (dbMessage.includes("duplicate key")) return "You've already reported this.";
   if (dbMessage.includes("report limit reached")) return REPORT_LIMIT_ERROR;

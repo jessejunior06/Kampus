@@ -12,7 +12,7 @@ import { loadConnection } from "@/lib/people/load";
 import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Chat · Kampus" };
+export const metadata: Metadata = { title: "Chat · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** §9 /chats/[id] — one conversation. */

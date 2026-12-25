@@ -1,4 +1,4 @@
-# Kampus on the App Store — release checklist (mobile plan phase 6)
+# SlydThru on the App Store — release checklist (mobile plan phase 6)
 
 What's built in the code, what only you can do, and what to answer in App Store Connect.
 Written 2026-12-22.
@@ -24,7 +24,7 @@ development build, which needs the accounts below.
    - `npx eas-cli@latest login`
    - `npx eas-cli@latest init`: links the project and writes `extra.eas.projectId` into
      `app.json`. Push needs this id.
-3. **Pick the iPhone bundle ID**: a permanent reverse-domain id such as `com.<yourname>.kampus`.
+3. **Pick the iPhone bundle ID**: a permanent reverse-domain id such as `com.slydthru.app`.
    It goes in `app.json` as `ios.bundleIdentifier` and can't change after the first upload.
 4. **A public server for the website.** The app calls the website's `/api/*` routes. Today that's
    your PC (`192.168.100.64:3000`), which App Store reviewers and other students can't reach.
@@ -45,7 +45,9 @@ development build, which needs the accounts below.
 
 ## App Store Connect answers
 
-**Age rating: 17+.** Kampus is for adults (18+ at onboarding) and has user content and chat.
+**Name: SlydThru. Subtitle: "Buy, sell, link up on campus"** (28 of 30 characters).
+
+**Age rating: 17+.** SlydThru is for adults (18+ at onboarding) and has user content and chat.
 
 **App Privacy ("nutrition label").** No tracking, so no App Tracking Transparency prompt.
 
@@ -66,7 +68,7 @@ advertising data (CLAUDE.md §0).
 **Review notes to include.**
 - Report and block are on every post, profile, comment, review and chat (Guideline 1.2).
 - Sign-in is email code only; there's no third-party login, so Sign in with Apple isn't needed.
-- No payments: buyers and sellers pay each other outside the app; Kampus only records handovers.
+- No payments: buyers and sellers pay each other outside the app; SlydThru only records handovers.
 - Give App Review a test account whose email you can read codes for, and tell them the code
   arrives by email.
 

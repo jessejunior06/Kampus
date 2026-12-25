@@ -3,11 +3,11 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, fonts } from "~/theme";
 
-/** The wordmark: "Kampus" in display type with the orange dot (§9). */
+/** The wordmark: "SlydThru" in display type with the orange dot (§9). */
 export function Wordmark() {
   return (
     <Text style={styles.wordmark} accessibilityRole="header">
-      Kampus<Text style={styles.dot}> .</Text>
+      SlydThru<Text style={styles.dot}> .</Text>
     </Text>
   );
 }

@@ -5,7 +5,7 @@ import { ageLabel } from "@/lib/admin/actions";
 import { requireAdminPage } from "@/lib/admin/guard";
 import { loadPendingSubmissions, type PendingSubmission } from "@/lib/admin/verifications";
 
-export const metadata: Metadata = { title: "Tier 1 review · Kampus admin" };
+export const metadata: Metadata = { title: "Tier 1 review · SlydThru admin" };
 
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 

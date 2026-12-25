@@ -10,7 +10,7 @@ import { loadChatsBadge } from "@/lib/messages/load";
 import type { BoardKind } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Noticeboard · Kampus" };
+export const metadata: Metadata = { title: "Noticeboard · SlydThru" };
 export const dynamic = "force-dynamic";
 
 const TAB_CLASS = "rounded-pill px-3.5 py-1.5 text-sm";

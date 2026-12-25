@@ -36,7 +36,7 @@ export async function loadHandoverTarget(
   if (!post.data) return null;
   return {
     post: { id: post.data.id, title: post.data.title, priceGhs: toPrice(post.data.price_ghs) },
-    seller: { id: post.data.author_id, name: post.data.author?.display_name ?? "Kampus seller" },
+    seller: { id: post.data.author_id, name: post.data.author?.display_name ?? "SlydThru seller" },
     mine: post.data.author_id === userId,
     accepted: Boolean(request.data),
   };
@@ -76,7 +76,7 @@ export async function loadReceipt(supabase: SupabaseClient, userId: string, id: 
   return {
     id: h.id,
     role,
-    other: { id: otherId, name: other.data?.display_name ?? "Kampus student" },
+    other: { id: otherId, name: other.data?.display_name ?? "SlydThru student" },
     post: post.data ? { id: post.data.id, title: post.data.title, priceGhs: toPrice(post.data.price_ghs) } : null,
     postId: h.post_id,
     confirmedAt: h.confirmed_at,

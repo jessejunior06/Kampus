@@ -49,7 +49,7 @@ export function TwoFactorBlock({ on, isAdmin, onChange }: { on: boolean; isAdmin
         </>
       ) : setup ? (
         <View style={{ gap: 12 }}>
-          <Text style={settingsText.note}>Add Kampus to an authenticator app, such as Google Authenticator or 1Password.</Text>
+          <Text style={settingsText.note}>Add SlydThru to an authenticator app, such as Google Authenticator or 1Password.</Text>
           <Button label="Open authenticator app" variant="outline" onPress={() => void Linking.openURL(setup.uri).catch(() => undefined)} />
           <Text style={settingsText.note}>
             Or enter this key: <Text selectable style={settingsText.mono}>{setup.secret}</Text>

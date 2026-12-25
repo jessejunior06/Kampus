@@ -8,7 +8,7 @@ import { loadQueue } from "@/lib/admin/load";
 import { cn } from "@/lib/cn";
 import { REPORT_REASONS } from "@/lib/safety/input";
 
-export const metadata: Metadata = { title: "Reports · Kampus admin" };
+export const metadata: Metadata = { title: "Reports · SlydThru admin" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

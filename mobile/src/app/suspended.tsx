@@ -14,7 +14,7 @@ const COPY: Record<string, { title: string; body: string }> = {
     title: "Your account is on hold",
     body: "An admin is reviewing it. Until then you can't post, message or buy. If you think this is a mistake, tell us why.",
   },
-  banned: { title: "Your account has been banned", body: "You can no longer use Kampus with this account." },
+  banned: { title: "Your account has been banned", body: "You can no longer use SlydThru with this account." },
 };
 
 /** §4: where held accounts land, with the appeal box for suspended ones. */

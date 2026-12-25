@@ -56,7 +56,7 @@ describe("profiles.username", () => {
 
   test("reserved names are refused", async () => {
     const me = await createUser(db);
-    for (const bad of ["admin", "kampus", "support", "settings", "api"]) {
+    for (const bad of ["admin", "kampus", "slydthru", "slydethru", "slidethru", "support", "settings", "api"]) {
       await expect(setUsername(me, me, bad), bad).rejects.toThrow(/profiles_username_ok/);
     }
   });

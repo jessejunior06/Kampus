@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 const ROW_CAP = 5000;
 
 /**
- * Everything Kampus holds about one user, for "Download my data" (§9).
+ * Everything SlydThru holds about one user, for "Download my data" (§9).
  * Runs on the user's own client, so RLS limits every read to their rows (§6).
  * Leaves out other people's words: received requests carry no note, and only
  * messages this user sent are included. Never includes storage paths of ID

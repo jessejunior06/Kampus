@@ -16,7 +16,7 @@ export function AdminShell({ active, children }: { active: Section; children: Re
     <div className="mx-auto min-h-dvh max-w-4xl px-5 pb-16 pt-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/10 pb-4">
         <Link href="/admin/reports" className="font-display text-[24px] font-extrabold tracking-tight">
-          Kampus<span className="text-accent">.</span> <span className="text-ink-soft">admin</span>
+          SlydThru<span className="text-accent">.</span> <span className="text-ink-soft">admin</span>
         </Link>
         {active && (
           <nav className="flex gap-1">

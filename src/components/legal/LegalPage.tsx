@@ -8,7 +8,7 @@ export function LegalPage({ title, sections }: Props) {
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-5 pb-16 pt-10">
       <Link href="/" className="font-display text-[24px] font-extrabold tracking-tight">
-        Kampus<span className="text-accent">.</span>
+        SlydThru<span className="text-accent">.</span>
       </Link>
       <div className="space-y-3">
         <h1 className="font-display text-[32px] font-extrabold tracking-tight">{title}</h1>
@@ -16,7 +16,7 @@ export function LegalPage({ title, sections }: Props) {
           Draft — not yet reviewed
         </p>
         <p className="text-sm text-ink-soft">
-          This is a working draft in plain language. It will change before Kampus opens to everyone.
+          This is a working draft in plain language. It will change before SlydThru opens to everyone.
         </p>
       </div>
       {sections.map((s) => (

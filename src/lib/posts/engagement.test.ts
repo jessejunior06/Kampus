@@ -11,7 +11,7 @@ describe("toCommentView", () => {
   });
 
   test("a deleted author still gets a name", () => {
-    expect(toCommentView({ ...row, author: null }, "u2", now).authorName).toBe("Kampus student");
+    expect(toCommentView({ ...row, author: null }, "u2", now).authorName).toBe("SlydThru student");
   });
 });
 

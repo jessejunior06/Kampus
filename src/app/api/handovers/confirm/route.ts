@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const guard = await guardSession(req);
   if (!guard.ok) return guard.res;
   const input = parseConfirmInput(await req.json().catch(() => null));
-  if (!input) return fail("That isn't a Kampus code. Scan the QR or type the 6 digits.", 400);
+  if (!input) return fail("That isn't a SlydThru code. Scan the QR or type the 6 digits.", 400);
   if (!(await allow("handoverConfirm", [guard.userId]))) return fail("Too many tries. Wait a while and try again.", 429);
 
   const supabase = await createUserClient();

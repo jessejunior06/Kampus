@@ -63,7 +63,7 @@ export function LoginForm({ siteKey, next }: Props) {
       try {
         credential = await getPasskey(start.data.options);
       } catch (err) {
-        if (!wasCancelled(err)) setError("This device has no Kampus passkey. Sign in with an email code.");
+        if (!wasCancelled(err)) setError("This device has no SlydThru passkey. Sign in with an email code.");
         return;
       }
       const res = await postJson("/api/auth/passkey", { step: "verify", challengeId: start.data.challengeId, credential });
@@ -164,7 +164,7 @@ export function LoginForm({ siteKey, next }: Props) {
       <SegmentedControl options={MODES} value={mode} onChange={setMode} label="Sign in or create an account" />
       <div className="space-y-2">
         <h1 className="font-display text-[28px] font-extrabold tracking-tight">
-          {mode === "Sign in" ? "Sign in" : "Join Kampus"}
+          {mode === "Sign in" ? "Sign in" : "Join SlydThru"}
         </h1>
         <p className="text-ink-soft">
           {mode === "Sign in"

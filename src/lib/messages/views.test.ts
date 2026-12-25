@@ -83,7 +83,7 @@ describe("toChatView", () => {
   test("prefixes your own last message and handles a new, empty chat", () => {
     expect(toChatView({ ...row, last_sender: ME, unread: 0 }, ME, NOW)).toMatchObject({ snippet: "You: Come by at 4", unread: null });
     expect(toChatView({ ...row, last_body: null, last_sender: null, other_name: null }, ME, NOW))
-      .toMatchObject({ name: "Kampus student", snippet: "Say hello." });
+      .toMatchObject({ name: "SlydThru student", snippet: "Say hello." });
   });
 
   test("a last message with no text was a photo", () => {

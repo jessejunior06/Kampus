@@ -89,7 +89,7 @@ export async function loadRequestTarget(
       imageUrl: coverUrl(serverEnv.supabaseUrl(), post.media),
     },
     seller: {
-      name: post.author?.display_name ?? "Kampus seller",
+      name: post.author?.display_name ?? "SlydThru seller",
       avatarUrl: avatarUrl(serverEnv.supabaseUrl(), post.author?.avatar_path),
       campus: post.author?.campus?.name ?? "Any campus",
       memberSince: post.author ? memberSince(post.author.created_at) : "",
@@ -153,7 +153,7 @@ export async function loadConversation(
     header: {
       id: conv.id,
       otherId: other.data?.user_id ?? null,
-      otherName: other.data?.profile?.display_name ?? "Kampus student",
+      otherName: other.data?.profile?.display_name ?? "SlydThru student",
       otherUsername: other.data?.profile?.username ?? null,
       otherAvatarUrl: avatarUrl(serverEnv.supabaseUrl(), other.data?.profile?.avatar_path),
       post: conv.post

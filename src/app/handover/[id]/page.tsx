@@ -13,7 +13,7 @@ import { canReview, revealDate } from "@/lib/reviews/input";
 import { loadHandoverReviews } from "@/lib/reviews/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Handover receipt · Kampus" };
+export const metadata: Metadata = { title: "Handover receipt · SlydThru" };
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -70,7 +70,7 @@ export default async function HandoverReceiptPage({ params }: Props) {
       )}
 
       <p className="mt-4 text-sm text-ink-soft">
-        Kampus records that the item changed hands. It doesn&apos;t hold or refund money.
+        SlydThru records that the item changed hands. It doesn&apos;t hold or refund money.
       </p>
 
       {confirmedAt && canReportIssue(confirmedAt, new Date()) && (

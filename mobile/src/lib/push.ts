@@ -26,7 +26,7 @@ export const pushAvailable = (): boolean => !isRunningInExpoGo() && Boolean(proj
 async function ensureChannel() {
   if (Platform.OS !== "android") return;
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: "Kampus", importance: AndroidImportance.DEFAULT,
+    name: "SlydThru", importance: AndroidImportance.DEFAULT,
   });
 }
 

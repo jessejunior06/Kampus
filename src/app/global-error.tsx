@@ -15,7 +15,7 @@ export default function GlobalError({ error, reset }: Props) {
       <body className="bg-paper text-ink">
         <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-5 pb-10 pt-14">
           <p className="text-[32px] font-extrabold tracking-tight">
-            Kampus<span className="text-accent">.</span>
+            SlydThru<span className="text-accent">.</span>
           </p>
           <div className="mt-10 space-y-2">
             <p className="font-mono text-sm text-ink-soft">500</p>

@@ -1,6 +1,6 @@
-# Kampus — Build Specification
+# SlydThru — Build Specification
 
-You are building **Kampus**, a verified-student marketplace, feed and social
+You are building **SlydThru**, a verified-student marketplace, feed and social
 network for Ghanaian university students. This document is the source of truth. Do not
 deviate from it without asking. If a requirement conflicts with a default
 behavior, follow this document.
@@ -31,30 +31,37 @@ behavior, follow this document.
 
 ## 1. Product in one paragraph
 
-Kampus is a mobile-first PWA where verified students can post items and services
+SlydThru is a mobile-first PWA where verified students can post items and services
 they're selling, browse a feed of what other students are selling, and message
 sellers directly. Money never moves through the app — payment is arranged
-between buyer and seller directly (MoMo, cash on campus). Kampus provides a
+between buyer and seller directly (MoMo, cash on campus). SlydThru provides a
 **QR handover confirmation** as a receipt: the buyer shows a QR, the seller
 scans it, both parties get a timestamped record, and the seller's confirmed
 handover count becomes a reputation signal. Identity is established through
 tiered trust (email → manual student-ID review → handover history), not
 university email.
 
-**What makes Kampus different:** verified student sellers, tagged business
+**What makes SlydThru different:** verified student sellers, tagged business
 chats ("About: [product]"), QR handover receipts, and a safety-first
 moderation loop — all with a warm, printed-receipt aesthetic that doesn't
 look like an AI-generated template.
 
-**Kampus connects students, not just buyers and sellers** (decided by the user,
+**SlydThru connects students, not just buyers and sellers** (decided by the user,
 2026-12-17): it is a **marketplace + feed + social network**. Every student has a
 unique `@username`, can search for people by username or name, and can add
 people like on Snapchat — when both have added each other, they can chat without
 a message request. Selling is one part of it; you don't have to be a seller to be
 found or to talk.
 
-**What Kampus is not:** a dating app, a payment platform, a place to move money,
+**What SlydThru is not:** a dating app, a payment platform, a place to move money,
 an anonymous classifieds board.
+
+**Name** (decided by the user, 2026-12-25): the app was called Kampus until 2026-12-25 and is now
+**SlydThru** (capital S and T; `slydthru` in domains, usernames, the app slug and scheme). Domain:
+slydthru.com. Wordmark: one line, `SlydThru .` with the orange dot. App icon: the "ST." monogram on
+paper. Brand line: "Slide thru campus." App Store subtitle: "Buy, sell, link up on campus".
+Internal names nobody sees keep `kampus` (phone storage keys, the install-ID salt, Redis prefixes,
+cron job names, package names); see `docs/rename-plan.md` §2.
 
 ---
 
@@ -378,7 +385,7 @@ create unique index profiles_username_idx on profiles (username);
 
 - Set at onboarding (required for new accounts). Accounts made before usernames are asked once to pick one.
 - Changeable in settings **at most once every 30 days** (enforced by a trigger; `username_changed_at` is set by the database, never the client).
-- Reserved names: admin, administrator, kampus, support, help, moderator, mod, official, security, staff, team, system, root, null, undefined, me, settings, explore, chats, profile, create, verify, handover, login, onboarding, api.
+- Reserved names: admin, administrator, kampus, slydthru, slydethru, slidethru (migration 33), support, help, moderator, mod, official, security, staff, team, system, root, null, undefined, me, settings, explore, chats, profile, create, verify, handover, login, onboarding, api.
 - `search_people(p_query, p_offset, p_limit)` — SECURITY INVOKER; active accounts only, never yourself, never anyone blocked either way. Matches username prefix or display name words. Exact username first.
 
 **Part 2 — adding people (migration 21):**
@@ -631,7 +638,7 @@ grant execute on function check_fingerprint(text) to authenticated;
 
 ---
 
-## 8. Design system — the Kampus visual language
+## 8. Design system — the SlydThru visual language
 
 Do not look like an AI-generated app. Do not use Inter. Do not use shadows (except the Sell FAB). Do not use rounded-2xl.
 
@@ -741,7 +748,7 @@ export function PriceTag({ price, size = 'md' }: { price: number; size?: 'sm'|'m
 - Tier 1: text "Seller confirmed" (renamed from "Student confirmed" by the user, 2026-12-17)
 - Tier 2: text "N handovers"
 
-### Voice — Kampus microcopy
+### Voice — SlydThru microcopy
 
 | Not this | This |
 |---|---|
@@ -758,7 +765,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ## 9. Pages — full specification
 
 ### `/` — Home feed (authenticated)
-- Header: wordmark `Kampus .` (Bricolage, black, orange dot), bell (notifications, accent badge with the unread count, max "9+") and heart icon (saves) on right
+- Header: wordmark `SlydThru .` (Bricolage, black, orange dot), bell (notifications, accent badge with the unread count, max "9+") and heart icon (saves) on right
 - SegmentedControl: Fresh | Friends | Popular | Near me — Fresh = newest, Friends = people you've added, newest first (migration 26, decided by the user 2026-12-20; someone adding you doesn't put their posts here), Popular = most liked last 7 days, Near me = same campus
 - Friends empty state: "No posts from people you've added yet. Find people to add →" with link to `/add`
 - SearchBar (navigates to `/explore?q=`)
@@ -772,7 +779,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ### `/notifications` (migration 25, decided by the user 2026-12-20)
 - Newest first, 50 at most. Opening the page marks them all read; unread ones show an accent dot on that visit
 - From people (written by database triggers, never by clients): likes on your post (one unread line per post: "Ama and 3 others liked …"), comments on your post, adds and adds back, accepted message requests, confirmed handovers
-- From Kampus: moderation warnings, ID review results, chats about to expire, re-verification reminders
+- From SlydThru: moderation warnings, ID review results, chats about to expire, re-verification reminders
 - Not here: new messages and requests (Chats counts those). Nothing from or to people blocked either way; rows from closed accounts are hidden
 - Empty: "Nothing yet. Likes, comments and adds show up here."
 - Push (decided by the user, 2026-12-21), for people who turned it on in Chats: besides messages, requests, adds, handovers and ID review, these bell lines also buzz the phone: saved-search alerts, price drops, reviews, comments (at most one push per post every 30 minutes) and likes (only when a like starts a new unread line). A push is sent only for a bell row the database just wrote, so blocks and every limit above carry over. Never message or comment text in a push
@@ -837,7 +844,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 ### `/chats/[id]` — conversation
 - Header: back, avatar, name, ⋯ menu (Report, Block, Mute)
 - Pinned chip at top (if `conversation.post_id`): About: [title] · GH₵ [price] linking back to the post
-- Permanent banner below header: "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app." Friends (both added) chatting with no post see instead: "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block." (decided by the user, 2026-12-17)
+- Permanent banner below header: "Never pay before you see the item. Meet on campus. SlydThru can't refund money sent outside the app." Friends (both added) chatting with no post see instead: "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block." (decided by the user, 2026-12-17)
 - Message list (reverse scroll, newest at bottom)
 - Message input: text, image attach (24h auto-delete), send
 - Chat basics (migration 29, decided by the user 2026-12-21): reply to a message (migration 19); emoji reactions from a fixed six (👍 ❤️ 😂 😮 🙏 ✅, one per person per message, via `react_to_message`); "Seen 14:32" under your newest message once the other person has read past it (`chat_seen`, always on); "Ama is typing…" kept a few seconds in Redis, never in the database. The open chat checks every 3 seconds. The session cookie stays httpOnly, so there's no live Supabase connection from the browser and the CSP is unchanged
@@ -901,7 +908,7 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Reviews can be reported (`target_type = 'review'`); admins hide or restore them. "Download my data" includes reviews you wrote
 
 ### App extras (mobile app, decided by the user 2026-12-25)
-- First launch, signed out: a 3-page intro (what Kampus is, the QR handover receipt, safety: see it before you pay, meet on campus), then sign-in. Skip on every page; shown once per phone
+- First launch, signed out: a 3-page intro (what SlydThru is, the QR handover receipt, safety: see it before you pay, meet on campus), then sign-in. Skip on every page; shown once per phone
 - Explore: the last 5 searches as chips while nothing is searched, with Clear. Kept on the phone only, never sent
 - Sell, Looking for and the board: the text of an unfinished post is kept on the phone (not photos) and restored with "Start over". Cleared once posted
 - Searches and drafts are wiped at sign-out
@@ -1070,7 +1077,7 @@ Minimum checks before launch:
 - [ ] No service_role key in browser bundle (`grep -r "service_role" .next/`)
 - [ ] No console.log of message bodies in production build
 - [ ] CSP header present on all responses
-- [ ] 404 and 500 pages show Kampus branding, not Next.js defaults
+- [ ] 404 and 500 pages show SlydThru branding, not Next.js defaults
 
 ---
 

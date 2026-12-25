@@ -3,7 +3,7 @@ import { type DraftValues, isBlankDraft, parseDraft } from "./draft-values";
 import { addRecent, parseRecent } from "./recent-list";
 import { secureStorage } from "./secure-storage";
 
-// Small things kept on this phone only, never sent to Kampus: recent searches, a
+// Small things kept on this phone only, never sent to SlydThru: recent searches, a
 // half-written post, and whether the intro was seen. Searches and drafts are cleared
 // at sign-out, so the next person on a shared phone doesn't see them.
 

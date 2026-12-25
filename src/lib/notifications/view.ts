@@ -21,7 +21,7 @@ export type NotificationView = {
   href: string;
   time: string;
   unread: boolean;
-  /** Null for system notices: those show the Kampus mark, not a person. */
+  /** Null for system notices: those show the SlydThru mark, not a person. */
   actorName: string | null;
   avatarUrl?: string;
 };

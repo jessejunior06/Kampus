@@ -14,7 +14,7 @@ import { alertFromSearch } from "@/lib/alerts/input";
 import { loadChatsBadge } from "@/lib/messages/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Explore · Kampus" };
+export const metadata: Metadata = { title: "Explore · SlydThru" };
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Kampus tokens — spec §8. Do not add colours, radii or fonts here without asking. */
+/* SlydThru tokens — spec §8. Do not add colours, radii or fonts here without asking. */
 @theme {
   --font-display: var(--font-bricolage), ui-serif, Georgia, serif;
   --font-sans:    var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;

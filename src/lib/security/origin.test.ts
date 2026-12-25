@@ -6,16 +6,16 @@ const req = (url: string, origin?: string) =>
 
 describe("isSameOrigin", () => {
   test("accepts a matching Origin header", () => {
-    expect(isSameOrigin(req("https://kampus.app/api/x", "https://kampus.app"))).toBe(true);
+    expect(isSameOrigin(req("https://slydthru.app/api/x", "https://slydthru.app"))).toBe(true);
   });
   test("rejects a different origin", () => {
-    expect(isSameOrigin(req("https://kampus.app/api/x", "https://evil.example"))).toBe(false);
+    expect(isSameOrigin(req("https://slydthru.app/api/x", "https://evil.example"))).toBe(false);
   });
   test("rejects a missing Origin header", () => {
-    expect(isSameOrigin(req("https://kampus.app/api/x"))).toBe(false);
+    expect(isSameOrigin(req("https://slydthru.app/api/x"))).toBe(false);
   });
   test("rejects a lookalike subdomain", () => {
-    expect(isSameOrigin(req("https://kampus.app/api/x", "https://kampus.app.evil.example"))).toBe(false);
+    expect(isSameOrigin(req("https://slydthru.app/api/x", "https://slydthru.app.evil.example"))).toBe(false);
   });
   // `next dev` reports its own URL as localhost even when a phone on the Wi-Fi calls
   // it by IP address, so the Host header (the address the caller used) counts too.
@@ -38,8 +38,8 @@ describe("isSameOrigin", () => {
     expect(isSameOrigin(req("http://localhost:3000/api/x", "http://localhost:3000"))).toBe(true);
   });
   test("uses APP_ORIGIN when it is set", () => {
-    vi.stubEnv("APP_ORIGIN", "https://kampus.app");
-    expect(isSameOrigin(req("http://internal:8080/api/x", "https://kampus.app"))).toBe(true);
+    vi.stubEnv("APP_ORIGIN", "https://slydthru.app");
+    expect(isSameOrigin(req("http://internal:8080/api/x", "https://slydthru.app"))).toBe(true);
     expect(isSameOrigin(req("http://internal:8080/api/x", "http://internal:8080"))).toBe(false);
     const viaHost = new Request("http://internal:8080/api/x", {
       method: "POST",
@@ -54,11 +54,11 @@ describe("isSameOrigin with an app token", () => {
   const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const token = `${part({ alg: "HS256" })}.${part({ sub: "u1" })}.c2ln`;
   test("a request signed in by bearer token needs no Origin (CSRF can't attach it)", () => {
-    const r = new Request("https://kampus.app/api/x", { method: "POST", headers: { authorization: `Bearer ${token}` } });
+    const r = new Request("https://slydthru.app/api/x", { method: "POST", headers: { authorization: `Bearer ${token}` } });
     expect(isSameOrigin(r)).toBe(true);
   });
   test("a malformed Authorization header doesn't skip the check", () => {
-    const r = new Request("https://kampus.app/api/x", { method: "POST", headers: { authorization: "Bearer nope" } });
+    const r = new Request("https://slydthru.app/api/x", { method: "POST", headers: { authorization: "Bearer nope" } });
     expect(isSameOrigin(r)).toBe(false);
   });
 });

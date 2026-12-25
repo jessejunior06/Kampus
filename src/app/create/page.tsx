@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 import { CreatePostForm } from "./CreatePostForm";
 
-export const metadata: Metadata = { title: "Sell something · Kampus" };
+export const metadata: Metadata = { title: "Sell something · SlydThru" };
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -27,7 +27,7 @@ export default async function CreatePage() {
   if (profile.tier < 1) {
     return (
       <Shell>
-        <p className="mt-4 text-ink-soft">Kampus sellers are confirmed students.</p>
+        <p className="mt-4 text-ink-soft">SlydThru sellers are confirmed students.</p>
         <Link href="/verify" className="mt-4 text-indigo underline">
           To start selling, verify with your student ID →
         </Link>

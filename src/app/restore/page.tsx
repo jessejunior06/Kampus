@@ -4,7 +4,7 @@ import { RestoreButton } from "@/components/settings/RestoreButton";
 import { restoreDeadline } from "@/lib/account/deletion";
 import { requireAccountPath } from "@/lib/auth/account";
 
-export const metadata: Metadata = { title: "Restore your account · Kampus" };
+export const metadata: Metadata = { title: "Restore your account · SlydThru" };
 export const dynamic = "force-dynamic";
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -18,7 +18,7 @@ export default async function RestorePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col gap-6 px-5 pb-10 pt-14">
       <p className="font-display text-[32px] font-extrabold tracking-tight">
-        Kampus<span className="text-accent">.</span>
+        SlydThru<span className="text-accent">.</span>
       </p>
       <div className="space-y-2">
         <h1 className="font-display text-[28px] font-extrabold tracking-tight">Your account is being deleted</h1>

@@ -95,7 +95,7 @@ export function toCards({ order, rows, liked, saved, supabaseUrl, viewerId, now 
       priceGhs: toPrice(row.price_ghs),
       category: row.category,
       campus: row.campus?.name ?? "Any campus",
-      sellerName: row.author?.display_name ?? "Kampus seller",
+      sellerName: row.author?.display_name ?? "SlydThru seller",
       sellerAvatarUrl: avatarUrl(supabaseUrl, row.author?.avatar_path),
       authorId: row.author_id,
       imageUrl: photos[0],

@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 import { WantedForm } from "./WantedForm";
 
-export const metadata: Metadata = { title: "Ask for something · Kampus" };
+export const metadata: Metadata = { title: "Ask for something · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** Post a "Looking for" request (migration 27): anyone past their first day, 3 a day. */

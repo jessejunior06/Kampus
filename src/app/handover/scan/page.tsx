@@ -3,7 +3,7 @@ import { HandoverScanner } from "@/components/handover/HandoverScanner";
 import { BackLink } from "@/components/layout/BackLink";
 import { requireActiveAccount } from "@/lib/auth/account";
 
-export const metadata: Metadata = { title: "Confirm a handover · Kampus" };
+export const metadata: Metadata = { title: "Confirm a handover · SlydThru" };
 
 /** §9 /handover/scan: the seller scans the buyer's QR, or types the 6-digit code. */
 export default async function ScanHandoverPage() {

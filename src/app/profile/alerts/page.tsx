@@ -5,7 +5,7 @@ import { requireActiveAccount } from "@/lib/auth/account";
 import { loadAlerts } from "@/lib/alerts/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Alerts · Kampus" };
+export const metadata: Metadata = { title: "Alerts · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** Saved-search alerts (migration 30). Price drops need no setup: they come from saved posts. */

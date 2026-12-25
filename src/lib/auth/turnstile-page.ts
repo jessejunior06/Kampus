@@ -18,7 +18,7 @@ export function turnstilePageHtml(siteKey: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Human check · Kampus</title>
+<title>Human check · SlydThru</title>
 <style>html,body{margin:0;background:#F6F1E7}body{padding:8px 0 0}.cf-turnstile{display:flex;justify-content:center}</style>
 <script>
 function kampusSend(token){var b=window.ReactNativeWebView;if(b)b.postMessage(JSON.stringify({type:"turnstile",token:token}));}

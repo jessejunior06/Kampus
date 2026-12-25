@@ -27,7 +27,7 @@ export function TurnstileView({ onToken }: Props) {
         source={{ uri: PAGE }}
         onMessage={onMessage}
         onError={() => onToken(null)}
-        // SECURITY: the main page may only be Kampus's /turnstile page. Cloudflare's
+        // SECURITY: the main page may only be SlydThru's /turnstile page. Cloudflare's
         // check also opens hidden frames (its own pages, about:blank); blocking them
         // leaves it spinning forever. The site's CSP frame-src limits those frames.
         originWhitelist={["*"]}

@@ -36,7 +36,7 @@ function Status({ state, onSent }: { state: VerifyState; onSent: () => void }) {
   if (tier >= 1) {
     return (
       <View style={styles.stack}>
-        <Text style={styles.body}>You&apos;re a confirmed student. You can sell on Kampus.</Text>
+        <Text style={styles.body}>You&apos;re a confirmed student. You can sell on SlydThru.</Text>
         <Button label="Sell something" onPress={() => router.navigate("/sell")} />
       </View>
     );

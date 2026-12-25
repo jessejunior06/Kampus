@@ -12,7 +12,7 @@ import { nextUsernameChange } from "@/lib/profile/username";
 import { loadSettings } from "@/lib/settings/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Settings · Kampus" };
+export const metadata: Metadata = { title: "Settings · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** §9 /profile/settings */

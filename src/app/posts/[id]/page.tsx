@@ -19,7 +19,7 @@ import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 import { budgetLabel } from "@/lib/wanted/budget";
 
-export const metadata: Metadata = { title: "Post · Kampus" };
+export const metadata: Metadata = { title: "Post · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** A single post: all photos, description, like/save/message, comments. */

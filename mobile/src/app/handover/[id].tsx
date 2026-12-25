@@ -61,7 +61,7 @@ function Receipt({ data, onReviewed }: { data: ReceiptBundle; onReviewed: () => 
         <HandoverReviews handoverId={receipt.id} otherName={receipt.other.name} mine={reviews.mine} theirs={reviews.theirs}
           open={data.canReview} revealOn={data.revealOn} onSaved={onReviewed} />
       )}
-      <Text style={styles.note}>Kampus records that the item changed hands. It doesn&apos;t hold or refund money.</Text>
+      <Text style={styles.note}>SlydThru records that the item changed hands. It doesn&apos;t hold or refund money.</Text>
       {confirmedAt && canReportIssue(confirmedAt, new Date()) && (
         <View style={styles.stack}>
           <Text style={styles.note}>Something wrong with this handover? You can report it for 24 hours.</Text>

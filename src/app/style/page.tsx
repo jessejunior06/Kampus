@@ -122,7 +122,7 @@ function MiniHome() {
   return (
     <div className="mx-auto max-w-sm overflow-hidden rounded border border-ink/10">
       <div className="space-y-4 p-4">
-        <p className="font-display text-[28px] font-extrabold">Kampus<span className="text-accent">.</span></p>
+        <p className="font-display text-[28px] font-extrabold">SlydThru<span className="text-accent">.</span></p>
         <FeedSwitcher />
         <SearchBar />
         <SectionHeader title="New on campus" sub="posted in the last 3 days" />
@@ -137,7 +137,7 @@ export default function StylePage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="mx-auto max-w-3xl space-y-12 px-4 py-10">
-      <h1 className="font-display text-4xl font-extrabold">Kampus<span className="text-accent">.</span> style</h1>
+      <h1 className="font-display text-4xl font-extrabold">SlydThru<span className="text-accent">.</span> style</h1>
 
       <Block title="Colours">
         <div className="grid grid-cols-3 gap-3">
@@ -200,7 +200,7 @@ export default function StylePage() {
               <option value="knust">KNUST</option>
             </select>
           </Field>
-          <Field label="Date of birth" hint="Kampus is for students 18 and over. We check it and don't store it.">
+          <Field label="Date of birth" hint="SlydThru is for students 18 and over. We check it and don't store it.">
             <input type="date" defaultValue="2004-05-12" className={`${INPUT_CLASS} font-mono`} />
           </Field>
         </div>

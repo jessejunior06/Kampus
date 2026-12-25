@@ -33,7 +33,7 @@ export function parseMessage(raw: unknown): { ok: true; body: string } | Failure
   return { ok: true, body };
 }
 
-/** Maps a database refusal (migration 8 guards, RLS, unique key) to Kampus copy. */
+/** Maps a database refusal (migration 8 guards, RLS, unique key) to SlydThru copy. */
 export function messageErrorMessage(dbMessage: string): string {
   if (dbMessage.includes("links and phone numbers")) return LINK_ERROR;
   if (dbMessage.includes("request limit reached")) return REQUEST_LIMIT_ERROR;
@@ -81,7 +81,7 @@ export function chatsBadge(unreadPerChat: readonly number[], pendingRequests: nu
   return unreadLabel(unreadPerChat.filter((n) => n > 0).length + pendingRequests + addedYou);
 }
 
-export const BUYING_BANNER = "Never pay before you see the item. Meet on campus. Kampus can't refund money sent outside the app.";
+export const BUYING_BANNER = "Never pay before you see the item. Meet on campus. SlydThru can't refund money sent outside the app.";
 export const FRIENDS_BANNER = "Chat between friends. If you buy or sell anything, see it before you pay. Use ⋯ to report or block.";
 
 /**

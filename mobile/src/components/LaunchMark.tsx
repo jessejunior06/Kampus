@@ -9,7 +9,7 @@ const RULE_MS = 420;
 const HOLD_MS = 200;
 const DASH = 8;
 const GAP = 5;
-const DASHES = 13;
+const DASHES = 17;
 const RULE_WIDTH = DASHES * DASH + (DASHES - 1) * GAP;
 
 /**
@@ -54,9 +54,9 @@ export function LaunchMark({ onDone }: { onDone: () => void }) {
   const reveal = rule.interpolate({ inputRange: [0, 1], outputRange: [0, RULE_WIDTH] });
 
   return (
-    <View style={styles.wrap} accessible accessibilityRole="progressbar" accessibilityLabel="Loading Kampus">
+    <View style={styles.wrap} accessible accessibilityRole="progressbar" accessibilityLabel="Loading SlydThru">
       <View style={styles.row}>
-        <Animated.Text style={[styles.word, { opacity: word, transform: [{ translateY: rise }] }]}>Kampus</Animated.Text>
+        <Animated.Text style={[styles.word, { opacity: word, transform: [{ translateY: rise }] }]}>SlydThru</Animated.Text>
         <Animated.Text style={[styles.word, styles.dot, { opacity: dot, transform: [{ scale: stamp }] }]}> .</Animated.Text>
       </View>
       <View style={styles.ruleBox}>

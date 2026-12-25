@@ -1,4 +1,4 @@
-// Kampus service worker: web push only. No caching, no offline pages.
+// SlydThru service worker: web push only. No caching, no offline pages.
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
     // Already looking at that chat? Then the chat itself shows the message.
     const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     if (open.some((c) => c.focused && new URL(c.url).pathname === url)) return;
-    await self.registration.showNotification(data.title || "Kampus", {
+    await self.registration.showNotification(data.title || "SlydThru", {
       body: data.body || "",
       tag: data.tag || undefined,
       renotify: Boolean(data.tag),

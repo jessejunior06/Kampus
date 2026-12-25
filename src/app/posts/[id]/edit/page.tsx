@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/posts/input";
 import { createUserClient } from "@/lib/supabase/server";
 import { EditPostForm } from "./EditPostForm";
 
-export const metadata: Metadata = { title: "Edit post · Kampus" };
+export const metadata: Metadata = { title: "Edit post · SlydThru" };
 export const dynamic = "force-dynamic";
 
 type Row = { title: string; body: string | null; price_ghs: number | string | null; category: string; campus_id: string | null; kind: string };

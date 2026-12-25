@@ -19,7 +19,7 @@ const CAMERA_HINT: Record<Camera, string> = {
   off: "Point your camera at the buyer's QR.",
   starting: "Point your camera at the buyer's QR.",
   on: "",
-  denied: "Camera is blocked. Allow it for Kampus in your browser settings, or type the code below.",
+  denied: "Camera is blocked. Allow it for SlydThru in your browser settings, or type the code below.",
   unavailable: "No camera found. Type the code below.",
 };
 
@@ -98,7 +98,7 @@ export function HandoverScanner() {
       // Each distinct QR is sent once; a regenerated code is a new one.
       if (!found || found.data === lastSeen.current) return;
       lastSeen.current = found.data;
-      if (!TOKEN_PATTERN.test(found.data)) return setError("That isn't a Kampus handover code.");
+      if (!TOKEN_PATTERN.test(found.data)) return setError("That isn't a SlydThru handover code.");
       void confirm({ token: found.data });
     }, SCAN_EVERY_MS);
     return () => clearInterval(timer);

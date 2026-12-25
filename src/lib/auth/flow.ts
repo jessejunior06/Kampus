@@ -71,7 +71,7 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 // SECURITY: session cookies are httpOnly, SameSite=Lax, Secure in production (§10).
-// Kampus never reads the session from browser JS, so httpOnly costs nothing.
+// SlydThru never reads the session from browser JS, so httpOnly costs nothing.
 export function hardenCookieOptions(options: CookieOptions, isProduction: boolean): CookieOptions {
   return {
     ...options,

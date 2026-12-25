@@ -15,7 +15,7 @@ const PAGES: Page[] = [
   {
     Icon: Store,
     title: "Buy, sell and meet people on campus.",
-    body: "Students post what they're selling. Message the seller, agree a time, and pay them directly by MoMo or cash. Money never goes through Kampus.",
+    body: "Students post what they're selling. Message the seller, agree a time, and pay them directly by MoMo or cash. Money never goes through SlydThru.",
   },
   {
     Icon: QrCode,
@@ -25,11 +25,11 @@ const PAGES: Page[] = [
   {
     Icon: ShieldCheck,
     title: "See it before you pay.",
-    body: "Meet somewhere public on campus. Kampus can't refund money sent outside the app. If something feels wrong, report or block from the ⋯ menu.",
+    body: "Meet somewhere public on campus. SlydThru can't refund money sent outside the app. If something feels wrong, report or block from the ⋯ menu.",
   },
 ];
 
-/** Three short pages on what Kampus is, how the handover works, and the safety rules. Swipe or tap Next. */
+/** Three short pages on what SlydThru is, how the handover works, and the safety rules. Swipe or tap Next. */
 export default function Intro() {
   const [step, setStep] = useState(0);
   const { width } = useWindowDimensions();

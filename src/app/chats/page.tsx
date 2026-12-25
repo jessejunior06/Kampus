@@ -9,7 +9,7 @@ import { loadInbox } from "@/lib/messages/load";
 import { loadAddedYouCount } from "@/lib/people/load";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Chats · Kampus" };
+export const metadata: Metadata = { title: "Chats · SlydThru" };
 export const dynamic = "force-dynamic";
 
 /** §9 /chats — Requests | Chats, with Add friends (and its badge) top right. */

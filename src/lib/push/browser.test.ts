@@ -11,7 +11,7 @@ describe("needsHomeScreen", () => {
   const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15";
   const ANDROID = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile";
 
-  test("an iPhone in Safari has to add Kampus to the Home Screen first", () => {
+  test("an iPhone in Safari has to add SlydThru to the Home Screen first", () => {
     expect(needsHomeScreen(IPHONE, false)).toBe(true);
   });
 

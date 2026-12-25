@@ -1,12 +1,12 @@
 import { strToU8, zipSync, type Zippable } from "fflate";
 
-const FOLDER = "kampus-data";
+const FOLDER = "slydthru-data";
 
-const README = (at: Date) => `Your Kampus data, exported ${at.toISOString().slice(0, 10)}.
+const README = (at: Date) => `Your SlydThru data, exported ${at.toISOString().slice(0, 10)}.
 
 One JSON file per kind of data. Dates are in UTC (ISO 8601).
 messages.json holds only the messages you wrote. The other person's words stay private.
-Prices are in Ghana cedis (GH₵). Kampus never handled your money, so there are no payment records.
+Prices are in Ghana cedis (GH₵). SlydThru never handled your money, so there are no payment records.
 `;
 
 /** Keeps a section name to letters, digits, dashes and underscores so it can't leave the folder. */

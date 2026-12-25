@@ -20,7 +20,7 @@ describe("redact", () => {
 
 describe("stripQuery", () => {
   test("drops the query and hash, keeps the path", () => {
-    expect(stripQuery("https://kampus.app/handover/scan?t=secret#x")).toBe("https://kampus.app/handover/scan");
+    expect(stripQuery("https://slydthru.app/handover/scan?t=secret#x")).toBe("https://slydthru.app/handover/scan");
     expect(stripQuery("/login?next=/chats")).toBe("/login");
     expect(stripQuery(undefined)).toBeUndefined();
   });
@@ -32,7 +32,7 @@ describe("scrubEvent", () => {
     message: "Failed for ama@example.com",
     user: { id: "u1", email: "ama@example.com", ip_address: "1.2.3.4" },
     request: {
-      url: "https://kampus.app/chats/1?draft=hello",
+      url: "https://slydthru.app/chats/1?draft=hello",
       query_string: "draft=hello",
       cookies: { sb: "session" },
       headers: { cookie: "sb=session", authorization: "Bearer x", "user-agent": "Chrome" },
@@ -50,7 +50,7 @@ describe("scrubEvent", () => {
     const out = scrubEvent(event())!;
     expect(out.user).toBeUndefined();
     expect(out.extra).toBeUndefined();
-    expect(out.request).toEqual({ url: "https://kampus.app/chats/1" });
+    expect(out.request).toEqual({ url: "https://slydthru.app/chats/1" });
   });
 
   test("redacts personal data in messages and exception text", () => {

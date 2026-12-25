@@ -42,7 +42,7 @@ export default function Gate() {
   }
   if (shown && state?.kind === "error") {
     return (
-      <Screen title="Couldn't load Kampus" sub={state.error}>
+      <Screen title="Couldn't load SlydThru" sub={state.error}>
         <Button label="Try again" onPress={retry} />
       </Screen>
     );

@@ -69,7 +69,7 @@ export async function loadPostDetail(
       priceGhs: toPrice(row.price_ghs),
       category: row.category,
       campus: row.campus?.name ?? "Any campus",
-      sellerName: row.author?.display_name ?? "Kampus seller",
+      sellerName: row.author?.display_name ?? "SlydThru seller",
       sellerAvatarUrl: avatarUrl(serverEnv.supabaseUrl(), row.author?.avatar_path),
       authorId: row.author_id,
       photos: photoUrls(serverEnv.supabaseUrl(), row.media),

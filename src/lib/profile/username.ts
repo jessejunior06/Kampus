@@ -11,7 +11,8 @@ export const USERNAME_CHANGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const RESERVED: ReadonlySet<string> = new Set([
-  "admin", "administrator", "kampus", "support", "help", "moderator", "mod", "official",
+  "admin", "administrator", "kampus", "slydthru", "slydethru", "slidethru", "support", "help",
+  "moderator", "mod", "official",
   "security", "staff", "team", "system", "root", "null", "undefined", "me", "settings",
   "explore", "chats", "profile", "create", "verify", "handover", "login", "onboarding", "api",
 ]);
@@ -40,7 +41,7 @@ export function checkUsername(raw: string): UsernameResult {
   if (LONG_NUMBER.test(username) || CONTACT_LINK.test(username)) {
     return { ok: false, error: "Usernames can't include phone numbers or links." };
   }
-  // SECURITY: names that could pass for Kampus staff or a page are reserved
+  // SECURITY: names that could pass for SlydThru staff or a page are reserved
   if (RESERVED.has(username)) return { ok: false, error: "That username isn't available." };
   return { ok: true, username };
 }

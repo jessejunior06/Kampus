@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of Service · Kampus" };
+export const metadata: Metadata = { title: "Terms of Service · SlydThru" };
 
 const SECTIONS = [
   {
-    heading: "What Kampus is",
-    body: <p>A place for students at Ghanaian universities to list things and services they sell, browse what others sell, and message sellers. Kampus is not a payment service and never holds money.</p>,
+    heading: "What SlydThru is",
+    body: <p>A place for students at Ghanaian universities to list things and services they sell, browse what others sell, and message sellers. SlydThru is not a payment service and never holds money.</p>,
   },
   {
     heading: "Your account",
@@ -21,7 +21,7 @@ const SECTIONS = [
     heading: "Buying and selling",
     body: (
       <>
-        <p>Payment is arranged between buyer and seller, by MoMo or cash. Kampus can&apos;t refund money sent outside the app. Never pay before you see the item, and meet on campus.</p>
+        <p>Payment is arranged between buyer and seller, by MoMo or cash. SlydThru can&apos;t refund money sent outside the app. Never pay before you see the item, and meet on campus.</p>
         <p>A handover code is a record that an item changed hands. It is not a guarantee of quality or payment.</p>
       </>
     ),

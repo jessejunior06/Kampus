@@ -22,7 +22,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: keyof typeof SIZES;
 };
 
-/** Every Kampus button is a pill (§8). Primary is dark; accent is rare. */
+/** Every SlydThru button is a pill (§8). Primary is dark; accent is rare. */
 export function Button({ variant = "primary", size = "md", className, disabled, ...rest }: Props) {
   const v = disabled ? "disabled" : variant;
   return (
