@@ -69,8 +69,14 @@ function Empty({ mode, error, onRetry }: { mode: FeedMode; error: string | null;
       </Pressable>
     );
   }
-  // §9 empty states. Adding people from the app comes in a later phase.
-  if (mode === "friends") return <Text style={styles.note}>No posts from people you&apos;ve added yet.</Text>;
+  // §9 empty states.
+  if (mode === "friends") {
+    return (
+      <Pressable onPress={() => router.push("/add")} accessibilityRole="link">
+        <Text style={styles.note}>No posts from people you&apos;ve added yet. <Text style={styles.link}>Find people to add →</Text></Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable onPress={() => router.navigate("/sell")} accessibilityRole="link">
       <Text style={styles.note}>No posts yet. <Text style={styles.link}>Be the first to post. →</Text></Text>

@@ -900,6 +900,16 @@ Rules: specific over vague, brief over verbose, no cheer, no exclamation marks, 
 - Profiles: "★ 4.8 · 12 reviews" next to the tier badge (an average from 3 reviewers up, otherwise just the count) and a Reviews section with the newest 10. The average counts each reviewer's newest review only, so swapped handovers between two accounts can't stack ratings. Reviews from blocked people or closed accounts don't show
 - Reviews can be reported (`target_type = 'review'`); admins hide or restore them. "Download my data" includes reviews you wrote
 
+### App extras (mobile app, decided by the user 2026-12-25)
+- First launch, signed out: a 3-page intro (what Kampus is, the QR handover receipt, safety: see it before you pay, meet on campus), then sign-in. Skip on every page; shown once per phone
+- Explore: the last 5 searches as chips while nothing is searched, with Clear. Kept on the phone only, never sent
+- Sell, Looking for and the board: the text of an unfinished post is kept on the phone (not photos) and restored with "Start over". Cleared once posted
+- Searches and drafts are wiped at sign-out
+- Message requests: tappable starters ("Is this still available?", "Can we meet on campus?", "Is the price negotiable?", "Can I see it before I pay?")
+- A thin "You're offline" bar while the phone has no connection
+- Every cold start: a ~1s launch mark while the account loads (the wordmark rises in, the orange dot stamps down, a dashed accent rule prints across), then the right screen. No wait beyond that; still and instant with Reduce Motion. The native splash is plain paper so it flows into it
+- A light vibration on like, save, sending a message or request, posting, and a confirmed handover (the one exception to §15's "no micro-interactions")
+
 ### `/admin` (role-gated, TOTP required)
 - `/admin/reports` — table (id, type, reason, priority, age, status), filter by status + reason, sorted by priority then age. Row → `/admin/reports/[id]`
 - `/admin/reports/[id]` — evidence, actions (hide post, warn, mute, suspend, ban), resolution notes, all logged to `moderation_actions` and `audit_log`

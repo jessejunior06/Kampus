@@ -8,6 +8,7 @@ import { BackButton } from "~/components/BackButton";
 import { Button } from "~/components/Button";
 import { ErrorText, TextField } from "~/components/TextField";
 import { confirmHandover } from "~/lib/handover";
+import { success } from "~/lib/haptics";
 import { colors, fonts, radius } from "~/theme";
 
 /** §9 /handover/scan: the seller scans the buyer's QR, or types the 6-digit code. */
@@ -29,6 +30,7 @@ export default function ScanHandover() {
     inFlight.current = false;
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    success();
     router.replace({ pathname: "/handover/[id]", params: { id: res.data.id } });
   }
 

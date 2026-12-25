@@ -1,9 +1,12 @@
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BOARD_FORM } from "@/lib/board/kinds";
 import { MAX_IMAGES, POSTS_PER_DAY, WANTED_MAX_IMAGES, isBoardKind, type PostKind } from "@/lib/posts/input";
+import { emptyDraft } from "~/lib/draft-values";
+import { tap } from "~/lib/haptics";
+import { clearDraft, loadDraft, saveDraft } from "~/lib/local-store";
 import { createPost, type Posted, type PostValues } from "~/lib/posting";
 import { colors, fonts } from "~/theme";
 import { BackButton } from "./BackButton";
@@ -11,6 +14,9 @@ import { Button } from "./Button";
 import { PhotoPicker } from "./PhotoPicker";
 import { PostFields } from "./PostFields";
 import { ErrorText } from "./TextField";
+
+/** How long typing pauses before the draft is saved on the phone. */
+const DRAFT_SAVE_MS = 500;
 
 const HELD = "Posted. We're checking your photos first, so it shows once an admin clears them.";
 
@@ -36,7 +42,8 @@ type Props = {
 
 /** The /create, /wanted/new and /board/new form: photos, the text fields, Post. */
 export function PostForm({ title, kind, campusId, remaining, header, back }: Props) {
-  const [values, setValues] = useState<PostValues>({ title: "", price: "", category: "", campusId: campusId ?? "", body: "" });
+  const [values, setValues] = useState<PostValues>(emptyDraft(campusId ?? ""));
+  const draft = useDraft(kind, campusId, values, setValues);
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,10 +60,13 @@ export function PostForm({ title, kind, campusId, remaining, header, back }: Pro
     const res = await createPost(kind, sent, photos);
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    tap();
+    void clearDraft(kind);
     setDone(res.data);
   }
 
-  const again = () => { setDone(null); setPhotos([]); setValues({ title: "", price: "", category: "", campusId: campusId ?? "", body: "" }); };
+  const reset = () => { setPhotos([]); setValues(emptyDraft(campusId ?? "")); draft.dismiss(); };
+  const again = () => { setDone(null); reset(); };
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -75,6 +85,11 @@ export function PostForm({ title, kind, campusId, remaining, header, back }: Pro
           ) : (
             <View style={styles.form}>
               {header}
+              {draft.restored && (
+                <Pressable onPress={reset} accessibilityRole="button">
+                  <Text style={styles.note}>We kept what you were writing. Add the photos again. <Text style={styles.strong}>Start over</Text></Text>
+                </Pressable>
+              )}
               <PhotoPicker photos={photos} max={max} onChange={setPhotos} error={photoError} onError={setPhotoError}
                 hint={kind === "offer" ? `1 to ${MAX_IMAGES} photos. The first one is the cover.` : `Up to ${max}, if a picture helps.`} />
               <PostFields values={values} onChange={setValues} wanted={kind === "wanted"} board={board}
@@ -89,6 +104,35 @@ export function PostForm({ title, kind, campusId, remaining, header, back }: Pro
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+/**
+ * Keeps the text of an unfinished post on the phone (decided by the user 2026-12-25),
+ * so a call or an app switch doesn't lose it. Photos aren't kept.
+ */
+function useDraft(kind: PostKind, campusId: string | null, values: PostValues, setValues: (v: PostValues) => void) {
+  const [loaded, setLoaded] = useState(false);
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void loadDraft(kind).then((saved) => {
+      if (!live) return;
+      if (saved) { setValues({ ...saved, campusId: saved.campusId || (campusId ?? "") }); setRestored(true); }
+      setLoaded(true);
+    });
+    return () => { live = false; };
+    // Load once per kind; campusId only fills a gap in an old draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind]);
+
+  useEffect(() => {
+    if (!loaded) return; // Don't overwrite a saved draft before it's read.
+    const timer = setTimeout(() => void saveDraft(kind, values), DRAFT_SAVE_MS);
+    return () => clearTimeout(timer);
+  }, [kind, values, loaded]);
+
+  return { restored, dismiss: () => setRestored(false) };
 }
 
 /** "You've posted 3 times today", the first-day wait, or "verify to sell": shown instead of the form. */
@@ -120,4 +164,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   note: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   mono: { fontFamily: fonts.mono, color: colors.ink },
+  strong: { fontFamily: fonts.sansMedium, color: colors.ink },
 });

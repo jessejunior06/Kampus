@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { peopleEmptyMessage } from "@/lib/explore/people";
@@ -15,6 +15,7 @@ import { PostTile } from "~/components/PostTile";
 import { SearchBar } from "~/components/SearchBar";
 import { SegmentedControl } from "~/components/SegmentedControl";
 import { loadExplore, searchPeople } from "~/lib/browse";
+import { clearRecent, loadRecent, rememberSearch } from "~/lib/local-store";
 import type { Person } from "~/lib/types";
 import { usePages } from "~/lib/use-pages";
 import { colors, fonts } from "~/theme";
@@ -42,13 +43,24 @@ export default function Explore() {
   }
   const alert = alertFromSearch({ q, category, campus });
 
-  const submit = (value: string) => { setQ(value); if (value.startsWith("@")) setTab("People"); };
+  // Recent searches live on this phone only (lib/local-store), shown while nothing is searched.
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => { void loadRecent().then(setRecent); }, []);
+
+  const submit = (value: string) => {
+    setQ(value);
+    if (value.startsWith("@")) setTab("People");
+    if (value.trim()) void rememberSearch(value).then(setRecent);
+  };
+  const pickRecent = (value: string) => { setText(value); submit(value); };
+  const forget = () => { setRecent([]); void clearRecent(); };
   const filters = { q, category, campus };
   const posts = usePages(JSON.stringify(filters), (offset) => loadExplore(filters, offset));
 
   const header = (
     <View style={styles.header}>
       <SearchBar value={text} onChangeText={setText} onSubmit={submit} />
+      {!q && recent.length > 0 && <Recent items={recent} onPick={pickRecent} onClear={forget} />}
       <SegmentedControl options={["Posts", "People"] as const} value={tab} onChange={setTab} />
       {tab === "Posts" && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -78,6 +90,22 @@ export default function Explore() {
         />
       )}
     </SafeAreaView>
+  );
+}
+
+function Recent({ items, onPick, onClear }: { items: string[]; onPick: (q: string) => void; onClear: () => void }) {
+  return (
+    <View style={styles.recent}>
+      <View style={styles.recentHead}>
+        <Text style={styles.recentLabel}>Recent</Text>
+        <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel="Clear recent searches" hitSlop={8}>
+          <Text style={styles.clear}>Clear</Text>
+        </Pressable>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+        {items.map((s) => <Chip key={s} label={s} onPress={() => onPick(s)} />)}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -115,5 +143,9 @@ const styles = StyleSheet.create({
   header: { gap: 14, paddingTop: 8, paddingBottom: 16 },
   chips: { gap: 8, paddingRight: 16 },
   row: { gap: 12, marginBottom: 20 },
+  recent: { gap: 8 },
+  recentHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  recentLabel: { fontFamily: fonts.sansMedium, fontSize: 13, letterSpacing: 1.3, textTransform: "uppercase", color: colors.inkSoft },
+  clear: { fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink },
   note: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
 });

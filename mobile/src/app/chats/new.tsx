@@ -10,7 +10,10 @@ import { BackButton } from "~/components/BackButton";
 import { Button } from "~/components/Button";
 import { Placeholder } from "~/components/Placeholder";
 import { PriceTag } from "~/components/PriceTag";
+import { Chip } from "~/components/Chip";
 import { loadRequestTarget, sendRequest, type RequestTarget } from "~/lib/chats";
+import { tap } from "~/lib/haptics";
+import { REQUEST_STARTERS, applyStarter } from "~/lib/starters";
 import { colors, fonts, radius } from "~/theme";
 
 const SENT_COPY = "Request sent. They'll see it in their Requests.";
@@ -55,6 +58,7 @@ function Form({ target, cooldown }: { target: RequestTarget; cooldown: string | 
     const res = await sendRequest(post.id, note.trim());
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    tap();
     setSent(true); setError(null);
   }
 
@@ -89,6 +93,13 @@ function Form({ target, cooldown }: { target: RequestTarget; cooldown: string | 
           </View>
           <TextInput value={note} onChangeText={setNote} maxLength={NOTE_MAX} multiline placeholder="Optional"
             placeholderTextColor={colors.inkSoft} editable={!cooldown} style={styles.input} accessibilityLabel="Why are you reaching out?" />
+          {!cooldown && (
+            <View style={styles.starters} accessibilityLabel="Quick starts">
+              {REQUEST_STARTERS.map((s) => (
+                <Chip key={s} label={s} onPress={() => setNote((n) => applyStarter(n, s, NOTE_MAX))} />
+              ))}
+            </View>
+          )}
           {error && <Text style={styles.strong} accessibilityRole="alert">{error}</Text>}
           <Button label={busy ? "Sending" : "Send request"} disabled={busy || cooldown !== null} onPress={send} />
         </View>
@@ -108,6 +119,7 @@ const styles = StyleSheet.create({
   blank: { backgroundColor: colors.wash },
   postText: { flex: 1, gap: 6 },
   title: { fontFamily: fonts.sansMedium, fontSize: 16, color: colors.ink },
+  starters: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   label: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.ink },
   count: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },

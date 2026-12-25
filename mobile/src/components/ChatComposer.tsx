@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { ImagePlus, SendHorizontal, X } from "lucide-react-native";
 import { MESSAGE_MAX } from "@/lib/messages/input";
 import { sendMessage, sendPhoto, type Message } from "~/lib/chats";
+import { tap } from "~/lib/haptics";
 import { pickPhoto } from "~/lib/photo";
 import { colors, fonts, radius } from "~/theme";
 import { quoteAuthor } from "./MessageBubble";
@@ -48,6 +49,7 @@ export function ChatComposer({ chatId, otherName, cooldown, replyTo, onCancelRep
     const res = photo ? await sendPhoto(chatId, photo, text, replyTo?.id ?? null) : await sendMessage(chatId, text, replyTo?.id ?? null);
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    tap();
     setBody(""); setPhoto(null); setError(null);
     onCancelReply();
     onSent(res.data.message);
