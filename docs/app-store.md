@@ -28,7 +28,7 @@ development build, which needs the accounts below.
    It goes in `app.json` as `ios.bundleIdentifier` and can't change after the first upload.
 4. **A public server for the website.** The app calls the website's `/api/*` routes. Today that's
    your PC (`192.168.100.64:3000`), which App Store reviewers and other students can't reach.
-   Deploy to Railway or Cloudflare Pages (§2; not Vercel's free tier), then point
+   Deploy to Railway (§2; not Vercel's free tier; steps in `docs/deploy.md`), then point
    `EXPO_PUBLIC_API_URL` at it for builds. A free `*.up.railway.app` address works until you
    have a domain.
 5. **A sending domain for Resend.** In test mode Resend only emails you, so no one else (App
