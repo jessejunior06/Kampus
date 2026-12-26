@@ -60,7 +60,7 @@ export default function SignIn() {
         <ErrorText>{error}</ErrorText>
         <Button label={busy ? "Checking" : "Verify"} disabled={busy || code.trim().length < 6} onPress={verify} />
         <View style={styles.again}>
-          <Text style={styles.note}>Didn&apos;t get it? Check spam, or send a new one.</Text>
+          <Text style={styles.note}>Didn&apos;t get it? Check Promotions or spam, or send a new one.</Text>
           {human}
           <Button label="Send a new code" variant="outline" disabled={busy || !token} onPress={() => send(sentTo)} />
           <Button label="Use a different email" variant="ghost" onPress={() => { setSentTo(null); setError(null); }} />

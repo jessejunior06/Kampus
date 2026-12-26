@@ -138,7 +138,7 @@ export function LoginForm({ siteKey, next }: Props) {
           {busy ? "Checking" : "Verify"}
         </Button>
         <div className="space-y-3 border-t border-dashed border-ink/15 pt-5">
-          <p className="text-sm text-ink-soft">Didn&apos;t get it? Check spam, or send a new one.</p>
+          <p className="text-sm text-ink-soft">Didn&apos;t get it? Check Promotions or spam, or send a new one.</p>
           {human}
           <div className="flex gap-2">
             <Button type="button" variant="outline" size="sm" disabled={busy || !token} onClick={() => sendCode(sentTo)}>
